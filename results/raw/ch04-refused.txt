@@ -1,0 +1,85 @@
+# CONCH_SEED=20261214 cargo run -q --release -- client --known-hosts lab/sshd/known_hosts --host-key-alias '[127.0.0.1]:2246' 127.0.0.1:2247
+# macOS 27.2.1, Apple M4 Pro, rustc 1.100.1 (20ddd0171 2026-11-25), OpenSSH_10.5p1, LibreSSL 3.3.6, 2026-12-14
+conch 0.4.0 client: 127.0.0.1:56008 to 127.0.0.1:2247 (random bytes from CONCH_SEED)
+
+The server's KEXINIT: 168 bytes on the wire, payload 156
+  cookie         c5 4d 52 51 8f f9 53 6c 9c 90 43 ad bf ba 33 95
+  key exchange: 1 name
+    curve25519-sha256
+  host key: 1 name
+    ssh-ed25519
+  cipher, client to server: 1 name
+    chacha20-poly1305@openssh.com
+  cipher, server to client: 1 name
+    chacha20-poly1305@openssh.com
+  MAC, client to server: (empty)
+  MAC, server to client: (empty)
+  compression, client to server: 1 name
+    none
+  compression, server to client: 1 name
+    none
+  language, client to server: (empty)
+  language, server to client: (empty)
+  first_kex_packet_follows 0, reserved 0
+
+conch's KEXINIT: 168 bytes on the wire, payload 156
+  cookie         20 8a e8 4c 33 67 c6 75 2b 8d 21 06 6b 99 9b 94
+  key exchange: 1 name
+    curve25519-sha256
+  host key: 1 name
+    ssh-ed25519
+  cipher, client to server: 1 name
+    chacha20-poly1305@openssh.com
+  cipher, server to client: 1 name
+    chacha20-poly1305@openssh.com
+  MAC, client to server: (empty)
+  MAC, server to client: (empty)
+  compression, client to server: 1 name
+    none
+  compression, server to client: 1 name
+    none
+  language, client to server: (empty)
+  language, server to client: (empty)
+  first_kex_packet_follows 0, reserved 0
+
+Agreed (the first name on conch's list that the server has):
+  key exchange   curve25519-sha256
+  host key       ssh-ed25519
+  cipher         chacha20-poly1305@openssh.com, both ways
+  MAC            none chosen: the cipher checks its own packets
+  compression    none, both ways
+
+   Q_C, conch's public key    93 ef 13 53 fa ca 3a 8a 29 d3 40 9f b2 f2 2b 1a
+                              35 30 9b 12 15 f8 7c 53 4a d4 08 ec e7 ef c2 60
+
+The server's reply, payload 179 = 1 + (4 + 51) + (4 + 32) + (4 + 83)
+  K_S, host key   51 bytes: ssh-ed25519, then 32
+                  c7 05 e9 cf 90 f4 b4 3a a4 fb 5a 82 e8 82 0a 06
+                  8c 80 da 7f 70 f9 b6 7e 16 02 09 91 83 62 94 25
+  Q_S, public key 32 bytes
+                  bf 96 bf 1d 57 63 a7 ba 44 2f 4b ff 21 ef bb 00
+                  8a b9 ec df 0c 87 e4 e6 00 dc 9e 2f 11 d5 c2 4f
+  signature       83 bytes: ssh-ed25519, then 64
+                  2a b7 e8 0c 19 70 eb 07 82 e8 53 84 48 b3 c2 20
+                  db 47 f8 63 da 4c 8e 7e 58 66 6a 9c 6c 24 8f 84
+                  8b de 16 77 b1 f2 6e 70 b3 01 e0 65 31 6c 0d 7c
+                  99 27 91 9a 48 f5 4d e0 87 2a 20 60 81 04 95 06
+  (checked below, once H is known)
+
+The shared secret, worked out on Kavya's side alone:
+  X25519(private key, Q_S)  32 bytes, first byte 6f
+  K as an mpint (RFC 8731): 36 bytes on its way into H
+
+The exchange hash H: SHA-256 of 528 bytes (4 + 17) + (4 + 20) + (4 + 156) + (4 + 156) + (4 + 51) + (4 + 32) + (4 + 32) + 36
+  H           a7 c8 8f 3a 74 56 7c c6 45 39 0b 72 d7 8d 69 b1
+              23 f6 ca dd 9f 8a a6 ce 2c 28 7a 6d 05 f1 e8 ac
+  session id  = H, kept for the whole connection
+
+The server's signature over H (RFC 8709, RFC 8032 5.1.7):
+  host key   ssh-ed25519 SHA256:do/STeB9TYOMNxYb0Jbpz08a2TrIuaaACa4WZ9xxwNs
+  signature  good: [S]B = R + [k]A for this key and this H
+
+known_hosts lab/sshd/known_hosts, for [127.0.0.1]:2246:
+  line 1 has   SHA256:hg01ea9iPQyBA6oK2oh70wNaZQd5D3ykgH6NmOl31wQ
+  this server  SHA256:do/STeB9TYOMNxYb0Jbpz08a2TrIuaaACa4WZ9xxwNs
+conch: error: the host key for [127.0.0.1]:2246 is not the one on line 1: someone may be in the middle, and conch hangs up

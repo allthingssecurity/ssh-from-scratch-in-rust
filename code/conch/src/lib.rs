@@ -49,6 +49,30 @@ pub mod sha256;
 /// session id and the six keys A to F.
 pub mod kex;
 
+/// Chapter 4: SHA-512 (FIPS 180-4), for Ed25519.
+pub mod sha512;
+
+/// Chapter 4: Ed25519 signatures, checking and signing (RFC 8032).
+pub mod ed25519;
+
+/// Chapter 4: SHA-1, only to find hashed names in known_hosts.
+pub mod sha1;
+
+/// Chapter 4: HMAC (RFC 2104).
+pub mod hmac;
+
+/// Chapter 4: base64 (RFC 4648), for known_hosts and fingerprints.
+pub mod base64;
+
+/// Chapter 4: the server's host key and signature (RFC 8709).
+pub mod hostkey;
+
+/// Chapter 4: known_hosts, plain and hashed lines.
+pub mod known_hosts;
+
+/// Chapter 4: `conch mitm`, Nikhil's man in the middle.
+pub mod mitm;
+
 /// Chapter 3: X25519 key agreement (RFC 7748), copied unchanged from the
 /// VPN book's pouch (conch/NOTE.md) and taught again in chapter 3.
 pub mod x25519;

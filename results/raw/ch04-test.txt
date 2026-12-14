@@ -1,0 +1,16 @@
+# cargo test --release -p conch -- --test-threads 1 sha512 ed25519 hostkey::tests::golden
+# macOS 27.2.1, Apple M4 Pro, rustc 1.100.1 (20ddd0171 2026-11-25), OpenSSH_10.5p1, LibreSSL 3.3.6, 2026-12-14
+running 10 tests
+test ed25519::tests::base_point ... ok
+test ed25519::tests::mod_l_small ... ok
+test ed25519::tests::one_bit_changed ... ok
+test ed25519::tests::rfc8032_vectors ... ok
+test ed25519::tests::s_plus_l_refused ... ok
+test hostkey::tests::golden_reply ... ok
+test sha512::tests::abc ... ok
+test sha512::tests::empty ... ok
+test sha512::tests::pieces ... ok
+test sha512::tests::two_blocks ... ok
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 68 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

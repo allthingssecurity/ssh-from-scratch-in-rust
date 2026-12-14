@@ -42,31 +42,22 @@ Files here:
   exchange is new in every run, so K, H and the keys are too.
 
 The steps. Step 1 runs in the `ssh-book` folder; the others in the `code`
-folder (step 5 goes up to the `ssh-book` folder and back).
+folder.
 
 ```
 # Step 1 (3.5): the lab sshd, as in chapter 1 (from the ssh-book folder)
 sh code/lab/lab-sshd.sh start
 # Step 2 (3.3, 3.4): RFC 7748's and FIPS 180-4's values, and the golden login
-cargo test -q --release -p conch -- x25519 sha256 kex
-# Step 3 (3.4): the ledger's SHA-256, three ways; then Nikhil's copy, with
-# Ramkali's 387.63 changed to 187.63 and the total to match, and its hash
+cargo test -q --release -- x25519 sha256 kex
+# Step 3 (3.4): the ledger's SHA-256, three ways
 cargo run -q --release -- sha256 ch01-what-nikhil-sees/sanwer/ledger-2026-12-14.csv
-# (on Linux: sha256sum in place of shasum -a 256)
-shasum -a 256 ch01-what-nikhil-sees/sanwer/ledger-2026-12-14.csv
+shasum -a 256 ch01-what-nikhil-sees/sanwer/ledger-2026-12-14.csv    # Linux: sha256sum
 python3 -c 'import hashlib,sys; print(hashlib.sha256(open(sys.argv[1],"rb").read()).hexdigest())' ch01-what-nikhil-sees/sanwer/ledger-2026-12-14.csv
-sed -e 's/387\.63/187.63/' -e 's/16573\.32/16373.32/' ch01-what-nikhil-sees/sanwer/ledger-2026-12-14.csv > ledger-changed.csv
-cargo run -q --release -- sha256 ledger-changed.csv
 # Step 4 (3.5 to 3.7): conch's client, the whole key exchange
 cargo run -q --release -- client --log 127.0.0.1:2222
-# Step 5 (3.8): the lab sshd restarted at DEBUG3 (a running lab sshd keeps
-# its level until it is stopped), conch's client again, what the sshd
-# logged, then the lab sshd back at its usual level, DEBUG1
-cd .. && sh code/lab/lab-sshd.sh stop
-LAB_SSHD_LOGLEVEL=DEBUG3 sh code/lab/lab-sshd.sh start
-cd code && cargo run -q --release -- client --log 127.0.0.1:2222
+# Step 5 (3.8): what the lab sshd logged; for DEBUG3, restart it first with
+#   LAB_SSHD_LOGLEVEL=DEBUG3 sh code/lab/lab-sshd.sh start   (ssh-book folder)
 grep -E 'KEX|kex: |sign|NEWKEYS' lab/sshd/sshd.log | tail -n 12
-cd .. && sh code/lab/lab-sshd.sh stop && sh code/lab/lab-sshd.sh start && cd code
 # Step 6 (3.10): the tap in terminal 1, then OpenSSH's ssh through it in
 # terminal 2, with the key exchange conch uses
 cargo run -q --release -- tap 2230 2222
@@ -76,10 +67,8 @@ ssh -F lab/sshd/ssh_config -p 2230 -o HostKeyAlias='[127.0.0.1]:2222' -o KexAlgo
 sh ch03-shared-secret/compare.sh
 sh ch03-shared-secret/compare.sh 20
 sh ch03-shared-secret/compare.sh 20 --k-as-string
-# Step 8: remove step 3's file (in the code folder), then stop the lab
-# sshd from the ssh-book folder
-rm -f ledger-changed.csv
-cd .. && sh code/lab/lab-sshd.sh stop
+# Step 8: stop the lab sshd (from the ssh-book folder)
+sh code/lab/lab-sshd.sh stop
 ```
 
 Nothing here listens beyond 127.0.0.1, and nothing needs sudo. The lab

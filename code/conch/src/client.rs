@@ -3,15 +3,17 @@
 //! and prints the names both sides agree on. Chapter 3 adds the key
 //! exchange: conch sends its public key, reads the server's reply, and
 //! works out the shared secret, the exchange hash H, the session id and
-//! the six keys. It cannot check the server's signature yet, so it
-//! prints it and hangs up.
+//! the six keys. Chapter 4 checks the server's signature over H and
+//! looks its key up in known_hosts; conch refuses a key it was not told
+//! about, before it works out a single key.
 
+use crate::hostkey::{self, HostKey};
 use crate::kex::{self, KAs};
 use crate::kexinit::{self, KexInit};
 use crate::packet::{self, PacketError};
 use crate::random::Random;
 use crate::wire::hex;
-use crate::{msg, version, x25519};
+use crate::{known_hosts, msg, version, x25519};
 use std::io::{BufReader, Write};
 use std::net::TcpStream;
 use std::time::{Duration, Instant};
@@ -32,6 +34,11 @@ pub struct Options {
     pub show_secrets: bool,
     /// Write every value of the exchange, as hex, to this file.
     pub transcript: Option<String>,
+    /// The known_hosts file to check the server's key against.
+    pub known_hosts: Option<String>,
+    /// The name to look the key up under, instead of `[host]:port`
+    /// (like OpenSSH's HostKeyAlias).
+    pub host_key_alias: Option<String>,
 }
 
 struct Log {
@@ -211,7 +218,7 @@ pub fn run(opts: &Options) -> Result<(), String> {
     let n = (reply.signature.len(), sig.len());
     println!("  signature       {} bytes: {sig_name}, then {}", n.0, n.1);
     print_hex("                  ", &sig);
-    println!("  NOT CHECKED: conch has no way yet to check this signature.");
+    println!("  (checked below, once H is known)");
 
     // The shared secret, and how it goes into the hashes.
     let x = x25519::shared_secret(&private, &reply.q_s)
@@ -266,6 +273,12 @@ pub fn run(opts: &Options) -> Result<(), String> {
     print_hex("  H           ", &h);
     println!("  session id  = H, kept for the whole connection");
 
+    // Chapter 4: whose voice? The signature over H, then known_hosts.
+    // A key conch was not told about ends the call here, before any
+    // of the six keys is made.
+    println!();
+    check_voice(opts, &reply, &h, &log.peer)?;
+
     let keys = kex::keys(&k, &h, &session_id, kex::NEED);
     println!();
     println!("The six keys (RFC 4253 7.2), {} bytes each:", kex::NEED);
@@ -305,10 +318,42 @@ pub fn run(opts: &Options) -> Result<(), String> {
 
     println!();
     println!(
-        "conch hangs up at +{} ms: it cannot yet tell whose key signed H.",
+        "conch hangs up at +{} ms: the box is the one Kavya checked, \
+         and nothing is sealed yet.",
         log.ms()
     );
     Ok(())
+}
+
+/// RFC 4253 8, step 3: the signature over H must be good, and the key
+/// that made it must be the key known for this host.
+fn check_voice(
+    opts: &Options,
+    reply: &kex::Reply,
+    h: &[u8],
+    peer: &str,
+) -> Result<HostKey, String> {
+    println!("The server's signature over H (RFC 8709, RFC 8032 5.1.7):");
+    let key = hostkey::verify_h(&reply.host_key, h, &reply.signature)
+        .map_err(|e| format!("the server's signature over H: {e}"))?;
+    println!("  host key   {} {}", hostkey::ED25519, key.fingerprint());
+    println!("  signature  good: [S]B = R + [k]A for this key and this H");
+    let name = match &opts.host_key_alias {
+        Some(alias) => alias.clone(),
+        None => {
+            let (host, port) = peer.rsplit_once(':').unwrap_or((peer, "22"));
+            known_hosts::host_name(host, port.parse().unwrap_or(22))
+        }
+    };
+    println!();
+    let Some(path) = &opts.known_hosts else {
+        println!("  this server  {}", key.fingerprint());
+        return Err("no --known-hosts file: conch cannot tell whose key \
+                    this is, and hangs up"
+            .into());
+    };
+    known_hosts::judge(path, &name, &key)?;
+    Ok(key)
 }
 
 /// Bytes as hex, 16 to a line, every line after the first indented.

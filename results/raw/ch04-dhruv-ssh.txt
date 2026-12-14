@@ -1,0 +1,7 @@
+# ssh -F lab/sshd/ssh_config -p 2247 -o StrictHostKeyChecking=no -o UserKnownHostsFile=dhruv_known_hosts -o HostKeyAlias='[127.0.0.1]:2246' lab cat ch01-what-nikhil-sees/sanwer/ledger-2026-12-14.csv
+# macOS 27.2.1, Apple M4 Pro, rustc 1.100.1 (20ddd0171 2026-11-25), OpenSSH_10.5p1, LibreSSL 3.3.6, 2026-12-14
+Warning: Permanently added '[127.0.0.1]:2246' (ED25519) to the list of known hosts.
+** WARNING: connection is not using a post-quantum key exchange algorithm.
+** This session may be vulnerable to "store now, decrypt later" attacks.
+** The server may need to be upgraded. See https://openssh.com/pq.html
+Connection closed by 127.0.0.1 port 2247

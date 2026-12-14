@@ -1,0 +1,34 @@
+# CONCH_SEED=20261214 cargo run -q --release -- mitm 2247 2246 (conch's client calls it)
+# macOS 27.2.1, Apple M4 Pro, rustc 1.100.1 (20ddd0171 2026-11-25), OpenSSH_10.5p1, LibreSSL 3.3.6, 2026-12-14
+mitm: Nikhil's shop on 127.0.0.1:2247, calling 127.0.0.1:2246 for each caller
+mitm: Nikhil's own host key SHA256:do/STeB9TYOMNxYb0Jbpz08a2TrIuaaACa4WZ9xxwNs (from CONCH_SEED)
+mitm: 127.0.0.1:56008 called; Nikhil calls the box himself
+  K -> N -> L  version line SSH-2.0-conch_0.4
+  L -> N -> K  version line SSH-2.0-OpenSSH_10.5
+
+With the box, Nikhil plays Kavya's laptop:
+  L -> N  type 20 (KEXINIT), 1040 bytes
+  N -> L  type 20 (KEXINIT), 168 bytes
+  N -> L  type 30 (KEX_ECDH_INIT), 48 bytes
+  L -> N  type 31 (KEX_ECDH_REPLY), 192 bytes
+  the box's host key SHA256:hg01ea9iPQyBA6oK2oh70wNaZQd5D3ykgH6NmOl31wQ, its signature over H: good
+
+With Kavya's laptop, Nikhil plays the box:
+  N -> K  type 20 (KEXINIT), 168 bytes
+  K -> N  type 20 (KEXINIT), 168 bytes
+  K -> N  type 30 (KEX_ECDH_INIT), 48 bytes
+  N -> K  type 31 (KEX_ECDH_REPLY), 192 bytes
+  (in that reply: Nikhil's host key, and his signature over H)
+
+Nikhil holds two key exchanges, one with each side:
+  H with the box     9e bc bd 52 99 bb 86 59 ...
+  H with the laptop  a7 c8 8f 3a 74 56 7c c6 ...
+  key C (cipher key, client to server)
+    with the box     9a c1 0d c5 43 73 52 c6 ...
+    with the laptop  10 be 8d 25 8a 79 e1 93 ...
+  key D (cipher key, server to client)
+    with the box     5c 2f 15 ee 51 d8 c4 1c ...
+    with the laptop  a4 4d 56 6b d6 de 67 da ...
+
+  K hung up after Nikhil's reply, at +26 ms (connection closed): the laptop did not accept Nikhil's key
+mitm: Nikhil hangs up both calls

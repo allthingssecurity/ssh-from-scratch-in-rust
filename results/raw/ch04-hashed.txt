@@ -1,0 +1,11 @@
+# ssh-keygen -H -f known_hosts_hashed (a copy of lab/sshd/known_hosts); sed -n 1,2p known_hosts_hashed | cut -c 1-100
+# macOS 27.2.1, Apple M4 Pro, rustc 1.100.1 (20ddd0171 2026-11-25), OpenSSH_10.5p1, LibreSSL 3.3.6, 2026-12-14
+|1|1okegQlzJwjfX/bzcsShNMzsYuw=|xGkeJxVKwPCGQG97d3iD857ZxfU= ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIFr
+|1|sXFKJ6fJ31YyA5RX+65dcdJ+XEY=|Mlx1XCGXuxccssVeop1NCbwzeaw= ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIFr
+# ssh-keygen -F '[127.0.0.1]:2246' -f known_hosts_hashed
+# Host [127.0.0.1]:2246 found: line 2 
+|1|sXFKJ6fJ31YyA5RX+65dcdJ+XEY=|Mlx1XCGXuxccssVeop1NCbwzeaw= ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIFr
+# Host [127.0.0.1]:2246 found: line 4 
+|1|0e45Gq/MU7WNTjXgLKegNtKx9m0=|UxfUG+x5g7eR0ckepdT5z/Zpv8w= ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAABgQC
+# Host [127.0.0.1]:2246 found: line 6 
+|1|J+eo23N7k5PrWo3wmquPX/+pNzI=|15PDnZJLWQbRfeV6bFt6G/ocVVc= ecdsa-sha2-nistp256 AAAAE2VjZHNhLXNoYTI

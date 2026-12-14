@@ -1,59 +1,39 @@
 # python3 code/ch03-shared-secret/byhand.py --answers (Python 3.15.2)
 # macOS 27.2.1, Apple M4 Pro, rustc 1.100.1 (20ddd0171 2026-11-25), OpenSSH_10.5p1, LibreSSL 3.3.6, 2026-12-14
 §3.2 3 multiplied in 1 to 16 times, on a 17-hour clock: 3, 9, 10, 13, 5, 15, 11, 16, 14, 8, 7, 4, 12, 2, 6, 1
-§3.2 from 1: 1 × 3 = 3; 3 × 3 = 9; 9 × 3 = 27 = 17 + 10; 10 × 3 = 30 = 17 + 13
-§3.2 every hour 1 to 16 once: True; step 16 is back at 1
+§3.2 9 × 3 = 27 = 17 + 10, so the third hour is 10
+§3.2 every hour 1 to 16 once: True
 §3.2 Kavya's count 7: she posts 11; Lakhan's count 10: he posts 8
 §3.2 Kavya from Lakhan's 8, 7 steps: 8, 13, 2, 16, 9, 4, 15
 §3.2 Lakhan from Kavya's 11, 10 steps: 11, 2, 5, 4, 10, 8, 3, 16, 6, 15
-§3.2 8 × 8 = 64 = 3 × 17 + 13 (3 × 17 = 51); 13 × 8 = 104 = 6 × 17 + 2 (6 × 17 = 102)
-§3.2 Lakhan's 8 is ten threes: 3^10 on the clock = 8; Kavya's 11 is seven: 3^7 = 11
-§3.2 Kavya: 7 × 10 = 70 threes; Lakhan: 10 × 7 = 70 threes
-§3.2 70 = 4 × 16 + 6, so the hour of 6 steps: 15
+§3.2 8 × 8 = 64 = 3 × 17 + 13; 13 × 8 = 104 = 6 × 17 + 2
+§3.2 both 3 multiplied in 7 × 10 = 70 times; 70 = 4 × 16 + 6, so the hour of 6 steps: 15
 §3.2 Nikhil saw 3, 17, 11 and 8; 11 is step 7 of the row
 §3.3 2^255 - 19 has 77 digits
-§3.3 the row of X25519 is about 2^252 steps: 76 digits
 §3.3 conch's private key (TEST, CONCH_SEED=20261214) starts 18, ends d9
 §3.3 clamped: 18 & 248 = 18; d9 & 127 | 64 = 59
-§3.3 248 = 1111 1000; 127 = 0111 1111; 64 = 0100 0000
-§3.3 18 = 0001 1000, & 248 = 0001 1000; d9 = 1101 1001, & 127 = 0101 1001, | 64 = 0101 1001 = 59
-§3.3 ladder, 7 = 111: first bit, count 1, hour 3
-§3.3 ladder: count 1 × 2 + 1 = 3; 3 × 3 = 9 = 0 × 17 + 9, then 9 × 3 = 27 = 1 × 17 + 10
-§3.3 ladder: count 3 × 2 + 1 = 7; 10 × 10 = 100 = 5 × 17 + 15, then 15 × 3 = 45 = 2 × 17 + 11
-§3.3 ladder ends on 11; the row's step 7 is 11, step 6 is 15
-§3.3 Fe: 5 × 51 = 255 bits; 51 + 51 = 102 bits fit in a u128
-§3.3 bit 254: byte 254 / 8 = 31, place 254 % 8 = 6; 59 = 0101 1001, >> 6 = 0000 0001, & 1 = 1
-§3.3 a trap on the clock: 16 × 16 = 256 = 15 × 17 + 1; from 16: 16, 1, 16, 1
 §3.3 Q_C = X25519(private key, 9) = 93ef1353faca3a8a29d3409fb2f22b1a35309b1215f87c534ad408ece7efc260
 §3.3 RFC 7748 6.1 Alice's public key 8520f0098930a754748b7ddcb43ef75a0dbf3a0d26381af4eba4a98eaa9b4e6a
 §3.3 RFC 7748 6.1 Bob's public key   de9edb7d7b7dc1b4d35b61c2ece435373f8343c85b78674dadfc7e146f882b4f
 §3.3 RFC 7748 6.1 shared, both ways: 4a5d9d5ba4ce2de1728e3bf480350f25e07e21c947d19e3376f09b3c1e161742 True
+§3.4 frac(square root of 2) × 2^32 = 6a09e667
+§3.4 frac(cube root of 2) × 2^32 = 428a2f98
 §3.4 "abc": 3 + 1 + 52 zeros + 8 = 64 bytes, 1 block; length 3 × 8 = 24 bits
 §3.4 the ledger: 1832 = 28 × 64 + 40; 40 + 1 = 41; to 56: 15 zero bytes
-§3.4 the ledger: 40 + 1 + 15 + 8 = 64
 §3.4 the ledger: 1832 + 1 + 15 + 8 = 1856 = 29 × 64 blocks; length 14656 bits
-§3.4 the square root of 2 = 1.41421356...; after the point 0.41421356...; 2^32 = 4294967296
-§3.4 frac(square root of 2) × 2^32 = 1779033703 = 6a09e667
-§3.4 the cube root of 2 = 1.25992104...; frac × 2^32 = 428a2f98
 §3.4 an 8-bit word 1011 0001 turned right by 3: 0011 0110
-§3.4 4-bit choose(1100, 1010, 0110) = 1010; majority(1100, 1010, 0110) = 1110
-§3.4 4-bit add: 1100 + 0110 = 12 + 6 = 18; 18 - 16 = 2 = 0010
-§3.4 FIPS 180-4's 56-byte message: 56 × 8 = 448 bits; 56 + 1 + 8 = 65 > 64: 2 blocks
 §3.4 SHA-256("abc") = ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad
 §3.4 the ledger, 1832 bytes: ffa46e476c73cdd1852790a2187ffd07eea9cd6b6f16d857beb3d4391c75d564
 §3.4 Nikhil's ledger, 1832 bytes: 7e6f0ff3e6a3b119ce2b338dca326a43af56ec2c487fded94265bd96e6176da4
-§3.4 bytes that differ: 2 of 1832; bits: 124 of 256 (half would be 128)
+§3.4 bytes that differ: 2 of 1832; bits: 124 of 256
 §3.5 KEX_ECDH_INIT payload 1 + 4 + 32 = 37; 4 + 1 + 37 = 42; padding 6; 48 bytes
 §3.5 host key: 4 + 11 + 4 + 32 = 51; signature: 4 + 11 + 4 + 64 = 83
 §3.5 KEX_ECDH_REPLY payload 1 + 55 + 36 + 87 = 179; 4 + 1 + 179 = 184; padding 8; 192 bytes
 §3.5 Nikhil saw 48 + 192 = 240 bytes; public keys inside: 32 + 32 = 64
-§3.6 each string: 4 + 17 = 21, 4 + 20 = 24, ...
 §3.6 H's input: 21 + 24 + 160 + 1030 + 55 + 36 + 36 + K = 1362 + K bytes
 §3.6 K: 4 + 32 = 36 bytes, or 4 + 1 + 32 = 37 with a sign byte: 1398 or 1399 bytes in all
-§3.6 X starts 7a = 7 × 16 + 10 = 122, below 128
-§3.6 1398 = 21 × 64 + 54; 54 + 1 + 8 = 63; SHA-256 blocks: 22
-§3.7 K of 36 bytes: first run 36 + 32 + 1 + 32 = 101 bytes in; second: 36 + 32 + 32 = 100
-§3.7 the letter: b'C' = 67 = hex 43
+§3.6 SHA-256 blocks for 1399 bytes: 22
+§3.7 first run: 37 + 32 + 1 + 32 = 102 bytes in; second: 37 + 32 + 32 = 101
 §3.7 64 bytes a key = 2 runs of 32; 6 keys = 12 SHA-256 runs
 §3.8 golden: X25519(private key, Q_S) = e7dad46f795507ce, OpenSSH's: True
 §3.8 golden: K as an mpint, 37 bytes, the same as OpenSSH's: True
@@ -64,10 +44,8 @@
 §3.8 golden: key D = 7e7447f94b550b14..., OpenSSH's: True
 §3.8 golden: key E = f410e0161417cc99..., OpenSSH's: True
 §3.8 golden: key F = 93a6343b29db6780..., OpenSSH's: True
-§3.8 golden: X25519 result starts e7 = 1110 0111: top bit 1, so K is 00 00 00 21 00 e7 ...: 4 + 1 + 32 = 37 bytes
-§3.8 golden: length hex 21 = 33; H from 1203 + 1 = 1204 bytes
+§3.8 golden: X25519 result starts e7 = 1110 0111: top bit 1, so K is 00 e7 ...: 4 + 1 + 32 = 37 bytes
 §3.9 golden, Dhruv's way (K as a 36-byte string): H = 76309f964f184b47..., OpenSSH's: False
-§3.9 first bytes 128 to 255: 128 of 256 values, half
 §3.9 Dhruv's 36 bytes differ from the mpint when the first byte is 128 or more (1 in 2),
 §3.9 or 00 followed by a byte below 128 (1 in 256 × 2 = 1 in 512): 256 + 1 = 257 of 512, 50.2%
 -- answers --

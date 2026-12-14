@@ -1,0 +1,15 @@
+# ssh -F lab/sshd/ssh_config -p 2247 -o HostKeyAlias='[127.0.0.1]:2246' lab true
+# macOS 27.2.1, Apple M4 Pro, rustc 1.100.1 (20ddd0171 2026-11-25), OpenSSH_10.5p1, LibreSSL 3.3.6, 2026-12-14
+@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+@    WARNING: REMOTE HOST IDENTIFICATION HAS CHANGED!     @
+@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+IT IS POSSIBLE THAT SOMEONE IS DOING SOMETHING NASTY!
+Someone could be eavesdropping on you right now (man-in-the-middle attack)!
+It is also possible that a host key has just been changed.
+The fingerprint for the ED25519 key sent by the remote host is
+SHA256:do/STeB9TYOMNxYb0Jbpz08a2TrIuaaACa4WZ9xxwNs.
+Please contact your system administrator.
+Add correct host key in lab/sshd/known_hosts to get rid of this message.
+Offending ECDSA key in lab/sshd/known_hosts:3
+Host key for [127.0.0.1]:2246 has changed and you have requested strict checking.
+Host key verification failed.

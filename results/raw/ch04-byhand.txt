@@ -1,0 +1,62 @@
+# python3 code/ch04-host-keys/byhand.py --answers (Python 3.15.2)
+# macOS 27.2.1, Apple M4 Pro, rustc 1.100.1 (20ddd0171 2026-11-25), OpenSSH_10.5p1, LibreSSL 3.3.6, 2026-12-14
+§4.1 key blob: 4 + 11 + 4 + 32 = 51; signature blob: 4 + 11 + 4 + 64 = 83
+§4.1 reply payload: 1 + (4 + 51) + (4 + 32) + (4 + 83) = 179
+§4.1 4 + 1 + 179 = 184 = 23 × 8, so padding 8; 184 + 8 = 192 bytes; packet_length 188
+§4.1 184 is a multiple of 8, but padding is at least 4 bytes, so a whole 8; packet_length = 1 + 179 + 8 = 188
+§4.1 of the 192 bytes, conch used 32 (Q_S) and skipped 51 + 83 = 134
+§4.2 3 multiplied in 1 to 16 times, on the 17-hour clock: 3, 9, 10, 13, 5, 15, 11, 16, 14, 8, 7, 4, 12, 2, 6, 1
+§4.2 3^16 = 1: after 16 steps the powers start again, so the exponents count mod 16
+§4.2 mod: 25 = 1 × 16 + 9, so 25 mod 16 = 9
+§4.2 the box's secret a = 6; public A = 3^6 mod 17 = 729 mod 17 = 15
+§4.2 one-time r = 4; R = 3^4 mod 17 = 81 mod 17 = 13
+§4.2 message m = 12; k = (R + m) mod 16 = (13 + 12) mod 16 = 9
+§4.2 S = (r + k × a) mod 16 = (4 + 9 × 6) mod 16 = 58 mod 16 = 10
+§4.2 in words: 9 × 6 = 54; 4 + 54 = 58; 58 = 3 × 16 + 10
+§4.2 check, left: 3^S = 3^10 mod 17 = 8
+§4.2 right, in steps: A = 15 is step 6, so 9 steps from 15 = 9 × 6 = 54 steps from 3; 54 = 3 × 16 + 6: step 6, hour 15
+§4.2 R times that hour: 13 × 15 = 195 = 11 × 17 + 8
+§4.2 why: 58 steps from 3 (hour 8) = 4 steps (hour 13) then 54 more (times hour 15): 13 × 15 mod 17 = 8
+§4.2 check, right: R × A^k = 13 × 15^9 mod 17 = 13 × 15 = 195 mod 17 = 8
+§4.2 equal: True; the signature (R, S) = (13, 10)
+§4.2 Nikhil changes m to 13: k = (13 + 13) mod 16 = 10; R × A^k = 13 × 4 mod 17 = 1, not 8: refused
+§4.2 in steps: 13 + 13 = 26 = 1 × 16 + 10; 10 steps from 15 = 10 × 6 = 60 steps from 3; 60 = 3 × 16 + 12: step 12, hour 4; 13 × 4 = 52 = 3 × 17 + 1
+§4.2 to sign m = 13 he needs S = (4 + 10 × a) mod 16, and a stays in the box; finding a from A = 15 means trying counts: at most 16 on this clock, about 2^252 on the curve
+§4.2 the real row: 2^252 has 76 digits
+§4.3 SHA-256: 64-byte blocks, 32-bit words, 64 rounds, 32-byte result
+§4.3 SHA-512: 128-byte blocks, 64-bit words, 80 rounds, 64-byte result
+§4.3 zeros: 128 − 3 − 1 − 16 = 108
+§4.3 'abc' padded: 3 + 1 (0x80) + 108 zeros + 16 (length 24 bits) = 128
+§4.3 SHA-512('abc') = ddaf35a193617aba...a54ca49f
+§4.4 p = 2^255 - 19, 77 digits; L = 2^252 + 27742317777372353535851937790883648493, 76 digits
+§4.4 L = 7237005577332262213973186563042994240857116359379907606001950938285454250989
+§4.4 the number added to 2^252 in L has 38 digits
+§4.4 dividing on the 17-hour clock: 5 × 7 = 35 = 2 × 17 + 1, so 4/5 = 4 × 7 = 28 -> 11; check 11 × 5 = 55 = 3 × 17 + 4
+§4.4 the number that undoes 5 on the large clock: 77 digits
+§4.4 times, n = 6 = binary 110: bit 1 -> B; bit 1 -> [2]B + B = [3]B; bit 0 -> [6]B
+§4.4 S and S + 16 on the small clock: 3^10 mod 17 = 8, 3^26 mod 17 = 8: the same hour
+§4.4 seed 32 bytes -> SHA-512 -> 64 bytes: first 32 clamped = a, last 32 = prefix
+§4.4 clamping: byte 0 AND 248 (= 11111000), byte 31 AND 127, then OR 64
+§4.4 public key A = [a]B: 32 bytes; signature R + S = 32 + 32 = 64 bytes
+§4.4 d = -121665/121666 mod p = 37095705934669439343138083508754565189542113879843219016388785533085940283555
+§4.4 B's y = 4/5 mod p; as 32 bytes little-endian: 5866666666666666...
+§4.4 TEST 1 seed 9d61b19d...; SHA-512 of it: 357c8386... (64 bytes)
+§4.6 blob's first 3 bytes 00 00 00 -> AAAA
+§4.6 next 3 bytes 0b 73 73 = 00001011 01110011 01110011 -> 6-bit groups 000010 110111 001101 110011 = [2, 55, 13, 51] -> C3Nz
+§4.6 [2, 55, 13, 51] -> 2 = C, 55 = 3, 13 = N, 51 = z (A to Z from 0, a to z from 26, 0 to 9 from 52)
+§4.6 51 bytes = 17 groups of 3 -> 17 × 4 = 68 letters, no '='; every ed25519 line starts AAAAC3NzaC1lZDI1NTE5AAAA
+§4.6 name [127.0.0.1]:2222: 16 characters
+§4.6 20 bytes = 6 × 3 + 2: 7 groups of 4 = 28 characters, the last an '='
+§4.6 salt 20 bytes -> 28 letters; HMAC-SHA1 20 bytes -> 28 letters
+§4.6 salt 00 01 ... 13: |1|AAECAwQFBgcICQoLDA0ODxAREhM=|zKYaAqmSav3Qxr2sffNqWFIcbe4=
+§4.6 hashed name: 3 + 28 + 1 + 28 = 60 characters
+§4.6 HMAC: two SHA-1 runs, block 64 bytes; inner key XOR 0x36 (54), outer key XOR 0x5c (92)
+§4.7 SHA-256 gives 32 bytes = 256 bits = 42 × 6 + 4: 43 letters, '=' dropped
+§4.7 with padding: 32 bytes = 10 × 3 + 2, so one '=', which OpenSSH leaves off
+§4.7 'SHA256:' 7 + 43 = 50 characters
+§4.7 read in groups of four: 43 = 10 × 4 + 3, so 11 groups
+-- answers --
+§4.10 1. ssh-ed448 (RFC 8709): key blob 4 + 9 + 4 + 57 = 74; signature blob 4 + 9 + 4 + 114 = 131
+§4.10 2. r = 5: R = 3^5 mod 17 = 5; k = (5 + 12) mod 16 = 1; S = (5 + 1 × 6) mod 16 = 11 mod 16 = 11
+§4.10    check: 3^11 mod 17 = 7; 5 × 15^1 = 5 × 15 mod 17 = 7: equal
+§4.10 3. a SHA-512 fingerprint: 64 bytes = 512 bits = 85 × 6 + 2: 86 letters
