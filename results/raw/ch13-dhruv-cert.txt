@@ -1,0 +1,23 @@
+# ssh-keygen -s lab/out/ch13/ca -I dhruv@intern -n dhruv -V -5m:+13w -z 8 lab/out/ch13/dhruv.pub
+# macOS 27.2.1, Apple M4 Pro, rustc 1.100.1 (20ddd0171 2026-11-25), OpenSSH_10.5p1, LibreSSL 3.3.6, 2026-12-14
+Signed user key lab/out/ch13/dhruv-cert.pub: id "dhruv@intern" serial 8 for dhruv valid from ... to ... (in the time zone of the Mac)
+# cargo run -q --release -- cert show lab/out/ch13/dhruv-cert.pub >lab/out/ch13/conch-L.txt
+# TZ=UTC ssh-keygen -L -f lab/out/ch13/dhruv-cert.pub | diff - lab/out/ch13/conch-L.txt && echo same
+same
+# cargo run -q --release -- cert show lab/out/ch13/dhruv-cert.pub
+lab/out/ch13/dhruv-cert.pub:
+        Type: ssh-ed25519-cert-v01@openssh.com user certificate
+        Public key: ED25519-CERT SHA256:ZTgIEcFHP7yFJRbloOaEGk3BIXOHlP/oFgLuoqA8Ydk
+        Signing CA: ED25519 SHA256:TSPsCph6l72VP6Z3qAG17ghL9W6fnwOPtsTB53JSTlI (using ssh-ed25519)
+        Key ID: "dhruv@intern"
+        Serial: 8
+        Valid: from 2026-12-14T05:16:22 to 2027-03-15T05:21:22
+        Principals: 
+                dhruv
+        Critical Options: (none)
+        Extensions: 
+                permit-X11-forwarding
+                permit-agent-forwarding
+                permit-port-forwarding
+                permit-pty
+                permit-user-rc

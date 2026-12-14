@@ -104,6 +104,9 @@ for n in (req, 182, 59):
 show("§10.3", f"the seal's share of those three: 21 + padding = {growth}: "
      f"{min(growth)} to {max(growth)} bytes")
 show("§10.3", f"the page: 182 + 59 = {182 + 59} bytes (headers and the rates)")
+show("§10.3", "the page in one piece (some runs): one CHANNEL_DATA of 241 bytes, "
+     "9 + 241 = 250 bytes of payload")
+sealed_line("§10.3", 9 + 241)
 show("§10.3", f"CHANNEL_EOF and CHANNEL_CLOSE: 5 bytes of payload, {sealed(5)[2]} on the wire")
 
 # §10.4 tcpip-forward, REQUEST_SUCCESS, forwarded-tcpip

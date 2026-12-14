@@ -59,13 +59,16 @@ to the Mac; this chapter uses none of them: the tunnel is the way in.
 
 What differs on your machine: the host keys made in the VM and their
 fingerprints, the VM's own address, the times, and the TCP ports the system
-picks (written `...`). The sizes do not. Ports: the page 2290, head office's
+picks (written `...`; the jump's, in step 8, is always 0). The sizes do
+not, except that the page in step 4 sometimes comes in one piece (241
+bytes, 276 on the wire) instead of two (182 and 59). Ports: the page 2290, head office's
 end of the box's tunnel 2291, -L 2292, -D 2293, the Mac's `ssh -L` and `-R`
 2294 and 2295, Dhruv's 2296, the plain tap 2297, a second conch-server 2298,
 Nikhil's tap 2230.
 
 The steps run in the `code` folder, with the lab sshd running (`sh
-lab/lab-sshd.sh start`) and the VM running (`sh lab/linux-box.sh start`;
+lab/lab-sshd.sh start`; on a port other than 2222, type yours wherever a
+step says 2222) and the VM running (`sh lab/linux-box.sh start`;
 `sh lab/linux-box.sh status` shows whether it runs). The VM is needed for
 steps 2 to 9 and stopped after step 9. Kavya's key is chapter 6's
 (`lab/sshd/kavya_ed25519`, in the lab sshd's authorized_keys).
@@ -87,10 +90,12 @@ printf 'evening rates, 14 December 2026\nfat 3.5%%: Rs 31.50 a litre\n' \
 # Step 2 (10.1): the wall. From the Mac, the box's address does not answer;
 # from the box, the Mac does.
 limactl shell conch-lab hostname -I
-nc -v -z -w 3 192.168.5.15 2223        # the first address hostname -I printed
+# 192.168.5.15: the first address hostname -I printed
+nc -v -z -w 3 192.168.5.15 2223
 limactl shell conch-lab sh -c 'getent hosts host.lima.internal'
+# the lab sshd's first 22 bytes
 limactl shell conch-lab bash -c 'exec 3<>/dev/tcp/host.lima.internal/2222;
-  head -c 22 <&3 | od -c | head -2'     # the lab sshd's first 22 bytes
+  head -c 22 <&3 | od -c | head -2'
 
 # Step 3 (10.2): the box: conch built in the VM, keys, conch-server
 sh ch10-tunnels/sanwer-box.sh setup
@@ -120,9 +125,10 @@ sudo -u lakhan -H sh -c 'cd && conch exec -N --log \
 cargo run -q --release -- exec --known-hosts lab/out/ch10/known_hosts \
   --host-key-alias sanwer-box -i lab/sshd/kavya_ed25519 -p 2291 \
   lakhan@127.0.0.1 'uname -sm; head -4 ledger-2026-12-14.csv'
-sh ch10-tunnels/sanwer-box.sh log tunnel      # the box's log
+# the box's log, head office's, and who listens on 2291
+sh ch10-tunnels/sanwer-box.sh log tunnel
 grep -E 'tcpip-forward|forwarded-tcpip|forwarding' lab/sshd/sshd.log
-lsof -nP -iTCP:2291 -sTCP:LISTEN               # who listens on 2291
+lsof -nP -iTCP:2291 -sTCP:LISTEN
 
 # Step 7 (10.5): -D in the first window, and curl through it in the second
 cargo run -q --release -- exec -N --log -D 2293 \
@@ -142,7 +148,8 @@ ssh -F lab/sshd/ssh_config -o UserKnownHostsFile=lab/out/ch10/known_hosts \
 
 # Step 9 (10.7): Dhruv's 0.0.0.0, with the box's key (refused) and with
 # Kavya's (only 127.0.0.1 and ::1 listen)
-sh ch10-tunnels/sanwer-box.sh stop      # the box's tunnel holds 2291
+# the box's tunnel holds 2291; this stops it, and conch-server in the VM
+sh ch10-tunnels/sanwer-box.sh stop
 limactl shell conch-lab sudo -u lakhan -H sh -c 'cd && conch exec -N \
   -R 0.0.0.0:2291:127.0.0.1:2223 --known-hosts conch/known_hosts \
   --host-key-alias "[host.lima.internal]:2222" -i conch/box_ed25519 \
@@ -150,7 +157,8 @@ limactl shell conch-lab sudo -u lakhan -H sh -c 'cd && conch exec -N \
 cargo run -q --release -- exec -N -R 0.0.0.0:2296:127.0.0.1:2290 \
   --known-hosts lab/sshd/known_hosts -i lab/sshd/kavya_ed25519 \
   -p 2222 127.0.0.1
-lsof -nP -iTCP:2296 -sTCP:LISTEN        # in a second window
+# in a second window:
+lsof -nP -iTCP:2296 -sTCP:LISTEN
 # (Ctrl-C stops it after lsof.) The box's key asked to run a command
 # (its forced command answers instead):
 limactl shell conch-lab sudo -u lakhan -H sh -c 'cd && conch exec \
@@ -164,7 +172,8 @@ limactl shell conch-lab sudo -u lakhan -H sh -c 'cd && conch exec -N \
   --host-key-alias "[host.lima.internal]:2222" -i conch/box_ed25519 \
   -l <you> -p 2222 host.lima.internal'
 limactl shell conch-lab curl -s -m 3 http://127.0.0.1:2299/rates.txt
-grep -E 'authorized_keys|denied' lab/sshd/sshd.log    # head office's side
+# head office's side
+grep -E 'authorized_keys|denied' lab/sshd/sshd.log
 
 # After step 9 the box is not needed: stop its programs and the VM
 sh ch10-tunnels/sanwer-box.sh stop

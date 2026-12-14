@@ -1,0 +1,43 @@
+# python3 code/ch13-certificates/byhand.py --answers (Python 3.15.2)
+# macOS 27.2.1, Apple M4 Pro, rustc 1.100.1 (20ddd0171 2026-11-25), OpenSSH_10.5p1, LibreSSL 3.3.6, 2026-12-14
+§13.1 known_hosts at head office: 40 lines, one a box
+§13.1 authorized_keys on the boxes: 40 boxes × 2 people = 80 lines
+§13.1 when Dhruv leaves: 40 lines to remove, one on each box
+§13.1 with one signing key: 1 known_hosts line; 40 boxes × 1 line naming it = 40
+§13.2 the type name: 32 letters, 4 + 32 = 36 bytes as a string
+§13.2 extensions: 29 + 31 + 30 + 18 + 22 = 130, + 4 = 134 bytes
+§13.2 principals: kavya is 4 + 5 = 9 bytes inside, 4 + 9 = 13 bytes
+§13.2 whose key and which names: 36 + 36 + 36 = 108; 8 + 4 = 12; 21 + 13 = 34; 108 + 12 + 34 = 154
+§13.2 the dates: 8 + 8 = 16; the options: 4 + 134 + 4 = 142; the CA's part: 55 + 87 = 142
+§13.2 the four parts: 154 + 16 + 142 + 142 = 454 bytes
+§13.2 36 + 36 + 36 + 8 + 4 + 21 + 13 + 8 + 8 + 4 + 134 + 4 + 55 + 87 = 454 bytes
+§13.2 a day: 24 × 60 × 60 = 86400 s; a week: 7 × 86400 = 604800 s
+§13.2 1970 to 2026: 56 years × 365 = 20440 days, + 14 leap days = 20454; + 347 days of 2026 before 14 December = 20801
+§13.2 now 1797206400 = 20801 days × 86400 s = 2026-12-14T00:00:00
+§13.2 -5m: 1797206400 - 300 = 1797206100 = 2026-12-13T23:55:00, 00 00 00 00 6b 1f 30 54
+§13.2 +13w: 1797206400 + 13 × 604800 = 1805068800 = 2027-03-15T00:00:00, 00 00 00 00 6b 97 2a 00
+§13.2 forever: ff ff ff ff ff ff ff ff = 18446744073709551615
+§13.2 lexical order: X is hex 58 = 88, a is hex 61 = 97; 88 comes first
+§13.3 base64: 454 = 151 × 3 + 1, so 152 groups of 3 (the last one padded), 152 × 4 = 608 characters
+§13.3 the file: 32 + 1 + 608 + 1 + 17 + 1 = 660 bytes
+§13.4 the CA's 51-byte key in base64: 51 = 17 × 3, 17 × 4 = 68 characters
+§13.4 ca.pub: 11 + 1 + 68 + 1 + 7 + 1 (end of line) = 89 bytes
+§13.4 known_hosts line: 15 + 1 + 14 + 1 = 31 in front of ca.pub's 89: 120 bytes
+§13.4 Sanwer's key id: 4 + 10 = 14; principals: 4 + 4 + 19 = 27; whose key and which names: 108 + 12 + 14 + 27 = 161
+§13.4 Sanwer's host certificate: 161 + 16 + (4 + 4 + 4) + 142 = 331 bytes
+§13.4 Depalpur's: depalpur-box and depalpur.coop.example have 2 letters more each: 331 + 2 + 2 = 335
+§13.4 reply, bare key: 1 + (4 + 51) + (4 + 32) + (4 + 83) = 179; 5 + 179 + 8 padding = 192 bytes
+§13.4 reply, Sanwer: 1 + (4 + 331) + (4 + 32) + (4 + 83) = 459; 5 + 459 + 8 padding = 472 bytes
+§13.4 reply, Depalpur: 1 + (4 + 335) + (4 + 32) + (4 + 83) = 463; 5 + 463 + 4 padding = 472 bytes
+§13.4 the lab sshd's KEXINIT: payload 1026 + 33 = 1059; 5 + 1059 + 8 padding = 1072 bytes
+§13.4 conch's KEXINIT: payload 167 + 33 = 200; 5 + 200 + 11 padding = 216 bytes
+§13.5 the request: name 32 - 11 = 21, blob 454 - 51 = 403, 424 bytes more
+§13.5 on the wire: 228 + 424 = 652 bytes (a multiple of 8: the padding stays; chapter 6's 228 with the book's login)
+§13.6 trial: 2026-12-01T00:00:00 to 2026-12-13T00:00:00: 1797120000 - 1796083200 = 1036800 s; 1036800 ÷ 86400 = 12 days
+§13.6 rest of the internship: 13 weeks = 13 × 7 = 91 days
+§13.8 in the reply: key id sanwer-box (10 bytes), name sanwer.coop.example (19 bytes), serial 2, the dates
+-- answers --
+§13.9 1. key id 4 + 8 = 12; principals 4 + (4 + 17) + (4 + 4) = 33; 108 + 12 + 12 + 33 = 165; 165 + 16 + (4 + 4 + 4) + 142 = 335 bytes
+§13.9 2. now is 1797206400 = 00 00 00 00 6b 1f 31 80
+§13.9 2. 6b 36 ec 80 = 1798761600; 1798761600 - 1797206400 = 1555200 s; 1555200 ÷ 86400 = 18 days after 14 December: 2027-01-01T00:00:00
+§13.9 3. 52 weeks: 52 × 604800 = 31449600 s = 52 × 7 = 364 days; a box signed -5m:+52w on 2026-12-14 ends 2027-12-13T00:00:00

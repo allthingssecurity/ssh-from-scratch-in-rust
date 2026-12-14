@@ -1,0 +1,14 @@
+# cargo run -q --release -- tap 2230 2222 --capture lab/out/ch13/nikhil.cap (window 3); then README step 5's conch exec, to the tap's port ... in place of 2222
+# macOS 27.2.1, Apple M4 Pro, rustc 1.100.1 (20ddd0171 2026-11-25), OpenSSH_10.5p1, LibreSSL 3.3.6, 2026-12-14
+Nikhil saw: packet 1, +0 ms, K to L, 20 bytes, version line SSH-2.0-conch_0.13
+Nikhil saw: packet 2, +30 ms, L to K, 22 bytes, version line SSH-2.0-OpenSSH_10.5
+Nikhil saw: packet 3, +30 ms, L to K, 1072 bytes, type 20 (KEXINIT)
+Nikhil saw: packet 4, +31 ms, K to L, 216 bytes, type 20 (KEXINIT)
+Nikhil saw: packet 5, +31 ms, K to L, 48 bytes, type 30 (KEX_ECDH_INIT)
+Nikhil saw: packet 6, +37 ms, L to K, 472 bytes, type 31 (KEX_ECDH_REPLY)
+Nikhil saw: packet 7, +37 ms, L to K, 16 bytes, type 21 (NEWKEYS)
+Nikhil saw: packet 8, +38 ms, K to L, 16 bytes, type 21 (NEWKEYS)
+# grep -o -a -e sanwer-box -e sanwer.coop.example lab/out/ch13/nikhil.cap; grep -c -a kavya@head-office lab/out/ch13/nikhil.cap
+sanwer-box
+sanwer.coop.example
+0

@@ -178,3 +178,6 @@ pub mod lag;
 /// Chapter 12: the agent protocol (RFC 9987): conch's client asks an
 /// agent to sign, and `conch agent` is one.
 pub mod agent;
+/// Chapter 13: certificates (draft-ietf-sshm-cert-03): signing, reading
+/// and checking them, and `ssh-keygen -L`'s way of printing one.
+pub mod cert;

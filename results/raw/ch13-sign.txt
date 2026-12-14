@@ -1,0 +1,13 @@
+# cargo run -q --release -- keygen -f lab/out/ch13/ca -C coop-ca; ... keygen -f lab/out/ch13/kavya -C kavya@head-office; CONCH_SEED=20261214 CONCH_NOW=1797206400 cargo run -q --release -- cert sign --ca lab/out/ch13/ca -I kavya@head-office -n kavya -V -5m:+13w -z 1 lab/out/ch13/kavya.pub
+# macOS 27.2.1, Apple M4 Pro, rustc 1.100.1 (20ddd0171 2026-11-25), OpenSSH_10.5p1, LibreSSL 3.3.6, 2026-12-14
+seed: 32 bytes from the operating system (/dev/urandom)
+private key: lab/out/ch13/ca (399 bytes, only you can read it)
+public key:  lab/out/ch13/ca.pub (89 bytes)
+The key fingerprint is SHA256:TSPsCph6l72VP6Z3qAG17ghL9W6fnwOPtsTB53JSTlI
+seed: 32 bytes from the operating system (/dev/urandom)
+private key: lab/out/ch13/kavya (411 bytes, only you can read it)
+public key:  lab/out/ch13/kavya.pub (99 bytes)
+The key fingerprint is SHA256:ObATV7RBvbRm7TJwc65wuWLhp8eETO6pIoKtHVJni6U
+Signed user key lab/out/ch13/kavya-cert.pub: id "kavya@head-office" serial 1 for kavya valid from 2026-12-13T23:55:00 to 2027-03-15T00:00:00
+# wc -c lab/out/ch13/kavya-cert.pub
+660

@@ -1,0 +1,13 @@
+# cat lab/out/ch13/dhruv.pub >>lab/out/ch13/revoked_keys; ssh -F lab/out/ch13/ssh_config -i lab/out/ch13/dhruv sanwer.coop.example uname -sm; then depalpur.coop.example
+# macOS 27.2.1, Apple M4 Pro, rustc 1.100.1 (20ddd0171 2026-11-25), OpenSSH_10.5p1, LibreSSL 3.3.6, 2026-12-14
+<you>@127.0.0.1: Permission denied (publickey).
+exit 255
+# grep revoked lab/sshd/sshd.log | tail -n 1
+Authentication key ED25519-CERT SHA256:ZTgIEcFHP7yFJRbloOaEGk3BIXOHlP/oFgLuoqA8Ydk revoked by file <code folder>/lab/out/ch13/revoked_keys
+# ssh ... depalpur.coop.example uname -sm (conch-server with --revoked-keys lab/out/ch13/revoked_keys)
+<you>@127.0.0.1: Permission denied (publickey).
+exit 255
+# conch-server's log (window 2)
+host certificate ID "depalpur-box" serial 3 for depalpur.coop.example, valid from 2026-12-13T23:55:00 to 2027-12-13T00:00:00 (lab/out/ch13/depalpur_host-cert.pub)
+Authentication key ED25519 SHA256:ZTgIEcFHP7yFJRbloOaEGk3BIXOHlP/oFgLuoqA8Ydk revoked by file lab/out/ch13/revoked_keys
+Authentication key ED25519-CERT SHA256:ZTgIEcFHP7yFJRbloOaEGk3BIXOHlP/oFgLuoqA8Ydk revoked by file lab/out/ch13/revoked_keys

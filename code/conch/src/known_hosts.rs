@@ -8,6 +8,13 @@
 //! and the key blob in base64. A port other than 22 is written
 //! `[host]:port`. conch reads exact names and hashed names; a line with
 //! a marker (`@...`) or a wildcard is skipped.
+//!
+//! Chapter 13 adds the one marker conch reads, in `authorities`:
+//!
+//!   @cert-authority *.coop.example ssh-ed25519 AAAAC3NzaC1lZDI1NTE5...
+//!
+//! "any box whose name matches this pattern may show a host certificate
+//! signed by this key" (sshd(8), "SSH_KNOWN_HOSTS FILE FORMAT").
 //! Learning code: not audited, never for real secrets.
 
 use crate::base64;
@@ -122,6 +129,63 @@ fn parse_line(l: &str) -> Result<Option<Parsed>, String> {
         Hosts::Plain(who.split(',').map(|n| n.to_ascii_lowercase()).collect())
     };
     Ok(Some((hosts, key_type.to_string(), base64::decode(b64)?)))
+}
+
+/// Chapter 13: the marker of a CA line.
+pub const CERT_AUTHORITY: &str = "@cert-authority";
+
+/// `*` (any run of characters) and `?` (one character), as OpenSSH's
+/// match.c reads a host pattern.
+pub fn glob(pattern: &str, name: &str) -> bool {
+    let (p, n): (Vec<char>, Vec<char>) =
+        (pattern.chars().collect(), name.chars().collect());
+    let (mut i, mut j, mut star, mut back) = (0, 0, None, 0);
+    while j < n.len() {
+        if i < p.len() && (p[i] == '?' || p[i] == n[j]) {
+            i += 1;
+            j += 1;
+        } else if i < p.len() && p[i] == '*' {
+            star = Some(i);
+            back = j;
+            i += 1;
+        } else if let Some(s) = star {
+            i = s + 1;
+            back += 1;
+            j = back;
+        } else {
+            return false;
+        }
+    }
+    p[i..].iter().all(|c| *c == '*')
+}
+
+/// Chapter 13: the CA keys of every `@cert-authority` line whose
+/// patterns match `name`, with their line numbers. A pattern starting
+/// with `!` is not read (conch does not do negation).
+pub fn authorities(text: &str, name: &str) -> Vec<(usize, HostKey)> {
+    let mut out = Vec::new();
+    for (i, raw) in text.lines().enumerate() {
+        let mut words = raw.split_whitespace();
+        if words.next() != Some(CERT_AUTHORITY) {
+            continue;
+        }
+        let (Some(who), Some(ED25519), Some(b64)) =
+            (words.next(), words.next(), words.next())
+        else {
+            continue;
+        };
+        let name = name.to_ascii_lowercase();
+        let hit = who.split(',').any(|p| {
+            !p.starts_with('!') && glob(&p.to_ascii_lowercase(), &name)
+        });
+        let key = base64::decode(b64)
+            .ok()
+            .and_then(|b| HostKey::from_blob(&b).ok());
+        if let (true, Some(key)) = (hit, key) {
+            out.push((i + 1, key));
+        }
+    }
+    out
 }
 
 /// What known_hosts says about the key a server just showed.
@@ -263,6 +327,23 @@ mod tests {
             hash_name("[127.0.0.1]:2222", &salt),
             "|1|AAECAwQFBgcICQoLDA0ODxAREhM=|zKYaAqmSav3Qxr2sffNqWFIcbe4="
         );
+    }
+
+    #[test]
+    fn cert_authority_lines() {
+        assert!(glob("*.coop.example", "sanwer.coop.example"));
+        assert!(glob("[127.0.0.1]:22?2", "[127.0.0.1]:2222"));
+        assert!(!glob("*.coop.example", "coop.example.net"));
+        let text = format!(
+            "{} *.coop.example {}\n{}\n",
+            CERT_AUTHORITY,
+            key(4).known_hosts_words(),
+            line_for("sanwer.coop.example", &key(5)),
+        );
+        assert_eq!(authorities(&text, "Mhow.coop.example"), [(1, key(4))]);
+        assert!(authorities(&text, "mhow.example").is_empty());
+        // The CA line is not a key for the box itself.
+        assert_eq!(parse(&text).0.len(), 1);
     }
 
     #[test]

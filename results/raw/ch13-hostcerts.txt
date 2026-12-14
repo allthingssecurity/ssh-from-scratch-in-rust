@@ -1,0 +1,17 @@
+# CONCH_SEED=... CONCH_NOW=... cargo run -q --release -- cert sign --ca lab/out/ch13/ca --host -I sanwer-box -n sanwer.coop.example -V -5m:+52w -z 2 lab/out/ch13/sanwer_host.pub (then depalpur-box, -z 3)
+# macOS 27.2.1, Apple M4 Pro, rustc 1.100.1 (20ddd0171 2026-11-25), OpenSSH_10.5p1, LibreSSL 3.3.6, 2026-12-14
+Signed host key lab/out/ch13/sanwer_host-cert.pub: id "sanwer-box" serial 2 for sanwer.coop.example valid from 2026-12-13T23:55:00 to 2027-12-13T00:00:00
+Signed host key lab/out/ch13/depalpur_host-cert.pub: id "depalpur-box" serial 3 for depalpur.coop.example valid from 2026-12-13T23:55:00 to 2027-12-13T00:00:00
+# diff lab/sshd/sshd_config lab/out/ch13/sshd_config
+9c9
+< AuthorizedKeysFile "<code folder>/lab/sshd/authorized_keys"
+---
+> AuthorizedKeysFile none
+23a24,27
+> HostCertificate "<code folder>/lab/out/ch13/sanwer_host-cert.pub"
+> TrustedUserCAKeys "<code folder>/lab/out/ch13/ca.pub"
+> AuthorizedPrincipalsFile "<code folder>/lab/out/ch13/principals"
+> RevokedKeys "<code folder>/lab/out/ch13/revoked_keys"
+# cat lab/out/ch13/known_hosts; wc -c lab/out/ch13/known_hosts
+@cert-authority *.coop.example ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIFUc6W1W0g4FUb2JZq3dtyE7sTwoztB3T7k+5pMR7WRV coop-ca
+120

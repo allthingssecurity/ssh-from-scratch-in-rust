@@ -56,27 +56,51 @@ pub fn password(user: &str, password: &str) -> Vec<u8> {
 
 /// RFC 4252 7: the request without its signature. The signature is
 /// made over the session id, then exactly these bytes.
-fn publickey_body(user: &str, key_blob: &[u8]) -> Vec<u8> {
+fn publickey_body(user: &str, alg: &str, key_blob: &[u8]) -> Vec<u8> {
     let mut w = Writer::new();
     head(&mut w, user, "publickey");
-    w.boolean(true).string(ED25519.as_bytes()).string(key_blob);
+    w.boolean(true).string(alg.as_bytes()).string(key_blob);
     w.finish()
 }
 
 /// RFC 4252 7: what the client signs. The session id goes in as a
 /// string (4 bytes of length, then 32), unlike in RFC 4253 7.2.
 pub fn signed_data(session_id: &[u8], user: &str, key_blob: &[u8]) -> Vec<u8> {
+    signed_data_as(session_id, user, ED25519, key_blob)
+}
+
+/// Chapter 13: the same, for any algorithm name and blob (a
+/// certificate goes in as "ssh-ed25519-cert-v01@openssh.com" and its
+/// whole blob).
+pub fn signed_data_as(
+    session_id: &[u8],
+    user: &str,
+    alg: &str,
+    blob: &[u8],
+) -> Vec<u8> {
     let mut w = Writer::new();
-    w.string(session_id).bytes(&publickey_body(user, key_blob));
+    w.string(session_id).bytes(&publickey_body(user, alg, blob));
     w.finish()
 }
 
 /// A publickey request, signed for this session.
 pub fn publickey(user: &str, key: &UserKey, session_id: &[u8]) -> Vec<u8> {
-    let blob = key.public.blob();
-    let sig = key.key.sign(&signed_data(session_id, user, &blob));
+    publickey_as(user, key, ED25519, &key.public.blob(), session_id)
+}
+
+/// Chapter 13: a publickey request that shows `blob` under the name
+/// `alg`. With a certificate, the blob is the certificate, and the
+/// signature is still made by Kavya's own key, as "ssh-ed25519".
+pub fn publickey_as(
+    user: &str,
+    key: &UserKey,
+    alg: &str,
+    blob: &[u8],
+    session_id: &[u8],
+) -> Vec<u8> {
+    let sig = key.key.sign(&signed_data_as(session_id, user, alg, blob));
     let mut w = Writer::new();
-    w.bytes(&publickey_body(user, &blob))
+    w.bytes(&publickey_body(user, alg, blob))
         .string(&hostkey::signature_blob(&sig));
     w.finish()
 }
@@ -88,8 +112,19 @@ pub fn publickey_signed(
     key_blob: &[u8],
     sig_blob: &[u8],
 ) -> Vec<u8> {
+    publickey_signed_as(user, ED25519, key_blob, sig_blob)
+}
+
+/// Chapter 13: the same, showing `blob` under the name `alg` (a
+/// certificate), with a signature made elsewhere over `signed_data_as`.
+pub fn publickey_signed_as(
+    user: &str,
+    alg: &str,
+    blob: &[u8],
+    sig_blob: &[u8],
+) -> Vec<u8> {
     let mut w = Writer::new();
-    w.bytes(&publickey_body(user, key_blob)).string(sig_blob);
+    w.bytes(&publickey_body(user, alg, blob)).string(sig_blob);
     w.finish()
 }
 

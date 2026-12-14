@@ -14,6 +14,9 @@
 §10.3 the page's 59 bytes: 9 + 59 = 68; 68 + 21 + 11 = 100 on the wire
 §10.3 the seal's share of those three: 21 + padding = [29, 29, 32]: 29 to 32 bytes
 §10.3 the page: 182 + 59 = 241 bytes (headers and the rates)
+§10.3 the page in one piece (some runs): one CHANNEL_DATA of 241 bytes, 9 + 241 = 250 bytes of payload
+§10.3 sealed: 1 + 250 = 251; the next multiple of 8 is 256, 5 away: padding 5, packet_length 256; 4 + 256 + 16 = 276 bytes on the wire
+§10.3   the same as payload + 21 + padding: 250 + 21 + 5 = 276
 §10.3 CHANNEL_EOF and CHANNEL_CLOSE: 5 bytes of payload, 36 on the wire
 §10.4 tcpip-forward: 1 + (4 + 13) + 1 + (4 + 9) + 4 = 1 + 17 + 1 + 13 + 4 = 36 bytes of payload
 §10.4 sealed: 1 + 36 = 37; the next multiple of 8 is 40, only 3 away, fewer than 4, so on to 48: padding 11, packet_length 48; 4 + 48 + 16 = 68 bytes on the wire

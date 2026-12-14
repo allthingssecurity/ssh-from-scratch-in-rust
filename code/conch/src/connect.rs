@@ -7,6 +7,7 @@
 //! Learning code: not audited, never for real secrets.
 
 use crate::agent;
+use crate::cert::{self, CERT_ED25519, Cert};
 use crate::hostkey::HostKey;
 use crate::kex::{self, KAs};
 use crate::kexinit::{self, KexInit};
@@ -35,6 +36,9 @@ pub struct Options {
     pub known_hosts: String,
     /// The name to look the key up under, instead of `[host]:port`.
     pub host_key_alias: Option<String>,
+    /// Chapter 13: a certificate for the identity's key, shown in place
+    /// of the bare key (OpenSSH's CertificateFile).
+    pub cert: Option<String>,
     /// One line a packet on standard error, with what Nikhil saw.
     pub log: bool,
     /// Chapter 10: who sees these packets on the wire: "Nikhil", or,
@@ -156,6 +160,40 @@ pub fn login_over(
 ) -> Result<Connection, String> {
     let e = |x: std::io::Error| x.to_string();
     let id = identity(&opts.identity)?;
+    let public = match &id {
+        Identity::File(key) => key.public,
+        Identity::Agent { public, .. } => *public,
+    };
+    // Chapter 13: a certificate must be for the very key we sign with.
+    let user_cert = match &opts.cert {
+        None => None,
+        Some(path) => {
+            let (c, blob) = cert::read_file(path)?;
+            if c.key != public {
+                return Err(format!(
+                    "{path} is for {}, and {} is {}",
+                    c.key.fingerprint(),
+                    opts.identity,
+                    public.fingerprint()
+                ));
+            }
+            Some(blob)
+        }
+    };
+    // Chapter 4: the name the box goes by in known_hosts. Chapter 13:
+    // the name a host certificate must carry (without the port).
+    let name = match &opts.host_key_alias {
+        Some(a) => a.clone(),
+        None => known_hosts::host_name(&opts.host, opts.port),
+    };
+    let principal = match &opts.host_key_alias {
+        Some(a) => a.clone(),
+        None => opts.host.to_ascii_lowercase(),
+    };
+    let path = &opts.known_hosts;
+    let known =
+        std::fs::read_to_string(path).map_err(|x| format!("{path}: {x}"))?;
+    let cas = known_hosts::authorities(&known, &name);
     let mut rng = Random::from_env().map_err(e)?;
     let log = Log {
         on: opts.log,
@@ -192,7 +230,12 @@ pub fn login_over(
     let server = KexInit::decode(&p.payload).map_err(|x| x.to_string())?;
     let mut cookie = [0u8; 16];
     rng.fill(&mut cookie).map_err(e)?;
-    let ours = KexInit::conch_client(cookie);
+    let mut ours = KexInit::conch_client(cookie);
+    if !cas.is_empty() {
+        // Chapter 13: a CA line for this box, so ask for a certificate
+        // first, and take a bare key if that is all the box has.
+        ours.menus[1].insert(0, CERT_ED25519.to_string());
+    }
     let i_c = ours.encode();
     let wire = packet::build(&i_c, &mut rng).map_err(e)?;
     out.write_all(&wire).map_err(e)?;
@@ -229,29 +272,60 @@ pub fn login_over(
     }
     .hash();
 
-    // Chapter 4: the box's voice, before any key is made.
-    let key = hostkey::verify_h(&reply.host_key, &h, &reply.signature)
-        .map_err(|x| format!("the box's signature over H: {x}"))?;
-    let name = match &opts.host_key_alias {
-        Some(a) => a.clone(),
-        None => known_hosts::host_name(&opts.host, opts.port),
-    };
-    let path = &opts.known_hosts;
-    let text =
-        std::fs::read_to_string(path).map_err(|x| format!("{path}: {x}"))?;
-    match known_hosts::check(&known_hosts::parse(&text).0, &name, &key) {
-        Verdict::Known { .. } => {}
-        Verdict::Changed { line, .. } => {
-            return Err(format!(
-                "the host key for {name} is not the one on line {line} of \
-                 {path}: someone may be in the middle, and conch hangs up"
-            ));
+    // Chapter 4: the box's voice, before any key is made. Chapter 13:
+    // or a certificate, whose key made the signature and whose CA
+    // known_hosts names.
+    if agreed.host_key == CERT_ED25519 {
+        let c = Cert::decode(&reply.host_key).map_err(|x| x.to_string())?;
+        let sig = hostkey::signature_from_blob(&reply.signature)
+            .map_err(|x| format!("the box's signature over H: {x}"))?;
+        crate::ed25519::verify(&c.key.0, &h, &sig)
+            .map_err(|x| format!("the box's signature over H: {x}"))?;
+        let keys: Vec<_> = cas.iter().map(|(_, k)| *k).collect();
+        let policy = cert::Policy {
+            role: cert::HOST,
+            cas: &keys,
+            names: std::slice::from_ref(&principal),
+            now: cert::now()?,
+            from: None,
+            obeys: &[],
+        };
+        c.check(&policy).map_err(|why| {
+            format!("the host certificate of {principal}: {why}")
+        })?;
+        if log.on {
+            let line = cas.iter().find(|(_, k)| *k == c.ca).map(|(n, _)| *n);
+            eprintln!(
+                "  host certificate: ID \"{}\" serial {}, for {principal}, \
+                 valid {}",
+                c.key_id,
+                c.serial,
+                cert::validity_text(c.valid_after, c.valid_before)
+            );
+            eprintln!(
+                "  signed by CA {} (line {} of {path}): good",
+                c.ca.fingerprint(),
+                line.unwrap_or(0)
+            );
         }
-        Verdict::Unknown => {
-            return Err(format!(
-                "no key for {name} in {path}; this box is {}",
-                key.fingerprint()
-            ));
+    } else {
+        let key = hostkey::verify_h(&reply.host_key, &h, &reply.signature)
+            .map_err(|x| format!("the box's signature over H: {x}"))?;
+        match known_hosts::check(&known_hosts::parse(&known).0, &name, &key) {
+            Verdict::Known { .. } => {}
+            Verdict::Changed { line, .. } => {
+                return Err(format!(
+                    "the host key for {name} is not the one on line {line} \
+                     of {path}: someone may be in the middle, and conch \
+                     hangs up"
+                ));
+            }
+            Verdict::Unknown => {
+                return Err(format!(
+                    "no key for {name} in {path}; this box is {}",
+                    key.fingerprint()
+                ));
+            }
         }
     }
     let keys = kex::keys(&k, &h, &h, kex::NEED);
@@ -299,10 +373,17 @@ pub fn login_over(
 
     // Chapter 6: Kavya's key, signed over the session id. Chapter 12:
     // when her key file is locked, the agent that holds it signs.
-    let request = match &id {
-        Identity::File(key) => userauth::publickey(&opts.user, key, &h),
-        Identity::Agent { socket, public } => {
-            by_agent(socket, public, &opts.user, &h, &log)?
+    // Chapter 13: with a certificate, the request shows it in place of
+    // the bare key, under the certificate's name; the signature is still
+    // made by Kavya's own key.
+    let shown = user_cert.as_deref().map(|blob| (CERT_ED25519, blob));
+    let request = match (&id, shown) {
+        (Identity::File(key), None) => userauth::publickey(&opts.user, key, &h),
+        (Identity::File(key), Some((alg, blob))) => {
+            userauth::publickey_as(&opts.user, key, alg, blob, &h)
+        }
+        (Identity::Agent { socket, public }, shown) => {
+            by_agent(socket, public, shown, &opts.user, &h, &log)?
         }
     };
     let (seq, n) = up.send(&request)?;
@@ -376,6 +457,7 @@ fn identity(path: &str) -> Result<Identity, String> {
 fn by_agent(
     socket: &str,
     public: &HostKey,
+    shown: Option<(&str, &[u8])>,
     user: &str,
     session_id: &[u8],
     log: &Log,
@@ -391,7 +473,10 @@ fn by_agent(
             public.fingerprint()
         ));
     }
-    let data = userauth::signed_data(session_id, user, &blob);
+    // Chapter 13: with a certificate, the signed bytes name it and hold
+    // it whole; the agent still signs with Kavya's own key.
+    let (alg, shown) = shown.unwrap_or((hostkey::ED25519, &blob));
+    let data = userauth::signed_data_as(session_id, user, alg, shown);
     let sig = agent.sign(&blob, &data)?;
     if log.on {
         eprintln!(
@@ -409,5 +494,5 @@ fn by_agent(
             "   Nikhil saw: none of these; the socket is on this machine"
         );
     }
-    Ok(userauth::publickey_signed(user, &blob, &sig))
+    Ok(userauth::publickey_signed_as(user, alg, shown, &sig))
 }

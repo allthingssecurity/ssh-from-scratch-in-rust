@@ -27,6 +27,12 @@
 //! agent named by SSH_AUTH_SOCK to sign when `-i` names a key file
 //! locked with a passphrase; `conch agent` is a small agent of its own;
 //! `conch server --agent-dir DIR` forwards a client's agent.
+//! Chapter 13 adds certificates: `conch cert sign` (as `ssh-keygen -s`
+//! does), `conch cert show` (as `ssh-keygen -L` prints) and `conch cert
+//! check`; `--cert FILE` for `conch exec` and `conch sftp`; and for
+//! `conch server`, `--host-cert`, `--trusted-user-ca`, `--principals`
+//! and `--revoked-keys`, OpenSSH's HostCertificate, TrustedUserCAKeys,
+//! AuthorizedPrincipalsFile and RevokedKeys.
 
 use conch::plain::{self, Account};
 use std::net::{SocketAddr, TcpListener};
@@ -46,7 +52,8 @@ const USAGE: &str = "usage:
                [--seq-from-zero] [--user NAME]
                [--identity KEYFILE] [--password]
                [--save-request FILE] [--replay-request FILE] HOST:PORT
-  conch exec --known-hosts FILE -i KEYFILE [-p PORT] [-l USER] [-n]
+  conch exec --known-hosts FILE -i KEYFILE [--cert FILE] [-p PORT]
+             [-l USER] [-n]
              [-o OPTION]... [--log] [--host-key-alias NAME]
              [--window BYTES] [--slow MS] [--ignore-window]
              [--parallel] [-t] [--cooked] [--ctrl-c-as-signal]
@@ -65,7 +72,10 @@ const USAGE: &str = "usage:
   conch server --host-key FILE --authorized-keys FILE [--port 2223]
                [--log] [--k-as-string] [--calls N]
                [--sftp DIR] [--sftp-log FILE] [--agent-dir DIR]
-  conch sftp --known-hosts FILE -i KEYFILE [-p PORT] [-l USER] [--log]
+               [--host-cert FILE] [--trusted-user-ca FILE]
+               [--principals FILE] [--revoked-keys FILE]
+  conch sftp --known-hosts FILE -i KEYFILE [--cert FILE] [-p PORT]
+             [-l USER] [--log]
              [--trace] [--requests N] [--chunk BYTES]
              [--stop-after BYTES] [--resume] [USER@]HOST
              ls DIR | stat PATH | realpath PATH |
@@ -73,6 +83,13 @@ const USAGE: &str = "usage:
   conch sftp-server --root DIR [--log FILE]
   conch lag LISTEN_PORT TARGET_PORT MS [--calls N]
   conch agent -a SOCKET [--log]
+  conch cert sign --ca CAKEY -I KEY_ID [-n NAME,...] [--host]
+             [-V VALIDITY] [-z SERIAL] [-O OPTION]... FILE.pub
+       (VALIDITY as ssh-keygen's -V, dates in UTC: -5m:+13w,
+        20261214Z:20270314Z, always:forever; OPTION: clear,
+        force-command=CMD, source-address=LIST, permit-pty, ...)
+  conch cert show FILE
+  conch cert check --ca CA.pub [--host] --name NAME [--from ADDR] FILE
 (-i KEYFILE locked with a passphrase: the agent in SSH_AUTH_SOCK signs)";
 
 fn main() -> ExitCode {
@@ -97,6 +114,7 @@ fn main() -> ExitCode {
         Some("sftp-server") => sftp_server(&args[1..]),
         Some("lag") => lag(&args[1..]),
         Some("agent") => agent(&args[1..]),
+        Some("cert") => cert(&args[1..]),
         _ => Err(USAGE.to_string()),
     };
     match result {
@@ -460,6 +478,7 @@ fn exec_options(args: &[String]) -> Result<ExecOptions, String> {
         identity: String::new(),
         known_hosts: String::new(),
         host_key_alias: None,
+        cert: None,
         log: false,
         watcher: "Nikhil",
     };
@@ -520,7 +539,7 @@ fn exec_options(args: &[String]) -> Result<ExecOptions, String> {
                 }
                 i += 1;
             }
-            "-p" | "-l" | "-i" | "-o" | "--known-hosts"
+            "-p" | "-l" | "-i" | "-o" | "--known-hosts" | "--cert"
             | "--host-key-alias" | "--window" | "--slow" | "--panic-after" => {
                 let v = value(i)?;
                 let number = |what: &str| -> Result<u64, String> {
@@ -535,6 +554,7 @@ fn exec_options(args: &[String]) -> Result<ExecOptions, String> {
                     // SendEnv=GIT_PROTOCOL, and git works without it.
                     "-o" => {}
                     "--known-hosts" => login.known_hosts = v.clone(),
+                    "--cert" => login.cert = Some(v.clone()),
                     "--host-key-alias" => {
                         login.host_key_alias = Some(v.clone())
                     }
@@ -784,6 +804,10 @@ fn server(args: &[String]) -> Result<(), String> {
         sftp: None,
         sftp_log: None,
         agent_dir: None,
+        host_cert: None,
+        trusted_user_ca: None,
+        principals: None,
+        revoked_keys: None,
     };
     let mut it = args.iter();
     while let Some(a) = it.next() {
@@ -797,6 +821,10 @@ fn server(args: &[String]) -> Result<(), String> {
             "--sftp" => opts.sftp = Some(absolute(&value()?)?),
             "--sftp-log" => opts.sftp_log = Some(absolute(&value()?)?),
             "--agent-dir" => opts.agent_dir = Some(absolute(&value()?)?),
+            "--host-cert" => opts.host_cert = Some(value()?),
+            "--trusted-user-ca" => opts.trusted_user_ca = Some(value()?),
+            "--principals" => opts.principals = Some(value()?),
+            "--revoked-keys" => opts.revoked_keys = Some(value()?),
             "--port" | "-p" => {
                 let v = value()?;
                 opts.port =
@@ -835,6 +863,7 @@ fn sftp(args: &[String]) -> Result<(), String> {
         identity: String::new(),
         known_hosts: String::new(),
         host_key_alias: None,
+        cert: None,
         log: false,
         watcher: "Nikhil",
     };
@@ -863,6 +892,7 @@ fn sftp(args: &[String]) -> Result<(), String> {
                     "-l" => login.user = v.clone(),
                     "-i" => login.identity = v.clone(),
                     "--known-hosts" => login.known_hosts = v.clone(),
+                    "--cert" => login.cert = Some(v.clone()),
                     "--host-key-alias" => {
                         login.host_key_alias = Some(v.clone())
                     }
@@ -969,4 +999,141 @@ fn agent(args: &[String]) -> Result<(), String> {
         return Err(format!("-a SOCKET is needed\n{USAGE}"));
     }
     conch::agent::serve(opts)
+}
+
+/// Chapter 13: `conch cert sign | show | check`.
+fn cert(args: &[String]) -> Result<(), String> {
+    use conch::cert::{self, Cert};
+    let (what, args) = args.split_first().ok_or(USAGE.to_string())?;
+    let mut f = std::collections::HashMap::new();
+    let (mut options, mut file, mut host) = (Vec::new(), None, false);
+    let mut it = args.iter();
+    while let Some(a) = it.next() {
+        match a.as_str() {
+            "--host" => host = true,
+            "-O" => options.push(it.next().ok_or("-O needs a value")?.clone()),
+            "--ca" | "-I" | "-n" | "-V" | "-z" | "--name" | "--from" => {
+                let v = it.next().ok_or(format!("{a} needs a value"))?;
+                f.insert(a.as_str(), v.clone());
+            }
+            _ if a.starts_with('-') && a.len() > 1 => {
+                return Err(format!("unknown flag {a}\n{USAGE}"));
+            }
+            _ => file = Some(a.clone()),
+        }
+    }
+    let file = file.ok_or(format!("no FILE\n{USAGE}"))?;
+    match what.as_str() {
+        "sign" => {
+            let ca =
+                conch::keyfile::load(f.get("--ca").ok_or("--ca CAKEY")?)?.1;
+            let text = std::fs::read_to_string(&file)
+                .map_err(|e| format!("{file}: {e}"))?;
+            let key = conch::authorized::parse(&text)
+                .0
+                .first()
+                .map(|e| e.key)
+                .ok_or(format!("{file}: no ssh-ed25519 key in it"))?;
+            let mut rng =
+                conch::random::Random::from_env().map_err(|e| e.to_string())?;
+            let nonce = rng.bytes(32).map_err(|e| e.to_string())?;
+            let role = if host { cert::HOST } else { cert::USER };
+            let id = f.get("-I").ok_or("-I KEY_ID is needed")?;
+            let mut c = Cert::new(key, role, id, nonce);
+            if let Some(n) = f.get("-n") {
+                c.principals = n.split(',').map(str::to_string).collect();
+            }
+            if let Some(z) = f.get("-z") {
+                c.serial =
+                    z.parse().map_err(|_| format!("-z {z}: a number"))?;
+            }
+            let now = cert::now()?;
+            (c.valid_after, c.valid_before) = cert::validity(
+                f.get("-V").map_or("always:forever", |v| v),
+                now,
+            )?;
+            if !host {
+                c.extensions = cert::USER_EXTENSIONS
+                    .iter()
+                    .map(|e| (e.to_string(), Vec::new()))
+                    .collect();
+            }
+            for o in &options {
+                match o.split_once('=') {
+                    _ if o == "clear" => c.extensions.clear(),
+                    Some((n @ ("force-command" | "source-address"), v)) => {
+                        c.critical.push((n.into(), cert::wrap_string(v)))
+                    }
+                    None => c.extensions.push((o.clone(), Vec::new())),
+                    Some(_) => return Err(format!("-O {o}: not known")),
+                }
+            }
+            let c = c.sign(&ca.key);
+            let out = match file.strip_suffix(".pub") {
+                Some(stem) => format!("{stem}-cert.pub"),
+                None => format!("{file}-cert.pub"),
+            };
+            let comment = text.split_whitespace().nth(2).unwrap_or("");
+            std::fs::write(&out, cert::file_line(&c, comment))
+                .map_err(|e| format!("{out}: {e}"))?;
+            let names = if c.principals.is_empty() {
+                "no principals".to_string()
+            } else {
+                format!("for {}", c.principals.join(","))
+            };
+            println!(
+                "Signed {} key {out}: id \"{}\" serial {} {names} valid {}",
+                cert::role_name(c.role),
+                c.key_id,
+                c.serial,
+                cert::validity_text(c.valid_after, c.valid_before)
+            );
+            Ok(())
+        }
+        "show" => {
+            let (c, _) = cert::read_file(&file)?;
+            print!("{}", cert::show(&file, &c));
+            Ok(())
+        }
+        "check" => {
+            let (c, _) = cert::read_file(&file)?;
+            let ca_file = f.get("--ca").ok_or("--ca CA.pub is needed")?;
+            let text = std::fs::read_to_string(ca_file)
+                .map_err(|e| format!("{ca_file}: {e}"))?;
+            let cas: Vec<_> = conch::authorized::parse(&text)
+                .0
+                .iter()
+                .map(|e| e.key)
+                .collect();
+            let role = if host { cert::HOST } else { cert::USER };
+            let name = f.get("--name").ok_or("--name NAME is needed")?.clone();
+            let from = match f.get("--from") {
+                Some(a) => Some(a.parse().map_err(|_| format!("--from {a}"))?),
+                None => None,
+            };
+            let now = cert::now()?;
+            let policy = cert::Policy {
+                role,
+                cas: &cas,
+                names: std::slice::from_ref(&name),
+                now,
+                from,
+                obeys: &["source-address"],
+            };
+            println!("{file}: ID \"{}\" serial {}", c.key_id, c.serial);
+            println!("  now {}", cert::when(now));
+            match c.check(&policy) {
+                Ok(p) => {
+                    println!(
+                        "  good: a {} certificate for {p}, signed by CA {}",
+                        cert::role_name(c.role),
+                        c.ca.fingerprint()
+                    );
+                    Ok(())
+                }
+                Err(why) => Err(format!("refused: {why}")),
+            }
+        }
+        _ => Err(USAGE.to_string()),
+    }
 }

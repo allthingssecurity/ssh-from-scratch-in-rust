@@ -21,6 +21,7 @@
 //! 127.0.0.1, never for real machines or real secrets.
 
 use crate::authorized;
+use crate::cert::{self, CERT_ED25519, Cert};
 use crate::channel::{self, Inbound, Outbound};
 use crate::connect::{Log, Receiver, Sender};
 use crate::ed25519;
@@ -70,6 +71,18 @@ pub struct Options {
     /// Chapter 12: where forwarded agent sockets go (none: the box says
     /// no to agent forwarding).
     pub agent_dir: Option<String>,
+    /// Chapter 13: the box's host certificate (sshd's HostCertificate).
+    pub host_cert: Option<String>,
+    /// Chapter 13: CA keys whose user certificates may log in
+    /// (sshd's TrustedUserCAKeys).
+    pub trusted_user_ca: Option<String>,
+    /// Chapter 13: the names a user certificate may carry to log in to
+    /// this account, one a line (sshd's AuthorizedPrincipalsFile).
+    /// Without it, the account's own name.
+    pub principals: Option<String>,
+    /// Chapter 13: keys that may never log in, certificate or not
+    /// (sshd's RevokedKeys, as a plain list of public keys).
+    pub revoked_keys: Option<String>,
 }
 
 /// What every connection shares.
@@ -77,6 +90,8 @@ struct TheBox {
     opts: Options,
     host: UserKey,
     account: Account,
+    /// Chapter 13: the host certificate's blob, if the box has one.
+    host_cert: Option<Vec<u8>>,
 }
 
 /// RFC 4252 7 and OpenSSH's MaxAuthTries: six tries, then goodbye.
@@ -85,13 +100,36 @@ const TRIES: usize = 6;
 pub fn run(opts: Options) -> Result<(), String> {
     let account = pty_session::me().map_err(|e| e.to_string())?;
     let (_, host) = keyfile::load(&opts.host_key)?;
+    let host_cert = match &opts.host_cert {
+        None => None,
+        Some(path) => {
+            let (c, blob) = cert::read_file(path)?;
+            if c.key != host.public || c.role != cert::HOST {
+                return Err(format!(
+                    "{path} is not a host certificate for {}",
+                    opts.host_key
+                ));
+            }
+            Some((
+                blob,
+                format!(
+                    "host certificate ID \"{}\" serial {} for {}, valid {} \
+                     ({path})",
+                    c.key_id,
+                    c.serial,
+                    c.principals.join(","),
+                    cert::validity_text(c.valid_after, c.valid_before)
+                ),
+            ))
+        }
+    };
     let text = std::fs::read_to_string(&opts.authorized_keys)
         .map_err(|e| format!("{}: {e}", opts.authorized_keys))?;
     let (keys, notes) = authorized::parse(&text);
     let addr = SocketAddr::from(([127, 0, 0, 1], opts.port));
     let l = TcpListener::bind(addr).map_err(|e| format!("{addr}: {e}"))?;
     eprintln!(
-        "conch-server {}: the Sanwer box, listening on {addr}, as {} \
+        "conch-server {}: listening on {addr}, as {} \
          (uid {}, shell {})",
         env!("CARGO_PKG_VERSION"),
         account.name,
@@ -99,6 +137,10 @@ pub fn run(opts: Options) -> Result<(), String> {
         account.shell
     );
     eprintln!("host key {} ({})", host.public.fingerprint(), opts.host_key);
+    let host_cert = host_cert.map(|(blob, line)| {
+        eprintln!("{line}");
+        blob
+    });
     eprintln!(
         "authorized_keys: {} key(s) for {} ({})",
         keys.len(),
@@ -113,6 +155,7 @@ pub fn run(opts: Options) -> Result<(), String> {
         opts,
         host,
         account,
+        host_cert,
     });
     let mut threads = Vec::new();
     for (i, stream) in l.incoming().enumerate() {
@@ -178,7 +221,13 @@ fn connection(stream: TcpStream, b: &TheBox) -> Result<(), String> {
     // Chapter 2: both menus; the client's order decides (RFC 4253 7.1).
     let mut cookie = [0u8; 16];
     rng.fill(&mut cookie).map_err(e)?;
-    let i_s = KexInit::conch(cookie).encode();
+    let mut menu = KexInit::conch(cookie);
+    if b.host_cert.is_some() {
+        // Chapter 13: the certificate first; a client without a CA line
+        // still gets the bare key.
+        menu.menus[1].insert(0, CERT_ED25519.to_string());
+    }
+    let i_s = menu.encode();
     let wire = packet::build(&i_s, &mut rng).map_err(e)?;
     out.write_all(&wire).map_err(e)?;
     log.short(true, Some(0), wire.len(), &msg::label(msg::KEXINIT));
@@ -186,8 +235,8 @@ fn connection(stream: TcpStream, b: &TheBox) -> Result<(), String> {
     log.short(false, Some(0), p.wire_len(), &msg::label(p.msg_type()));
     let i_c = p.payload;
     let theirs = KexInit::decode(&i_c).map_err(|x| x.to_string())?;
-    let agreed = kexinit::negotiate(&theirs, &KexInit::conch(cookie))
-        .map_err(|x| x.to_string())?;
+    let agreed =
+        kexinit::negotiate(&theirs, &menu).map_err(|x| x.to_string())?;
     if log.on {
         eprintln!(
             "  agreed: {}, {}, {}",
@@ -206,7 +255,11 @@ fn connection(stream: TcpStream, b: &TheBox) -> Result<(), String> {
         .map_err(|_| "the client's key gave a shared secret of zeros")?;
     // RFC 8731 3.1: K is an mpint here too, on the server's side.
     let k = kex::encode_k(&x, b.opts.k_as);
-    let k_s = b.host.public.blob();
+    // Chapter 13: K_S is the certificate when the client asked for one.
+    let k_s = match &b.host_cert {
+        Some(blob) if agreed.host_key == CERT_ED25519 => blob.clone(),
+        _ => b.host.public.blob(),
+    };
     let h = kex::Exchange {
         v_c: &v_c,
         v_s: &version::line(),
@@ -418,36 +471,74 @@ fn login(
                 }
             ),
         );
-        let key = match (alg == ED25519.as_bytes(), HostKey::from_blob(&blob)) {
-            (true, Ok(k)) => k,
-            _ => {
-                failure(up, log, "conch-server knows only ssh-ed25519")?;
-                continue;
+        if revoked(b, &blob)? {
+            failure(up, log, "revoked")?;
+            continue;
+        }
+        let line = if alg == CERT_ED25519.as_bytes() {
+            // Chapter 13: a user certificate. The CA vouches for the key;
+            // no authorized_keys line is needed.
+            match user_cert(b, &blob, &log.peer) {
+                Ok(c) if user == b.account.name => c,
+                Ok(_) => {
+                    failure(
+                        up,
+                        log,
+                        &format!("this box logs in only {}", b.account.name),
+                    )?;
+                    continue;
+                }
+                Err(why) => {
+                    failure(up, log, &why)?;
+                    continue;
+                }
+            }
+        } else {
+            let key =
+                match (alg == ED25519.as_bytes(), HostKey::from_blob(&blob)) {
+                    (true, Ok(k)) => k,
+                    _ => {
+                        failure(
+                            up,
+                            log,
+                            "conch-server knows only ssh-ed25519",
+                        )?;
+                        continue;
+                    }
+                };
+            // Read every time, as sshd does: a key added a minute ago
+            // counts.
+            let text = std::fs::read_to_string(&b.opts.authorized_keys)
+                .map_err(|e| format!("{}: {e}", b.opts.authorized_keys))?;
+            let (keys, _) = authorized::parse(&text);
+            match authorized::find(&keys, &key) {
+                Some(entry) if user == b.account.name => Login {
+                    key,
+                    line: format!("line {} of authorized_keys", entry.line),
+                    accepted: format!("ssh-ed25519 {}", key.fingerprint()),
+                },
+                Some(_) => {
+                    failure(
+                        up,
+                        log,
+                        &format!("this box logs in only {}", b.account.name),
+                    )?;
+                    continue;
+                }
+                None => {
+                    failure(
+                        up,
+                        log,
+                        &format!(
+                            "{} is not in authorized_keys",
+                            key.fingerprint()
+                        ),
+                    )?;
+                    continue;
+                }
             }
         };
-        // Read every time, as sshd does: a key added a minute ago counts.
-        let text = std::fs::read_to_string(&b.opts.authorized_keys)
-            .map_err(|e| format!("{}: {e}", b.opts.authorized_keys))?;
-        let (keys, _) = authorized::parse(&text);
-        let line = match authorized::find(&keys, &key) {
-            Some(entry) if user == b.account.name => entry.line,
-            Some(_) => {
-                failure(
-                    up,
-                    log,
-                    &format!("this box logs in only {}", b.account.name),
-                )?;
-                continue;
-            }
-            None => {
-                failure(
-                    up,
-                    log,
-                    &format!("{} is not in authorized_keys", key.fingerprint()),
-                )?;
-                continue;
-            }
-        };
+        let key = line.key;
         let Some(sig) = sig else {
             // RFC 4252 7: "yes, a signature with that key would do".
             let mut w = Writer::new();
@@ -457,7 +548,7 @@ fn login(
                 true,
                 Some(seq),
                 n,
-                &format!("type 60 (USERAUTH_PK_OK): yes, line {line} of authorized_keys"),
+                &format!("type 60 (USERAUTH_PK_OK): yes, {}", line.line),
             );
             continue;
         };
@@ -476,9 +567,9 @@ fn login(
             continue;
         }
         eprintln!(
-            "Accepted publickey for {user} from 127.0.0.1 port {} ssh-ed25519 {}",
+            "Accepted publickey for {user} from 127.0.0.1 port {} {}",
             port_of(&log.peer),
-            key.fingerprint()
+            line.accepted
         );
         let (seq, n) = up.send(&[msg::USERAUTH_SUCCESS])?;
         log.short(true, Some(seq), n, &msg::label(msg::USERAUTH_SUCCESS));
@@ -491,6 +582,114 @@ fn login(
         .string(b"");
     let _ = up.send(&w.finish());
     Err(format!("{TRIES} failed tries: disconnected"))
+}
+
+/// A key that may log in, why, and how the log names it.
+struct Login {
+    key: HostKey,
+    line: String,
+    accepted: String,
+}
+
+/// Chapter 13: sshd's RevokedKeys. A plain list of public keys, read on
+/// every try, as sshd reads it: a line added a minute ago counts. A
+/// certificate is refused when its own key is on the list.
+fn revoked(b: &TheBox, blob: &[u8]) -> Result<bool, String> {
+    let Some(path) = &b.opts.revoked_keys else {
+        return Ok(false);
+    };
+    let text =
+        std::fs::read_to_string(path).map_err(|e| format!("{path}: {e}"))?;
+    let key = match Cert::decode(blob) {
+        Ok(c) => c.key,
+        Err(_) => match HostKey::from_blob(blob) {
+            Ok(k) => k,
+            Err(_) => return Ok(false),
+        },
+    };
+    let hit = authorized::find(&authorized::parse(&text).0, &key).is_some();
+    if hit {
+        let kind = if Cert::decode(blob).is_ok() {
+            "ED25519-CERT"
+        } else {
+            "ED25519"
+        };
+        eprintln!(
+            "Authentication key {kind} {} revoked by file {path}",
+            key.fingerprint()
+        );
+    }
+    Ok(hit)
+}
+
+/// Chapter 13: sshd's checks of a user certificate (draft 3.1): a CA
+/// from the trusted file, the user role, the dates, a name from the
+/// principals file, and only critical options conch-server carries
+/// out. It runs no forced command, so a certificate with force-command
+/// is refused, as the draft says for an option a side does not know.
+fn user_cert(b: &TheBox, blob: &[u8], peer: &str) -> Result<Login, String> {
+    let c = Cert::decode(blob).map_err(|e| format!("certificate: {e}"))?;
+    let Some(ca_file) = &b.opts.trusted_user_ca else {
+        return Err("no --trusted-user-ca: certificates are not taken".into());
+    };
+    let text = std::fs::read_to_string(ca_file)
+        .map_err(|e| format!("{ca_file}: {e}"))?;
+    let cas: Vec<HostKey> =
+        authorized::parse(&text).0.iter().map(|e| e.key).collect();
+    let names: Vec<String> = match &b.opts.principals {
+        None => vec![b.account.name.clone()],
+        Some(path) => std::fs::read_to_string(path)
+            .map_err(|e| format!("{path}: {e}"))?
+            .lines()
+            .map(str::trim)
+            .filter(|l| !l.is_empty() && !l.starts_with('#'))
+            .map(str::to_string)
+            .collect(),
+    };
+    let from = peer.parse::<SocketAddr>().ok().and_then(|a| match a.ip() {
+        std::net::IpAddr::V4(v4) => Some(v4),
+        _ => None,
+    });
+    let policy = cert::Policy {
+        role: cert::USER,
+        cas: &cas,
+        names: &names,
+        now: cert::now()?,
+        from,
+        obeys: &["source-address"],
+    };
+    match c.check(&policy) {
+        Ok(name) => {
+            eprintln!(
+                "Accepted certificate ID \"{}\" (serial {}) for {name} signed by \
+                 ED25519 CA {} via {ca_file}",
+                c.key_id,
+                c.serial,
+                c.ca.fingerprint()
+            );
+            Ok(Login {
+                key: c.key,
+                line: format!("certificate for {name}"),
+                accepted: format!(
+                    "ED25519-CERT {} ID {} (serial {}) CA ED25519 {}",
+                    c.key.fingerprint(),
+                    c.key_id,
+                    c.serial,
+                    c.ca.fingerprint()
+                ),
+            })
+        }
+        Err(why) => {
+            eprintln!(
+                "Refusing certificate ID \"{}\" serial={} signed by ED25519 CA \
+                 {}: {why}",
+                c.key_id,
+                c.serial,
+                c.ca.fingerprint()
+            );
+            Err(format!("certificate refused: {why}"))
+        }
+    }
 }
 
 /// What the client asked for with pty-req (RFC 4254 6.2).

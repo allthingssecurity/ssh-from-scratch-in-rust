@@ -1,0 +1,18 @@
+# python3 ch13-certificates/byhand.py lab/out/ch13/kavya-cert.pub
+# macOS 27.2.1, Apple M4 Pro, rustc 1.100.1 (20ddd0171 2026-11-25), OpenSSH_10.5p1, LibreSSL 3.3.6, 2026-12-14
+§13.2 lab/out/ch13/kavya-cert.pub: 454 bytes of certificate
+     0    36  type             ssh-ed25519-cert-v01@openssh.com
+    36    36  nonce            32 bytes, 208ae84c3367c675...
+    72    36  public key       32 bytes, 0f529cd8f9cc2726...
+   108     8  serial           1
+   116     4  role             1 (user)
+   120    21  key id           "kavya@head-office"
+   141    13  principals       kavya
+   154     8  valid after      1797206100 = 2026-12-13T23:55:00
+   162     8  valid before     1805068800 = 2027-03-15T00:00:00
+   170     4  critical options (none)
+   174   134  extensions       permit-X11-forwarding permit-agent-forwarding permit-port-forwarding permit-pty permit-user-rc
+   308     4  reserved         0 bytes
+   312    55  signature key    51 bytes, ssh-ed25519
+   367    87  signature        83 bytes, ssh-ed25519, 64-byte signature
+  sum of the sizes: 454

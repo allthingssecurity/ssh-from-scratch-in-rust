@@ -52,7 +52,8 @@ cargo test -q --release -p conch -- x25519 sha256 kex
 # Step 3 (3.4): the ledger's SHA-256, three ways; then Nikhil's copy, with
 # Ramkali's 387.63 changed to 187.63 and the total to match, and its hash
 cargo run -q --release -- sha256 ch01-what-nikhil-sees/sanwer/ledger-2026-12-14.csv
-shasum -a 256 ch01-what-nikhil-sees/sanwer/ledger-2026-12-14.csv    # Linux: sha256sum
+# (on Linux: sha256sum in place of shasum -a 256)
+shasum -a 256 ch01-what-nikhil-sees/sanwer/ledger-2026-12-14.csv
 python3 -c 'import hashlib,sys; print(hashlib.sha256(open(sys.argv[1],"rb").read()).hexdigest())' ch01-what-nikhil-sees/sanwer/ledger-2026-12-14.csv
 sed -e 's/387\.63/187.63/' -e 's/16573\.32/16373.32/' ch01-what-nikhil-sees/sanwer/ledger-2026-12-14.csv > ledger-changed.csv
 cargo run -q --release -- sha256 ledger-changed.csv

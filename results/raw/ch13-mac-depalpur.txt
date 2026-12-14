@@ -1,0 +1,17 @@
+# ssh -v -F lab/out/ch13/ssh_config -i lab/out/ch13/kavya depalpur.coop.example uname -sm 2>&1 | grep -E 'host key algorithm|Server host certificate|is known|Authenticated|^Darwin|^Linux'
+# macOS 27.2.1, Apple M4 Pro, rustc 1.100.1 (20ddd0171 2026-11-25), OpenSSH_10.5p1, LibreSSL 3.3.6, 2026-12-14
+debug1: kex: host key algorithm: ssh-ed25519-cert-v01@openssh.com
+debug1: Server host certificate: ssh-ed25519-cert-v01@openssh.com SHA256:stk7DNXbAvgrUMZ8rvzM4+vizBf66jKE/KkdroZXIJI, serial 3 ID "depalpur-box" CA ssh-ed25519 SHA256:TSPsCph6l72VP6Z3qAG17ghL9W6fnwOPtsTB53JSTlI valid from 2026-12-14T05:25:00 to 2027-12-13T05:30:00
+debug1: Host 'depalpur.coop.example' is known and matches the ED25519-CERT host certificate.
+Authenticated to 127.0.0.1 ([127.0.0.1]:...) using "publickey".
+Darwin arm64
+# conch-server's log (window 2)
+conch-server 0.13.0: listening on 127.0.0.1:..., as <you> (uid 501, shell /bin/zsh)
+host key SHA256:stk7DNXbAvgrUMZ8rvzM4+vizBf66jKE/KkdroZXIJI (lab/out/ch13/depalpur_host)
+host certificate ID "depalpur-box" serial 3 for depalpur.coop.example, valid from 2026-12-13T23:55:00 to 2027-12-13T00:00:00 (lab/out/ch13/depalpur_host-cert.pub)
+authorized_keys: 0 key(s) for <you> (/dev/null)
+Connection from 127.0.0.1 port ... on 127.0.0.1 port ...
+Accepted certificate ID "kavya@head-office" (serial 1) for kavya signed by ED25519 CA SHA256:TSPsCph6l72VP6Z3qAG17ghL9W6fnwOPtsTB53JSTlI via lab/out/ch13/ca.pub
+Accepted certificate ID "kavya@head-office" (serial 1) for kavya signed by ED25519 CA SHA256:TSPsCph6l72VP6Z3qAG17ghL9W6fnwOPtsTB53JSTlI via lab/out/ch13/ca.pub
+Accepted publickey for <you> from 127.0.0.1 port ... ED25519-CERT SHA256:ObATV7RBvbRm7TJwc65wuWLhp8eETO6pIoKtHVJni6U ID kavya@head-office (serial 1) CA ED25519 SHA256:TSPsCph6l72VP6Z3qAG17ghL9W6fnwOPtsTB53JSTlI
+Starting session: command "uname -sm" for <you>

@@ -1,0 +1,4 @@
+# cargo run -q --release -- exec --known-hosts lab/out/ch13/known_hosts --host-key-alias sanwer.coop.example -i lab/out/ch13/kavya -p ... 127.0.0.1 uname -sm; echo "exit $?"
+# macOS 27.2.1, Apple M4 Pro, rustc 1.100.1 (20ddd0171 2026-11-25), OpenSSH_10.5p1, LibreSSL 3.3.6, 2026-12-14
+conch: error: the box said no to <you>'s key (type 51); methods that can continue: publickey
+exit 255
