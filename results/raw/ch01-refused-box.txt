@@ -1,0 +1,4 @@
+# cargo run -q --release -- plain serve --password doodh-1512
+# macOS 27.2.1, Apple M4 Pro, rustc 1.100.1 (20ddd0171 2026-11-25), OpenSSH_10.5p1, LibreSSL 3.3.6, 2026-12-14
+plain: the Sanwer box, listening on 127.0.0.1:2201, folder ch01-what-nikhil-sees/sanwer, one account: kavya
+plain: call from 127.0.0.1:52392: login incorrect for "kavya"

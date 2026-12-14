@@ -1,0 +1,12 @@
+[package]
+name = "bedrock"
+version = "0.16.0"
+description = "ML-KEM from the PQ book's bedrock, copied unchanged: never for real secrets"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish = false
+
+# Only the copied veil helpers (vendor/NOTE.md).
+[dependencies]
+veil = { path = "../veil" }

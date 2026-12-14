@@ -1,0 +1,28 @@
+# conch: an SSH client and server built from scratch (a conch is the shell
+# you blow to call someone across a distance: a secure *shell*). One crate
+# the book builds, and two small copied crates, with no dependencies
+# outside this workspace:
+#   conch           the library the book builds, and its `conch` command,
+#                   whose subcommands the chapters add. X25519, ChaCha20
+#                   and Poly1305 (src/x25519.rs, src/chacha20.rs,
+#                   src/poly1305.rs) are copied unchanged from the VPN
+#                   book's pouch (conch/NOTE.md); the chapters teach them
+#                   again from zero.
+#   vendor/veil     two small helpers (constant-time compare, random bytes
+#                   from the OS) that vendor/bedrock needs (vendor/NOTE.md)
+#   vendor/bedrock  ML-KEM (FIPS 203) and what it stands on, copied
+#                   unchanged (vendor/NOTE.md), for chapter 14's
+#                   post-quantum key exchange
+# The vendored crates are read only: built and tested, never reformatted.
+# Builds go to the book's one shared folder, ../target (.cargo/config.toml).
+[workspace]
+resolver = "3"
+members = ["conch", "vendor/veil", "vendor/bedrock"]
+
+[workspace.package]
+edition = "2024"
+rust-version = "1.100"
+license = "MIT"
+
+[profile.release]
+debug = "line-tables-only"

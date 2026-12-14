@@ -1,0 +1,4 @@
+# nc -w 2 127.0.0.1 2222 </dev/null | xxd
+# macOS 27.2.1, Apple M4 Pro, rustc 1.100.1 (20ddd0171 2026-11-25), OpenSSH_10.5p1, LibreSSL 3.3.6, 2026-12-14
+00000000: 5353 482d 322e 302d 4f70 656e 5353 485f  SSH-2.0-OpenSSH_
+00000010: 3130 2e35 0d0a                           10.5..

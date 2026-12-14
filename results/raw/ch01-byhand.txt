@@ -1,0 +1,35 @@
+# python3 ch01-what-nikhil-sees/byhand.py --answers (Python 3.15.2)
+# macOS 27.2.1, Apple M4 Pro, rustc 1.100.1 (20ddd0171 2026-11-25), OpenSSH_10.5p1, LibreSSL 3.3.6, 2026-12-14
+§1.1 farmers in the ledger: 41
+§1.1 Ramkali Choudhary: rate 5.9 × 9.00 = 53.10
+§1.1 Ramkali Choudhary: 7.3 × 53.10 = 387.630, to the paisa 387.63
+§1.1 total litres 356.1, total ₹16573.32 (the total line says 356.1 and 16573.32)
+§1.1 the ledger file is 1832 bytes
+§1.2 127.0.0.1 as bytes = 7f 00 00 01
+§1.2 a port is 2 bytes: 256 × 256 = 65536 ports, 0 to 65535
+§1.2 2201 = 8 × 256 + 153, bytes 08 99
+§1.4 greeting: 'Sanwer collection centre' 24 + newline 1 + 'login: ' 7 = 32
+§1.4 K to L: 'kavya\n' = 6 bytes
+§1.4 L to K: 'password: ' = 10 bytes
+§1.4 K to L: 'doodh-2026\n' = 11 bytes
+§1.4 L to K: '$ ' = 2 bytes
+§1.4 K to L: 'cat ledger-2026-12-14.csv\n' = 26 bytes
+§1.5 K to L: 6 + 11 + 26 = 43 bytes
+§1.5 L to K: 32 + 10 + 2 + 1832 = 1876 bytes
+§1.5 the whole call: 43 + 1876 = 1919 bytes
+§1.5 the password is K's bytes 7 to 16 (after 'kavya\n', 6 bytes)
+§1.5 2230 = 8 × 256 + 182, bytes 08 b6
+§1.6 Ramkali: 387.63 - 187.63 = 200.00
+§1.6 total: 16573.32 - 200.00 = 16373.32
+§1.6 sizes unchanged: len('387.63') = 6, len('187.63') = 6; len('16573.32') = 8, len('16373.32') = 8
+§1.8 'SSH-2.0-' 8 + 'OpenSSH_10.5' 12 + CR LF 2 = 22
+§1.8 xxd: 16 bytes on the first line + 6 on the second = 22; hex 0x16 = 1 × 16 + 6 = 22
+§1.8 CR = 0x0d = 13, LF = 0x0a = 10
+§1.8 2222 = 8 × 256 + 174, bytes 08 ae
+§1.8 port 22 sits between ftp's 21 and telnet's 23
+§1.9 our line: 'SSH-2.0-' 8 + 'conch_0.1' 9 + CR LF 2 = 19
+§1.9 everything the box sent: 22 + 1040 = 1062 bytes
+-- answers --
+§1.10 Ubuntu's line: 22 + space 1 + 17 + CR LF 2 = 42
+§1.10 2250 = 8 × 256 + 202, bytes 08 ca
+§1.10 Kavya's 'ls' call, K to L: 6 + 11 + 3 = 20

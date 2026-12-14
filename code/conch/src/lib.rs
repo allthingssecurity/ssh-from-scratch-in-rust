@@ -1,0 +1,32 @@
+//! conch: an SSH client and server built from scratch, one chapter at a
+//! time.
+//!
+//! A conch is the shell you blow to call someone across a distance: a
+//! secure *shell*. Each chapter adds one module here.
+//!
+//! Learning code: not audited, not certified, never for real secrets.
+
+// The terminal (chapter 8: a pseudo-terminal, raw mode, the window size)
+// needs a few calls into the operating system (openpty, tcsetattr, ioctl),
+// which Rust can only make in `unsafe` blocks. So unsafe code is denied
+// everywhere, and only the `pty*` and `term*` modules may say
+// `#[allow(unsafe_code)]`, with a `// SAFETY:` comment on every block.
+// code/tools/conch-check.sh enforces both rules.
+#![deny(unsafe_code)]
+
+/// Chapter 1: a remote shell with no lock (serve, run) and Nikhil's tap,
+/// all over plain TCP on 127.0.0.1.
+pub mod plain;
+
+/// Chapter 3: X25519 key agreement (RFC 7748), copied unchanged from the
+/// VPN book's pouch (conch/NOTE.md) and taught again in chapter 3.
+pub mod x25519;
+
+/// Chapter 5: ChaCha20 (RFC 8439), copied unchanged from the VPN book's
+/// pouch (conch/NOTE.md). OpenSSH's chacha20-poly1305@openssh.com uses
+/// it with a 64-bit nonce and a 64-bit counter, built in chapter 5.
+pub mod chacha20;
+
+/// Chapter 5: Poly1305 (RFC 8439), copied unchanged from the VPN book's
+/// pouch (conch/NOTE.md).
+pub mod poly1305;

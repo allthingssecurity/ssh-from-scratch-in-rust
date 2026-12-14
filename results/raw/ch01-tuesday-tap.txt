@@ -1,0 +1,63 @@
+# cargo run -q --release -- plain tap
+# macOS 27.2.1, Apple M4 Pro, rustc 1.100.1 (20ddd0171 2026-11-25), OpenSSH_10.5p1, LibreSSL 3.3.6, 2026-12-14
+tap: Nikhil's shop, listening on 127.0.0.1:2230, passing calls on to 127.0.0.1:2201
+Nikhil saw: a call from 127.0.0.1:52389 to 127.0.0.1:2230, passed on to 127.0.0.1:2201
+Nikhil saw: L to K, 32 bytes, at 0.1 ms
+    Sanwer collection centre\n
+    login: 
+Nikhil saw: K to L, 6 bytes, at 0.2 ms
+    kavya\n
+Nikhil saw: L to K, 10 bytes, at 0.3 ms
+    password: 
+Nikhil saw: K to L, 11 bytes, at 0.4 ms
+    doodh-1512\n
+Nikhil saw: L to K, 2 bytes, at 0.5 ms
+    $ 
+Nikhil saw: K to L, 26 bytes, at 0.6 ms
+    cat ledger-2026-12-14.csv\n
+Nikhil saw: L to K, 1832 bytes, at 15.1 ms
+    # Sanwer collection centre, morning milk, Monday 2026-12-14\n
+    slip,farmer,litres,fat %,rate (Rs/litre),amount (Rs)\n
+    1,Ramkali Choudhary,7.3,5.9,53.10,387.63\n
+    2,Bhagirath Patel,9.1,3.8,34.20,311.22\n
+    3,Kamla bai Malviya,5.0,4.0,36.00,180.00\n
+    4,Shivnarayan Yadav,4.5,4.6,41.40,186.30\n
+    5,Sitaram Gurjar,6.0,3.7,33.30,199.80\n
+    6,Gendalal Patel,17.6,3.6,32.40,570.24\n
+    7,Radheshyam Chouhan,7.7,4.8,43.20,332.64\n
+    8,Mangilal Panwar,4.3,6.0,54.00,232.20\n
+    9,Bherulal Gurjar,13.0,7.2,64.80,842.40\n
+    10,Kanhaiyalal Rathore,4.5,4.8,43.20,194.40\n
+    11,Durga bai Patel,8.5,4.6,41.40,351.90\n
+    12,Prembai Choudhary,11.1,5.9,53.10,589.41\n
+    13,Hiralal Malviya,11.8,6.7,60.30,711.54\n
+    14,Ratanlal Yadav,7.7,4.6,41.40,318.78\n
+    15,Jamna bai Chouhan,6.8,7.1,63.90,434.52\n
+    16,Babulal Patel,11.6,6.9,62.10,720.36\n
+    17,Kailash Panwar,7.4,3.8,34.20,253.08\n
+    18,Narayan Gurjar,11.9,6.6,59.40,706.86\n
+    19,Shankarlal Rathore,6.1,4.4,39.60,241.56\n
+    20,Rukmani bai Yadav,4.8,6.3,56.70,272.16\n
+    21,Bhanwarlal Patel,12.4,6.8,61.20,758.88\n
+    22,Mohanlal Choudhary,5.6,6.9,62.10,347.76\n
+    23,Champalal Malviya,11.6,3.8,34.20,396.72\n
+    24,Gopal Chouhan,4.1,6.0,54.00,221.40\n
+    25,Santosh Panwar,7.1,6.3,56.70,402.57\n
+    26,Parvati bai Gurjar,9.7,4.2,37.80,366.66\n
+    27,Mukesh Rathore,12.5,6.9,62.10,776.25\n
+    28,Dinesh Patel,5.3,4.1,36.90,195.57\n
+    29,Govind Yadav,9.6,4.0,36.00,345.60\n
+    30,Jagdish Choudhary,9.5,4.2,37.80,359.10\n
+    31,Rameshwar Malviya,13.5,4.7,42.30,571.05\n
+    32,Nirmala bai Chouhan,4.4,6.5,58.50,257.40\n
+    33,Badrilal Panwar,4.1,4.0,36.00,147.60\n
+    34,Phoolchand Gurjar,12.8,3.8,34.20,437.76\n
+    35,Sajjan Singh Rathore,10.0,4.8,43.20,432.00\n
+    36,Gyarsilal Patel,14.3,4.5,40.50,579.15\n
+    37,Kesar bai Yadav,9.9,4.8,43.20,427.68\n
+    38,Dhapu bai Choudhary,10.7,4.0,36.00,385.20\n
+    39,Tulsiram Malviya,7.8,6.4,57.60,449.28\n
+    40,Chhaganlal Chouhan,6.1,4.1,36.90,225.09\n
+    41,Savitri bai Panwar,8.4,6.0,54.00,453.60\n
+    total,41 farmers,356.1,,,16573.32\n
+Nikhil saw: the call ended after 15.2 ms: K to L 43 bytes in 3 pieces, L to K 1876 bytes in 4 pieces

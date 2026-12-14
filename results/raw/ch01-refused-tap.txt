@@ -1,0 +1,16 @@
+# cargo run -q --release -- plain tap
+# macOS 27.2.1, Apple M4 Pro, rustc 1.100.1 (20ddd0171 2026-11-25), OpenSSH_10.5p1, LibreSSL 3.3.6, 2026-12-14
+tap: Nikhil's shop, listening on 127.0.0.1:2230, passing calls on to 127.0.0.1:2201
+Nikhil saw: a call from 127.0.0.1:52391 to 127.0.0.1:2230, passed on to 127.0.0.1:2201
+Nikhil saw: L to K, 32 bytes, at 0.2 ms
+    Sanwer collection centre\n
+    login: 
+Nikhil saw: K to L, 6 bytes, at 0.3 ms
+    kavya\n
+Nikhil saw: L to K, 10 bytes, at 0.4 ms
+    password: 
+Nikhil saw: K to L, 11 bytes, at 0.5 ms
+    doodh-2026\n
+Nikhil saw: L to K, 16 bytes, at 0.6 ms
+    login incorrect\n
+Nikhil saw: the call ended after 0.7 ms: K to L 17 bytes in 2 pieces, L to K 58 bytes in 3 pieces

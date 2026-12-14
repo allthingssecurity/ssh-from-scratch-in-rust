@@ -1,0 +1,168 @@
+//! The `conch` command. Chapter 1 adds `conch plain`: a remote shell with
+//! no lock (serve, run) and Nikhil's tap; the chapters add the rest.
+
+use conch::plain::{self, Account};
+use std::net::{SocketAddr, TcpListener};
+use std::path::PathBuf;
+use std::process::ExitCode;
+
+const USAGE: &str = "usage:
+  conch --version
+  conch plain serve --password P [--user kavya] [--port 2201]
+                    [--dir ch01-what-nikhil-sees/sanwer]
+  conch plain run --user U --password P [--port 2201] COMMAND...
+  conch plain tap [--port 2230] [--to 2201] [--change OLD=NEW]...";
+
+fn main() -> ExitCode {
+    let args: Vec<String> = std::env::args().skip(1).collect();
+    let result = match args.first().map(String::as_str) {
+        Some("--version") | Some("-V") => {
+            println!("conch {}", env!("CARGO_PKG_VERSION"));
+            Ok(())
+        }
+        Some("plain") => plain_command(&args[1..]),
+        _ => Err(USAGE.to_string()),
+    };
+    match result {
+        Ok(()) => ExitCode::SUCCESS,
+        Err(e) => {
+            eprintln!("conch: error: {e}");
+            ExitCode::FAILURE
+        }
+    }
+}
+
+/// The flags of one subcommand: `--name value` pairs, then the rest.
+struct Flags {
+    pairs: Vec<(String, String)>,
+    rest: Vec<String>,
+}
+
+impl Flags {
+    fn parse(args: &[String]) -> Result<Flags, String> {
+        let (mut pairs, mut i) = (Vec::new(), 0);
+        while i < args.len() && args[i].starts_with("--") {
+            let value = args
+                .get(i + 1)
+                .ok_or(format!("{} needs a value", args[i]))?;
+            pairs.push((args[i].clone(), value.clone()));
+            i += 2;
+        }
+        Ok(Flags {
+            pairs,
+            rest: args[i..].to_vec(),
+        })
+    }
+
+    fn get(&self, name: &str) -> Option<&str> {
+        let found = self.pairs.iter().rev().find(|(n, _)| n == name);
+        found.map(|(_, v)| v.as_str())
+    }
+
+    fn need(&self, name: &str) -> Result<&str, String> {
+        self.get(name).ok_or(format!("{name} is needed\n{USAGE}"))
+    }
+
+    fn port(&self, name: &str, default: u16) -> Result<u16, String> {
+        match self.get(name) {
+            None => Ok(default),
+            Some(p) => p.parse().map_err(|_| format!("{name} {p}: not a port")),
+        }
+    }
+
+    fn calls(&self) -> Result<Option<usize>, String> {
+        match self.get("--calls") {
+            None => Ok(None),
+            Some(n) => {
+                n.parse().map(Some).map_err(|_| "--calls: a count".into())
+            }
+        }
+    }
+
+    /// Rejects a flag the subcommand does not know.
+    fn only(&self, known: &[&str]) -> Result<(), String> {
+        match self
+            .pairs
+            .iter()
+            .find(|(n, _)| !known.contains(&n.as_str()))
+        {
+            Some((n, _)) => Err(format!("unknown flag {n}\n{USAGE}")),
+            None => Ok(()),
+        }
+    }
+}
+
+fn local(port: u16) -> SocketAddr {
+    SocketAddr::from(([127, 0, 0, 1], port))
+}
+
+fn listen(port: u16) -> Result<TcpListener, String> {
+    TcpListener::bind(local(port)).map_err(|e| format!("{}: {e}", local(port)))
+}
+
+fn plain_command(args: &[String]) -> Result<(), String> {
+    let what = args.first().map(String::as_str).unwrap_or("");
+    let f = Flags::parse(args.get(1..).unwrap_or(&[]))?;
+    match what {
+        "serve" => {
+            f.only(&["--password", "--user", "--port", "--dir", "--calls"])?;
+            let account = Account {
+                user: f.get("--user").unwrap_or("kavya").to_string(),
+                password: f.need("--password")?.to_string(),
+            };
+            let dir = PathBuf::from(
+                f.get("--dir").unwrap_or("ch01-what-nikhil-sees/sanwer"),
+            );
+            if !dir.is_dir() {
+                return Err(format!("{}: no such folder", dir.display()));
+            }
+            let l = listen(f.port("--port", 2201)?)?;
+            println!(
+                "plain: the Sanwer box, listening on {}, folder {}, \
+                 one account: {}",
+                local(f.port("--port", 2201)?),
+                dir.display(),
+                account.user
+            );
+            plain::serve(&l, &dir, &account, f.calls()?)
+                .map_err(|e| e.to_string())
+        }
+        "run" => {
+            f.only(&["--user", "--password", "--port"])?;
+            if f.rest.is_empty() {
+                return Err(format!("no command to run\n{USAGE}"));
+            }
+            let to = local(f.port("--port", 2201)?);
+            let (user, password) = (f.need("--user")?, f.need("--password")?);
+            let out = plain::run(to, user, password, &f.rest.join(" "))
+                .map_err(|e| format!("{to}: {e}"))?;
+            use std::io::Write;
+            std::io::stdout().write_all(&out).map_err(|e| e.to_string())
+        }
+        "tap" => {
+            f.only(&["--port", "--to", "--change", "--calls"])?;
+            let mut changes = Vec::new();
+            for (name, value) in &f.pairs {
+                if name == "--change" {
+                    let (old, new) = value
+                        .split_once('=')
+                        .ok_or("--change needs OLD=NEW".to_string())?;
+                    changes.push((
+                        old.as_bytes().to_vec(),
+                        new.as_bytes().to_vec(),
+                    ));
+                }
+            }
+            let (port, to) = (f.port("--port", 2230)?, f.port("--to", 2201)?);
+            let l = listen(port)?;
+            println!(
+                "tap: Nikhil's shop, listening on {}, passing calls on to {}",
+                local(port),
+                local(to)
+            );
+            plain::tap(&l, local(to), &changes, f.calls()?)
+                .map_err(|e| e.to_string())
+        }
+        _ => Err(USAGE.to_string()),
+    }
+}

@@ -1,0 +1,13 @@
+# the lab sshd's log for the three calls above (code/lab/sshd/sshd.log)
+# macOS 27.2.1, Apple M4 Pro, rustc 1.100.1 (20ddd0171 2026-11-25), OpenSSH_10.5p1, LibreSSL 3.3.6, 2026-12-14
+Connection from 127.0.0.1 port 52396 on 127.0.0.1 port 2222
+kex_exchange_identification: Connection closed by remote host [preauth]
+Connection closed by 127.0.0.1 port 52396 [preauth]
+Connection from 127.0.0.1 port 52397 on 127.0.0.1 port 2222
+debug1: Remote protocol version 2.0, remote software version conch_0.1 [preauth]
+debug1: compat_banner: no match: conch_0.1 [preauth]
+Connection closed by 127.0.0.1 port 52397 [preauth]
+Connection from 127.0.0.1 port 52399 on 127.0.0.1 port 2222
+debug1: Remote protocol version 2.0, remote software version conch_0.1 [preauth]
+debug1: compat_banner: no match: conch_0.1 [preauth]
+Connection closed by 127.0.0.1 port 52399 [preauth]

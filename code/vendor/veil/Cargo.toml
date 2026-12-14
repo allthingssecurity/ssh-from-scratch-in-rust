@@ -1,0 +1,11 @@
+[package]
+name = "veil"
+version = "0.12.0"
+description = "Two helpers from the TLS book's veil, copied unchanged: never for real secrets"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish = false
+
+# No dependencies (vendor/NOTE.md).
+[dependencies]

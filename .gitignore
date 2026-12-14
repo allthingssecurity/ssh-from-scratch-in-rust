@@ -1,0 +1,21 @@
+# build outputs and local environments
+target/
+.venv/
+__pycache__/
+*.pyc
+.DS_Store
+# the lab sshd's state, made on your machine by code/lab/lab-sshd.sh start:
+# its test keys (host_*, client_ed25519), configs, known_hosts, log and port
+code/lab/sshd/
+# scratch files made by the lab and the chapter scripts (rebuilt on demand)
+code/lab/out/
+# downloads: OpenSSH's release file (chapters 3 and 14), and NIST's ACVP
+# vectors for ML-KEM (chapter 14), each checked against its pinned hash
+code/lab/cache/
+code/lab/acvp/
+code/lab/venv/
+# the book's own build output, if you build it here
+build/
+figures/preview/
+lab-scratch/
+/*.pdf
