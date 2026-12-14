@@ -37,8 +37,9 @@ pub const EXT_INFO_C: &str = "ext-info-c";
 
 /// Ciphers that check their own packets, so no MAC is chosen for them.
 /// OpenSSH's PROTOCOL.chacha20poly1305 (tag V_9_9): the MAC lists are
-/// ignored when this cipher is chosen.
-const CHECKS_ITS_OWN: &[&str] = &[CONCH_CIPHER];
+/// ignored when this cipher is chosen. Chapter 15: the same for AES-GCM
+/// (OpenSSH's PROTOCOL 1.6, not RFC 5647 5.1).
+const CHECKS_ITS_OWN: &[&str] = &[CONCH_CIPHER, "aes256-gcm@openssh.com"];
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct KexInit {

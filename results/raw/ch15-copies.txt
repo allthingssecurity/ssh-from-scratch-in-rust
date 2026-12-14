@@ -1,0 +1,7 @@
+# 32 MiB copied five times each, interleaved, the whole command timed: cargo run -q --release -- exec -c CIPHER --known-hosts lab/sshd/known_hosts -i lab/sshd/kavya_ed25519 -p 2222 127.0.0.1 cat "$PWD/big32.bin" >copy.bin; ssh -F lab/sshd/ssh_config -c CIPHER lab cat ... >copy.bin
+# macOS 27.2.1, Apple M4 Pro, rustc 1.100.1 (20ddd0171 2026-11-25), OpenSSH_10.5p1, LibreSSL 3.3.6, 2026-12-14
+conch, chacha20-poly1305@openssh.com: median 258.1 MiB/s, 198.8 to 268.9
+conch, aes256-gcm@openssh.com: median 65.7 MiB/s, 65.3 to 66.5
+ssh, chacha20-poly1305@openssh.com: median 219.2 MiB/s, 202.5 to 230.2
+ssh, aes256-gcm@openssh.com: median 333.3 MiB/s, 293.6 to 351.6
+(every copy compared with the original: the same)

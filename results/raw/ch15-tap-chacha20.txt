@@ -1,0 +1,18 @@
+# cargo run -q --release -- tap 2230 2222; then ssh -F lab/sshd/ssh_config -p 2230 -o HostKeyAlias='[127.0.0.1]:...' -c chacha20-poly1305@openssh.com lab cat "$PWD/ch01-what-nikhil-sees/sanwer/ledger-2026-12-14.csv"
+# macOS 27.2.1, Apple M4 Pro, rustc 1.100.1 (20ddd0171 2026-11-25), OpenSSH_10.5p1, LibreSSL 3.3.6, 2026-12-14
+The login table
+ row  time      dir     bytes  what
+   1  +0 ms    K to L     22  version line SSH-2.0-OpenSSH_10.5
+   2  +12 ms   L to K     22  version line SSH-2.0-OpenSSH_10.5
+   3  +12 ms   L to K   1040  type 20 (KEXINIT)
+   4  +12 ms   K to L   1512  type 20 (KEXINIT)
+   5  +13 ms   K to L   1232  type 30 (KEX_ECDH_INIT)
+   6  +15 ms   L to K   1280  type 31 (KEX_ECDH_REPLY)
+   7  +15 ms   L to K     16  type 21 (NEWKEYS)
+   8  +17 ms   K to L     16  type 21 (NEWKEYS)
+   9  +17 ms   K to L   1012  sealed (packet borders unseen)
+  10  +15 ms   L to K   3920  sealed (packet borders unseen)
+K to L: rows add up to 3794, the tap counted 3794: match
+L to K: rows add up to 6278, the tap counted 6278: match
+# cmp ledger.csv ch01-what-nikhil-sees/sanwer/ledger-2026-12-14.csv && echo same
+same

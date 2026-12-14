@@ -185,3 +185,18 @@ pub mod cert;
 /// Chapter 14: mlkem768x25519-sha256 (RFC 10042), the hybrid key
 /// exchange: ML-KEM-768 (the copied vendor/bedrock) beside X25519.
 pub mod pqkex;
+
+/// Chapter 15: AES-256 (FIPS 197), for aes256-gcm@openssh.com.
+pub mod aes;
+
+/// Chapter 15: GCM (NIST SP 800-38D) and aes256-gcm@openssh.com
+/// (RFC 5647 7).
+pub mod aesgcm;
+
+/// Chapter 15: a connection that lasts all day: new keys (RFC 4253 9)
+/// and keepalives, on both sides.
+pub mod rekey;
+
+/// Chapter 15: `conch fuzz`, a small mutation fuzzer for every parser
+/// that reads the other end's bytes.
+pub mod fuzz;

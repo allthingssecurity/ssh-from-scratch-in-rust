@@ -1,0 +1,20 @@
+# sshd started with -o RekeyLimit=1M; then cargo run -q --release -- exec --log-rekey --known-hosts lab/sshd/known_hosts -i lab/sshd/kavya_ed25519 -p 2242 127.0.0.1 cat "$PWD/big5.bin" >copy.bin
+# macOS 27.2.1, Apple M4 Pro, rustc 1.100.1 (20ddd0171 2026-11-25), OpenSSH_10.5p1, LibreSSL 3.3.6, 2026-12-14
+-- new keys 1, at +36 ms: the box sent KEXINIT; 204 bytes out and 789232 in since the last keys
+   <- #35     KEXINIT 1012 bytes
+   -> #8      KEXINIT 204 bytes, sealed with the old keys
+   agreed again: mlkem768x25519-sha256, ssh-ed25519, chacha20-poly1305@openssh.com
+   -> #9      KEX_ECDH_INIT 1252 bytes
+   <- #36     KEX_ECDH_REPLY 1292 bytes
+   new H 99a9f397...; session id 4303af4f... (the first H, unchanged)
+   -> #10     NEWKEYS 28 bytes; packets from here are sealed with the new keys A and C
+   <- #37     NEWKEYS 28 bytes; packets from here are opened with the new keys
+   new keys 1 in place after 2 ms
+-- new keys 2, at +42 ms: the box sent KEXINIT; 36 bytes out and 788308 in since the last keys
+-- new keys 3, at +47 ms: the box sent KEXINIT; 36 bytes out and 788308 in since the last keys
+-- new keys 4, at +54 ms: the box sent KEXINIT; 0 bytes out and 788308 in since the last keys
+-- new keys 5, at +58 ms: the box sent KEXINIT; 36 bytes out and 788308 in since the last keys
+-- new keys 6, at +63 ms: the box sent KEXINIT; 36 bytes out and 788360 in since the last keys
+# grep 'rekey out after' sshd.log
+rekey out after 131072 blocks [preauth]
+SHA-256 of the copy: 932f182642a469fc..., the same

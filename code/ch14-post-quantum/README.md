@@ -37,8 +37,8 @@ Files here:
   conch's values compared with OpenSSH's, field by field. It reuses
   chapter 3's build in `code/lab/out/ch03/` when it is there; otherwise it
   downloads 2.3 MB into `code/lab/cache/`, checks its SHA-256 against the
-  release notes and builds in `code/lab/out/ch14/` (about one to two
-  minutes; it needs a C compiler, which Rust's linker already needs). Nothing is installed.
+  release notes and builds in `code/lab/out/ch14/` (about a minute; it needs
+  a C compiler, which Rust's linker already needs). Nothing is installed.
 - `golden.txt`: one login saved by `compare.sh` (the inputs as they crossed
   the wire, conch's three seeds, OpenSSH's results), which `cargo test`
   (`pqkex::tests::golden_login`) and `byhand.py` check again.
@@ -169,7 +169,4 @@ cmp lab/out/ch14/ledger-curve.csv \
 # Step 11 (14.10): the arithmetic alone, 201 exchanges each; run.sh also
 # times 21 whole logins each way, interleaved, with conch and with ssh
 cargo run -q --release -- kex-time
-
-# Step 12: clean up the logs steps 6 to 8 left in the code folder
-rm -f server.log ssh-v.txt dhruv.log err.txt
 ```

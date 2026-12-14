@@ -35,6 +35,7 @@ use crate::packet;
 use crate::pty::{self, WinSize};
 use crate::pty_session::{self, Account, Exit};
 use crate::random::Random;
+use crate::rekey;
 use crate::transport::Direction;
 use crate::userauth::USERAUTH_60;
 use crate::wire::{Reader, Writer, hex};
@@ -86,6 +87,9 @@ pub struct Options {
     /// Chapter 13: keys that may never log in, certificate or not
     /// (sshd's RevokedKeys, as a plain list of public keys).
     pub revoked_keys: Option<String>,
+    /// Chapter 15: ciphers, new keys and keepalives (sshd's Ciphers,
+    /// RekeyLimit, ClientAliveInterval and ClientAliveCountMax).
+    pub long: rekey::Settings,
 }
 
 /// What every connection shares.
@@ -224,7 +228,7 @@ fn connection(stream: TcpStream, b: &TheBox) -> Result<(), String> {
     // Chapter 2: both menus; the client's order decides (RFC 4253 7.1).
     let mut cookie = [0u8; 16];
     rng.fill(&mut cookie).map_err(e)?;
-    let mut menu = KexInit::conch(cookie);
+    let mut menu = b.opts.long.menu(KexInit::conch(cookie));
     if b.host_cert.is_some() {
         // Chapter 13: the certificate first; a client without a CA line
         // still gets the bare key.
@@ -278,7 +282,7 @@ fn connection(stream: TcpStream, b: &TheBox) -> Result<(), String> {
     // Chapter 4, the other half: the box signs H with its host key.
     let sig = hostkey::sign_h(&b.host.key, &h);
     let reply = pqkex::Reply {
-        host_key: k_s,
+        host_key: k_s.clone(),
         q_s,
         signature: sig,
     };
@@ -312,15 +316,10 @@ fn connection(stream: TcpStream, b: &TheBox) -> Result<(), String> {
 
     // Chapter 5: NEWKEYS both ways, then the box seals with key D and
     // opens with key C.
-    let mut up = Sender {
-        out: Box::new(out),
-        dir: Direction::new(2),
-        rng,
-    };
-    let mut down = Receiver {
-        inp: BufReader::new(Box::new(inp)),
-        dir: Direction::new(2),
-    };
+    let closer = out.try_clone().map_err(e)?;
+    let mut up = Sender::new(Box::new(out), Direction::new(2), rng);
+    let mut down: Receiver =
+        up.receiver(BufReader::new(Box::new(inp)), Direction::new(2));
     let (seq, n) = up.send(&[msg::NEWKEYS])?;
     log.short(true, Some(seq), n, &msg::label(msg::NEWKEYS));
     let r = down
@@ -338,9 +337,10 @@ fn connection(stream: TcpStream, b: &TheBox) -> Result<(), String> {
             msg::label(r.packet.msg_type())
         ));
     }
-    let key = |i: usize| -> [u8; 64] { keys[i][..].try_into().expect("64") };
-    up.dir.start_sealing(&key(3));
-    down.dir.start_sealing(&key(2));
+    // Chapter 15: the agreed cipher, chacha20-poly1305 or AES-GCM.
+    let (seal_up, seal_down) = crate::connect::seals(&agreed, &keys, false)?;
+    up.start(seal_up);
+    down.dir.start(seal_down);
 
     let (seq, wire, payload) = next(&mut down, &log)?;
     let mut r = Reader::new(&payload);
@@ -364,6 +364,24 @@ fn connection(stream: TcpStream, b: &TheBox) -> Result<(), String> {
 
     // Chapter 6, the other half.
     login(&mut up, &mut down, &log, b, &h)?;
+    // Chapter 15: new keys and keepalives from here on.
+    let ctx = rekey::Context {
+        role: rekey::Role::Server {
+            k_s: k_s.clone(),
+            key: b.host.key.clone(),
+        },
+        v_c: v_c.clone(),
+        v_s: version::line(),
+        session_id: h.to_vec(),
+        menu: menu.clone(),
+        limits: b.opts.long.limits,
+        alive: b.opts.long.alive(),
+        log: b.opts.long.log,
+        start: log.start,
+        peer: format!("client 127.0.0.1 port {}", port_of(&log.peer)),
+    };
+    rekey::lock(&up.link).attach(ctx, Some(closer));
+    rekey::ticker(&up.link);
     sessions(up, down, &log, b)
 }
 

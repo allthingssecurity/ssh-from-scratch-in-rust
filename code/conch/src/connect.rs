@@ -16,12 +16,14 @@ use crate::known_hosts::{self, Verdict};
 use crate::msg;
 use crate::packet;
 use crate::random::Random;
-use crate::transport::{Direction, Received};
+use crate::rekey::{self, Link};
+use crate::transport::{Direction, Received, Seal};
 use crate::userauth::{self, Reply};
 use crate::wire::Writer;
 use crate::{hostkey, pqkex, version};
 use std::io::{BufReader, Read, Write};
 use std::net::TcpStream;
+use std::sync::{Arc, Mutex};
 use std::time::Instant;
 
 #[derive(Clone)]
@@ -46,6 +48,8 @@ pub struct Options {
     /// Chapter 10: who sees these packets on the wire: "Nikhil", or,
     /// for a login inside a jump host's channel, "head office".
     pub watcher: &'static str,
+    /// Chapter 15: the cipher menu, new keys, keepalives.
+    pub long: rekey::Settings,
 }
 
 /// Where each packet is printed: standard error, so that standard
@@ -107,33 +111,89 @@ pub struct Connection {
 /// Chapter 10: the two halves are any byte streams, not only a TCP
 /// connection, so that a whole login can run inside a channel (a jump
 /// host, `tunnel.rs`).
+///
+/// Chapter 15: the sending half is shared with the reading thread, which
+/// must answer a key change and send NEWKEYS (rekey.rs).
 pub struct Sender {
-    pub out: Box<dyn Write + Send>,
-    pub dir: Direction,
-    pub rng: Random,
+    pub link: Arc<Mutex<Link>>,
 }
 
 pub struct Receiver {
     pub inp: BufReader<Box<dyn Read + Send>>,
     pub dir: Direction,
+    pub link: Arc<Mutex<Link>>,
 }
 
 impl Sender {
+    pub fn new(
+        out: Box<dyn Write + Send>,
+        dir: Direction,
+        rng: Random,
+    ) -> Self {
+        Sender {
+            link: Arc::new(Mutex::new(Link::new(out, dir, rng))),
+        }
+    }
+
+    /// The reading half that goes with this sending half.
+    pub fn receiver(
+        &self,
+        inp: BufReader<Box<dyn Read + Send>>,
+        dir: Direction,
+    ) -> Receiver {
+        Receiver {
+            inp,
+            dir,
+            link: self.link.clone(),
+        }
+    }
+
     /// Seals and sends one payload; returns its sequence number and
     /// its size on the wire.
     pub fn send(&mut self, payload: &[u8]) -> Result<(u32, usize), String> {
-        let s = self
-            .dir
-            .send(&mut self.out, payload, &mut self.rng)
-            .map_err(|e| format!("sending: {e}"))?;
-        Ok((s.seq, s.wire.len()))
+        rekey::lock(&self.link).send(payload)
+    }
+
+    /// NEWKEYS has gone: seal from here on.
+    pub fn start(&self, seal: Seal) {
+        rekey::lock(&self.link).dir.start(seal);
     }
 }
 
 impl Receiver {
+    /// The next packet for the program. Chapter 15: packets of a key
+    /// change and keepalives are handled here and not passed on.
     pub fn read(&mut self) -> Result<Received, String> {
-        self.dir.read(&mut self.inp).map_err(|e| e.to_string())
+        loop {
+            let r = match self.dir.read(&mut self.inp) {
+                Ok(r) => r,
+                Err(e) => {
+                    let mut link = rekey::lock(&self.link);
+                    link.close();
+                    return Err(link
+                        .timed_out
+                        .clone()
+                        .unwrap_or(e.to_string()));
+                }
+            };
+            if !rekey::lock(&self.link).take(&r, &mut self.dir)? {
+                return Ok(r);
+            }
+        }
     }
+}
+
+/// Chapter 15: the seals for both directions after a key exchange, for
+/// the agreed ciphers: Kavya seals with A and C and opens with B and D;
+/// the box the other way round.
+pub fn seals(
+    agreed: &kexinit::Agreed,
+    keys: &[Vec<u8>; 6],
+    client: bool,
+) -> Result<(Seal, Seal), String> {
+    let c2s = Seal::new(&agreed.cipher[0], &keys[0], &keys[2])?;
+    let s2c = Seal::new(&agreed.cipher[1], &keys[1], &keys[3])?;
+    Ok(if client { (c2s, s2c) } else { (s2c, c2s) })
 }
 
 /// Chapters 1 to 6, without the printing: the version lines, the
@@ -148,7 +208,15 @@ pub fn login(opts: &Options) -> Result<Connection, String> {
     };
     let (me, peer) = (name(stream.local_addr()), name(stream.peer_addr()));
     let out = stream.try_clone().map_err(|x| x.to_string())?;
-    login_over(opts, Box::new(stream), Box::new(out), me, peer)
+    let closer = stream.try_clone().map_err(|x| x.to_string())?;
+    login_with(
+        opts,
+        Box::new(stream),
+        Box::new(out),
+        me,
+        peer,
+        Some(closer),
+    )
 }
 
 /// Chapter 10: the same login over any two byte streams: `inp` from the
@@ -156,9 +224,20 @@ pub fn login(opts: &Options) -> Result<Connection, String> {
 pub fn login_over(
     opts: &Options,
     inp: Box<dyn Read + Send>,
+    out: Box<dyn Write + Send>,
+    me: String,
+    peer: String,
+) -> Result<Connection, String> {
+    login_with(opts, inp, out, me, peer, None)
+}
+
+fn login_with(
+    opts: &Options,
+    inp: Box<dyn Read + Send>,
     mut out: Box<dyn Write + Send>,
     me: String,
     peer: String,
+    closer: Option<TcpStream>,
 ) -> Result<Connection, String> {
     let e = |x: std::io::Error| x.to_string();
     let id = identity(&opts.identity)?;
@@ -232,7 +311,7 @@ pub fn login_over(
     let server = KexInit::decode(&p.payload).map_err(|x| x.to_string())?;
     let mut cookie = [0u8; 16];
     rng.fill(&mut cookie).map_err(e)?;
-    let mut ours = KexInit::conch_client(cookie);
+    let mut ours = opts.long.menu(KexInit::conch_client(cookie));
     if !cas.is_empty() {
         // Chapter 13: a CA line for this box, so ask for a certificate
         // first, and take a bare key if that is all the box has.
@@ -278,7 +357,7 @@ pub fn login_over(
     // Chapter 4: the box's voice, before any key is made. Chapter 13:
     // or a certificate, whose key made the signature and whose CA
     // known_hosts names.
-    if agreed.host_key == CERT_ED25519 {
+    let signer = if agreed.host_key == CERT_ED25519 {
         let c = Cert::decode(&reply.host_key).map_err(|x| x.to_string())?;
         let sig = hostkey::signature_from_blob(&reply.signature)
             .map_err(|x| format!("the box's signature over H: {x}"))?;
@@ -311,6 +390,7 @@ pub fn login_over(
                 line.unwrap_or(0)
             );
         }
+        c.key
     } else {
         let key = hostkey::verify_h(&reply.host_key, &h, &reply.signature)
             .map_err(|x| format!("the box's signature over H: {x}"))?;
@@ -330,20 +410,14 @@ pub fn login_over(
                 ));
             }
         }
-    }
+        key
+    };
     let keys = kex::keys(&k, &h, &h, kex::NEED);
 
     // Chapter 5: NEWKEYS, then every packet sealed. Each direction has
     // passed 2 packets: KEXINIT and the key exchange message.
-    let mut up = Sender {
-        out,
-        dir: Direction::new(2),
-        rng,
-    };
-    let mut down = Receiver {
-        inp,
-        dir: Direction::new(2),
-    };
+    let mut up = Sender::new(out, Direction::new(2), rng);
+    let mut down = up.receiver(inp, Direction::new(2));
     let (seq, n) = up.send(&[msg::NEWKEYS])?;
     log.short(true, Some(seq), n, &msg::label(msg::NEWKEYS));
     let r = down.read()?;
@@ -351,9 +425,10 @@ pub fn login_over(
     if r.packet.msg_type() != msg::NEWKEYS {
         return Err(format!("expected NEWKEYS, got {}", label(&r)));
     }
-    let key = |i: usize| -> [u8; 64] { keys[i][..].try_into().expect("64") };
-    up.dir.start_sealing(&key(2));
-    down.dir.start_sealing(&key(3));
+    // Chapter 15: the agreed cipher, chacha20-poly1305 or AES-GCM.
+    let (seal_up, seal_down) = seals(&agreed, &keys, true)?;
+    up.start(seal_up);
+    down.dir.start(seal_down);
     let mut w = Writer::new();
     w.byte(msg::SERVICE_REQUEST).string(b"ssh-userauth");
     let (seq, n) = up.send(&w.finish())?;
@@ -411,6 +486,25 @@ pub fn login_over(
     if log.on {
         eprintln!("Logged in as \"{}\" at +{} ms.", opts.user, log.ms());
     }
+    // Chapter 15: from here on, new keys when the limits say so, and
+    // keepalives when the line is quiet.
+    let ctx = rekey::Context {
+        role: rekey::Role::Client {
+            k_s: reply.host_key.clone(),
+            signer,
+        },
+        v_c,
+        v_s: theirs.clone(),
+        session_id: h.to_vec(),
+        menu: ours.clone(),
+        limits: opts.long.limits,
+        alive: opts.long.alive(),
+        log: opts.long.log,
+        start: log.start,
+        peer: format!("the box {}", log.peer),
+    };
+    rekey::lock(&up.link).attach(ctx, closer);
+    rekey::ticker(&up.link);
     Ok(Connection {
         log,
         up,

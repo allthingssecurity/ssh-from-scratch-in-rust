@@ -1,0 +1,16 @@
+# cargo run -q --release -- server --log-rekey -o Ciphers=chacha20-poly1305@openssh.com,aes256-gcm@openssh.com -o RekeyLimit=1M --host-key lab/out/ch15/host_ed25519 --authorized-keys lab/out/ch15/authorized_keys 2>server.log; then ssh -F lab/sshd/ssh_config -o UserKnownHostsFile=lab/out/ch15/known_hosts -p 2223 -c aes256-gcm@openssh.com lab cat "$PWD/big5.bin" >copy.bin
+# macOS 27.2.1, Apple M4 Pro, rustc 1.100.1 (20ddd0171 2026-11-25), OpenSSH_10.5p1, LibreSSL 3.3.6, 2026-12-14
+-- new keys 1, at +27 ms: conch sends KEXINIT (1050104 bytes sent); 1050104 bytes out and 276 in since the last keys
+   -> #49     KEXINIT 260 bytes, sealed with the old keys
+   <- #18     KEXINIT 1476 bytes
+   agreed again: mlkem768x25519-sha256, ssh-ed25519, aes256-gcm@openssh.com
+   <- #19     KEX_ECDH_INIT 1252 bytes
+   -> #50     KEX_ECDH_REPLY 1300 bytes
+   new H d5aea20e...; session id 9969b731... (the first H, unchanged)
+   -> #51     NEWKEYS 36 bytes; packets from here are sealed with the new keys B and D
+   81 packets waited for NEWKEYS, sent now as #52 to #132
+   <- #20     NEWKEYS 36 bytes; packets from here are opened with the new keys
+   new keys 1 in place after 28 ms
+-- new keys 2, at +55 ms: conch sends KEXINIT (2018148 bytes sent); 2018148 bytes out and 36 in since the last keys
+-- new keys 3, at +83 ms: conch sends KEXINIT (2018292 bytes sent); 2018292 bytes out and 36 in since the last keys
+SHA-256 of the copy: 932f182642a469fc..., the same

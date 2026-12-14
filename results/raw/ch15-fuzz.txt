@@ -1,0 +1,22 @@
+# cargo run -q --release -- fuzz
+# macOS 27.2.1, Apple M4 Pro, rustc 1.100.1 (20ddd0171 2026-11-25), OpenSSH_10.5p1, LibreSSL 3.3.6, 2026-12-14
+conch fuzz: 200000 cases from seed 20261214
+    11111  KEXINIT (kexinit.rs)
+    11111  KEX_ECDH_REPLY (kex.rs)
+    11111  SFTP packets (sftp.rs)
+    11111  SFTP requests at the box (sftp_server.rs)
+    11111  SOCKS5 greeting and request (socks.rs)
+    11111  agent messages (agent.rs)
+    11112  binary packet (packet.rs)
+    11111  certificates (cert.rs)
+    11111  channel messages (channel.rs, forward.rs)
+    11111  global requests (rekey.rs)
+    11111  host key and signature (hostkey.rs)
+    11111  key files (keyfile.rs)
+    11111  known_hosts, authorized_keys, base64, key file text
+    11111  login replies (userauth.rs)
+    11111  sealed packet, aes256-gcm (transport.rs)
+    11112  sealed packet, chacha20-poly1305 (transport.rs)
+    11111  terminal modes (pty.rs)
+    11111  version lines (version.rs)
+crashes: 0 in 0 place(s), 4.8 s

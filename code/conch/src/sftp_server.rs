@@ -180,6 +180,17 @@ pub struct Server {
     log: Option<File>,
 }
 
+impl Server {
+    /// Chapter 15: a server for one folder with no log, for the fuzzer.
+    pub fn new(root: &str) -> Result<Server, String> {
+        Ok(Server {
+            jail: Jail::new(root)?,
+            handles: Vec::new(),
+            log: None,
+        })
+    }
+}
+
 /// Runs on standard input and output until the client goes.
 pub fn run(opts: Options) -> Result<(), String> {
     let jail = Jail::new(&opts.root)?;

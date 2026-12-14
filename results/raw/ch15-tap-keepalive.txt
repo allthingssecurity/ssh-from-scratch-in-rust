@@ -1,0 +1,27 @@
+# cargo run -q --release -- tap 2230 2222; then ssh -F lab/sshd/ssh_config -p 2230 -o HostKeyAlias='[127.0.0.1]:...' -o ServerAliveInterval=2 lab sleep 10 (the reads after the login)
+# macOS 27.2.1, Apple M4 Pro, rustc 1.100.1 (20ddd0171 2026-11-25), OpenSSH_10.5p1, LibreSSL 3.3.6, 2026-12-14
+Nikhil saw: +26 ms, K to L, 68 sealed bytes in one read:
+Nikhil saw: +27 ms, L to K, 304 sealed bytes in one read:
+Nikhil saw: +27 ms, K to L, 140 sealed bytes in one read:
+Nikhil saw: +28 ms, L to K, 100 sealed bytes in one read:
+Nikhil saw: +28 ms, K to L, 308 sealed bytes in one read:
+Nikhil saw: +46 ms, L to K, 28 sealed bytes in one read:
+Nikhil saw: +47 ms, K to L, 112 sealed bytes in one read:
+Nikhil saw: +50 ms, L to K, 988 sealed bytes in one read:
+Nikhil saw: +50 ms, L to K, 44 sealed bytes in one read:
+Nikhil saw: +50 ms, K to L, 52 sealed bytes in one read:
+Nikhil saw: +51 ms, L to K, 72 sealed bytes in one read:
+Nikhil saw: +51 ms, K to L, 36 sealed bytes in one read:
+Nikhil saw: +1357 ms, K to L, 52 sealed bytes in one read:
+Nikhil saw: +1357 ms, L to K, 28 sealed bytes in one read:
+Nikhil saw: +3357 ms, K to L, 52 sealed bytes in one read:
+Nikhil saw: +3357 ms, L to K, 28 sealed bytes in one read:
+Nikhil saw: +5357 ms, K to L, 52 sealed bytes in one read:
+Nikhil saw: +5357 ms, L to K, 28 sealed bytes in one read:
+Nikhil saw: +7357 ms, K to L, 52 sealed bytes in one read:
+Nikhil saw: +7357 ms, L to K, 28 sealed bytes in one read:
+Nikhil saw: +9357 ms, K to L, 52 sealed bytes in one read:
+Nikhil saw: +9357 ms, L to K, 28 sealed bytes in one read:
+Nikhil saw: +10066 ms, L to K, 124 sealed bytes in one read:
+Nikhil saw: +10067 ms, K to L, 36 sealed bytes in one read:
+Nikhil saw: +10067 ms, K to L, 60 sealed bytes in one read:

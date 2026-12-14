@@ -1,0 +1,19 @@
+# a party at each end, cargo run -q --release -- tap 2230 PORT between; three seconds after the login, kill -STOP the tap; seconds until the side named prints 'Timeout' (at most 40)
+# macOS 27.2.1, Apple M4 Pro, rustc 1.100.1 (20ddd0171 2026-11-25), OpenSSH_10.5p1, LibreSSL 3.3.6, 2026-12-14
+nothing set (OpenSSH's defaults at both ends): none
+conch exec -o ServerAliveInterval=5 -o ServerAliveCountMax=3: 17.1,17.2,17.2 s
+ssh -o ServerAliveInterval=5 -o ServerAliveCountMax=3: 17.0,17.0,17.1 s
+conch server -o ClientAliveInterval=5 -o ClientAliveCountMax=3: 17.2,17.2,17.2 s
+sshd -o ClientAliveInterval=5 -o ClientAliveCountMax=3: 17.1,17.1,17.1 s
+# conch exec ... 2>&1 (the first run, its last lines)
+   -> #8      GLOBAL_REQUEST "keepalive@openssh.com" 52 bytes at +5054 ms: 5.0 s quiet, keepalive 1 of 3
+   -> #9      GLOBAL_REQUEST "keepalive@openssh.com" 52 bytes at +10059 ms: 10.0 s quiet, keepalive 2 of 3
+   -> #10     GLOBAL_REQUEST "keepalive@openssh.com" 52 bytes at +15073 ms: 15.0 s quiet, keepalive 3 of 3
+conch: error: the connection ended at +20084 ms: Timeout, the box 127.0.0.1:... not responding: nothing heard for 20.0 s, 3 keepalives unanswered
+# ssh ... (the first run)
+Timeout, server 127.0.0.1 not responding.
+# conch server ... 2>server.log (the first run)
+   -> #11     GLOBAL_REQUEST "keepalive@openssh.com" 52 bytes at +15075 ms: 15.1 s quiet, keepalive 3 of 3
+conch-server: 127.0.0.1:...: the connection ended: Timeout, client 127.0.0.1 port ... not responding: nothing heard for 20.2 s, 3 keepalives unanswered
+# sshd's log (the first run)
+Timeout, client not responding from user <you> 127.0.0.1 port ...

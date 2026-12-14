@@ -1,0 +1,15 @@
+# cargo run -q --release -- fuzz --dhruv --cases 20000
+# macOS 27.2.1, Apple M4 Pro, rustc 1.100.1 (20ddd0171 2026-11-25), OpenSSH_10.5p1, LibreSSL 3.3.6, 2026-12-14
+conch fuzz: 20000 cases from seed 20261214
+    20000  Dhruv's parser (fuzz.rs)
+crashes: 9481 in 3 place(s), 0.3 s
+     1064  Dhruv's parser (fuzz.rs), conch/src/fuzz.rs:490
+           first: index out of bounds: the len is 1 but the index is 1
+           input: 1 bytes: 00
+      289  Dhruv's parser (fuzz.rs), conch/src/fuzz.rs:491
+           first: index out of bounds: the len is 4 but the index is 4
+           input: 4 bytes: 64 f6 70 2b
+     8128  Dhruv's parser (fuzz.rs), conch/src/fuzz.rs:492
+           first: range end index 194 out of range for slice of length 172
+           input: 172 bytes: 00 00 00 c7 09 14 03 03 03 03 03 03 03 03 03 03 ...
+conch: error: 9481 crashes

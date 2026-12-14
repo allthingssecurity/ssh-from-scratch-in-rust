@@ -1,0 +1,18 @@
+# cargo test --release -p conch -- --test-threads 1 aes gcm rekey fuzz
+# macOS 27.2.1, Apple M4 Pro, rustc 1.100.1 (20ddd0171 2026-11-25), OpenSSH_10.5p1, LibreSSL 3.3.6, 2026-12-14
+running 14 tests
+test aes::tests::aes256_fips197_c3 ... ok
+test aes::tests::aes_field_by_hand ... ok
+test aes::tests::aes_key_expansion_a3 ... ok
+test aes::tests::aes_sbox ... ok
+test aesgcm::tests::gcm_spec_case_15 ... ok
+test aesgcm::tests::gcm_spec_case_16 ... ok
+test aesgcm::tests::gcm_spec_cases_13_14 ... ok
+test aesgcm::tests::ssh_packet_shape ... ok
+test fuzz::tests::fuzz_finds_dhruv ... ok
+test fuzz::tests::fuzz_is_repeatable ... ok
+test fuzz::tests::fuzz_seeds_are_good ... ok
+test fuzz::tests::fuzz_short_run ... ok
+test rekey::tests::keepalive_request_bytes ... ok
+test rekey::tests::rekey_limit_words ... ok
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 144 filtered out; finished in 0.71s

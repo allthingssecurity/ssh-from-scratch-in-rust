@@ -55,7 +55,8 @@ const USAGE: &str = "usage:
                [--save-request FILE] [--replay-request FILE] HOST:PORT
   conch exec --known-hosts FILE -i KEYFILE [--cert FILE] [-p PORT]
              [-l USER] [-n]
-             [-o OPTION]... [--log] [--host-key-alias NAME] [--kex NAME]
+             [-o OPTION]... [-c CIPHER] [--log] [--log-rekey]
+             [--host-key-alias NAME] [--kex NAME]
              [--window BYTES] [--slow MS] [--ignore-window]
              [--parallel] [-t] [--cooked] [--ctrl-c-as-signal]
              [--panic-after MS] [-J [USER@]HOST[:PORT]]
@@ -76,8 +77,9 @@ const USAGE: &str = "usage:
                [--sftp DIR] [--sftp-log FILE] [--agent-dir DIR]
                [--host-cert FILE] [--trusted-user-ca FILE]
                [--principals FILE] [--revoked-keys FILE]
+               [-o OPTION]... [--log-rekey]
   conch sftp --known-hosts FILE -i KEYFILE [--cert FILE] [-p PORT]
-             [-l USER] [--log]
+             [-l USER] [--log] [-o OPTION]... [-c CIPHER] [--log-rekey]
              [--trace] [--requests N] [--chunk BYTES]
              [--stop-after BYTES] [--resume] [USER@]HOST
              ls DIR | stat PATH | realpath PATH |
@@ -93,7 +95,12 @@ const USAGE: &str = "usage:
         force-command=CMD, source-address=LIST, permit-pty, ...)
   conch cert show FILE
   conch cert check --ca CA.pub [--host] --name NAME [--from ADDR] FILE
-(-i KEYFILE locked with a passphrase: the agent in SSH_AUTH_SOCK signs)";
+  conch fuzz [--cases N] [--seed S] [--dhruv]
+  conch speed [--mib N]
+(-i KEYFILE locked with a passphrase: the agent in SSH_AUTH_SOCK signs)
+(OPTION, as OpenSSH writes them: Ciphers=LIST, RekeyLimit=BYTES [TIME],
+ ServerAliveInterval=S and ServerAliveCountMax=N; for conch server,
+ ClientAliveInterval=S and ClientAliveCountMax=N)";
 
 fn main() -> ExitCode {
     let args: Vec<String> = std::env::args().skip(1).collect();
@@ -119,6 +126,8 @@ fn main() -> ExitCode {
         Some("agent") => agent(&args[1..]),
         Some("kex-time") => kex_time(&args[1..]),
         Some("cert") => cert(&args[1..]),
+        Some("fuzz") => fuzz(&args[1..]),
+        Some("speed") => speed(&args[1..]),
         _ => Err(USAGE.to_string()),
     };
     match result {
@@ -546,6 +555,7 @@ fn exec_options(args: &[String]) -> Result<ExecOptions, String> {
         kex: None,
         log: false,
         watcher: "Nikhil",
+        long: Default::default(),
     };
     let mut more = More {
         tunnel: None,
@@ -580,6 +590,7 @@ fn exec_options(args: &[String]) -> Result<ExecOptions, String> {
     while i < args.len() && args[i].starts_with('-') {
         match args[i].as_str() {
             "--log" => login.log = true,
+            "--log-rekey" => login.long.log = true,
             "-n" => opts.stdin = false,
             "--ignore-window" => opts.ignore_window = true,
             "--parallel" => parallel = true,
@@ -604,7 +615,7 @@ fn exec_options(args: &[String]) -> Result<ExecOptions, String> {
                 }
                 i += 1;
             }
-            "-p" | "-l" | "-i" | "-o" | "--known-hosts" | "--cert"
+            "-p" | "-l" | "-i" | "-o" | "-c" | "--known-hosts" | "--cert"
             | "--kex" | "--host-key-alias" | "--window" | "--slow"
             | "--panic-after" => {
                 let v = value(i)?;
@@ -616,9 +627,13 @@ fn exec_options(args: &[String]) -> Result<ExecOptions, String> {
                     "-p" => login.port = number("a port")? as u16,
                     "-l" => user = Some(v.clone()),
                     "-i" => login.identity = v.clone(),
-                    // OpenSSH options: conch has none of them; git sends
-                    // SendEnv=GIT_PROTOCOL, and git works without it.
-                    "-o" => {}
+                    // OpenSSH options: chapter 15 reads five (rekey.rs);
+                    // git sends SendEnv=GIT_PROTOCOL, and git works
+                    // without it.
+                    "-o" => {
+                        login.long.option(v)?;
+                    }
+                    "-c" => login.long.cipher(v)?,
                     "--known-hosts" => login.known_hosts = v.clone(),
                     "--cert" => login.cert = Some(v.clone()),
                     "--kex" => login.kex = Some(v.clone()),
@@ -876,6 +891,7 @@ fn server(args: &[String]) -> Result<(), String> {
         trusted_user_ca: None,
         principals: None,
         revoked_keys: None,
+        long: Default::default(),
     };
     let mut it = args.iter();
     while let Some(a) = it.next() {
@@ -895,6 +911,17 @@ fn server(args: &[String]) -> Result<(), String> {
             "--trusted-user-ca" => opts.trusted_user_ca = Some(value()?),
             "--principals" => opts.principals = Some(value()?),
             "--revoked-keys" => opts.revoked_keys = Some(value()?),
+            // Chapter 15: sshd's own words, as `sshd -o` takes them.
+            "-o" => {
+                let v = value()?;
+                if !opts.long.option(&v)? {
+                    return Err(format!(
+                        "-o {v}: conch-server knows Ciphers, \
+                        RekeyLimit, ClientAliveInterval, ClientAliveCountMax"
+                    ));
+                }
+            }
+            "--log-rekey" => opts.long.log = true,
             "--port" | "-p" => {
                 let v = value()?;
                 opts.port =
@@ -937,6 +964,7 @@ fn sftp(args: &[String]) -> Result<(), String> {
         kex: None,
         log: false,
         watcher: "Nikhil",
+        long: Default::default(),
     };
     let mut opts = conch::sftp_client::Options {
         requests: 64,
@@ -950,6 +978,7 @@ fn sftp(args: &[String]) -> Result<(), String> {
         let flag = args[i].as_str();
         match flag {
             "--log" => login.log = true,
+            "--log-rekey" => login.long.log = true,
             "--trace" => opts.trace = true,
             "--resume" => opts.resume = true,
             _ => {
@@ -962,6 +991,10 @@ fn sftp(args: &[String]) -> Result<(), String> {
                     "-p" => login.port = number()? as u16,
                     "-l" => login.user = v.clone(),
                     "-i" => login.identity = v.clone(),
+                    "-o" => {
+                        login.long.option(v)?;
+                    }
+                    "-c" => login.long.cipher(v)?,
                     "--known-hosts" => login.known_hosts = v.clone(),
                     "--cert" => login.cert = Some(v.clone()),
                     "--host-key-alias" => {
@@ -1207,4 +1240,99 @@ fn cert(args: &[String]) -> Result<(), String> {
         }
         _ => Err(USAGE.to_string()),
     }
+}
+
+/// Chapter 15: `conch fuzz`: N changed packets and messages for every
+/// parser that reads the other end's bytes; crashes counted.
+fn fuzz(args: &[String]) -> Result<(), String> {
+    let dhruv = args.iter().any(|a| a == "--dhruv");
+    let args: Vec<String> =
+        args.iter().filter(|a| *a != "--dhruv").cloned().collect();
+    let f = Flags::parse(&args)?;
+    f.only(&["--cases", "--seed"])?;
+    let num = |name: &str, default: u64| -> Result<u64, String> {
+        match f.get(name) {
+            None => Ok(default),
+            Some(v) => v.parse().map_err(|_| format!("{name} {v}: a number")),
+        }
+    };
+    let (n, seed) = (num("--cases", 200_000)?, num("--seed", 20261214)?);
+    let start = std::time::Instant::now();
+    let targets = if dhruv {
+        vec![conch::fuzz::dhruv()]
+    } else {
+        conch::fuzz::targets()
+    };
+    let r = conch::fuzz::run_on(&targets, n, seed);
+    println!("conch fuzz: {n} cases from seed {seed}");
+    for (name, count) in &r.cases {
+        println!("  {count:>7}  {name}");
+    }
+    let total: u64 = r.crashes.values().map(|c| c.count).sum();
+    println!(
+        "crashes: {total} in {} place(s), {:.1} s",
+        r.crashes.len(),
+        start.elapsed().as_secs_f64()
+    );
+    for (at, c) in &r.crashes {
+        println!("  {:>7}  {at}", c.count);
+        println!("           first: {}", c.first);
+        let cut = &c.input[..c.input.len().min(16)];
+        let more = if c.input.len() > 16 { " ..." } else { "" };
+        println!(
+            "           input: {} bytes: {}{more}",
+            c.input.len(),
+            conch::wire::hex(cut)
+        );
+    }
+    if total > 0 {
+        return Err(format!("{total} crashes"));
+    }
+    Ok(())
+}
+
+/// Chapter 15: `conch speed`: seal and open N MiB of 32 KiB channel
+/// packets in memory with each cipher, one direction, no network.
+fn speed(args: &[String]) -> Result<(), String> {
+    use conch::transport::{AES256_GCM, CHACHA, Direction, Seal};
+    let f = Flags::parse(args)?;
+    f.only(&["--mib"])?;
+    let mib: usize = match f.get("--mib") {
+        None => 64,
+        Some(v) => v.parse().map_err(|_| format!("--mib {v}: a number"))?,
+    };
+    let payload = conch::channel::data(0, &vec![b'7'; 32768]);
+    let packets = mib * 32;
+    println!(
+        "conch speed: {packets} packets of {} bytes of payload ({mib} MiB), \
+         --release, one thread",
+        payload.len()
+    );
+    for name in [CHACHA, AES256_GCM] {
+        let seal = || Seal::new(name, &[1; 64], &[2; 64]);
+        let (mut a, mut b) = (Direction::new(3), Direction::new(3));
+        a.start(seal()?);
+        b.start(seal()?);
+        let mut rng = conch::random::Random::seeded(1);
+        let mut wire = Vec::with_capacity(payload.len() + 64);
+        let t = std::time::Instant::now();
+        let mut bytes = 0;
+        for _ in 0..packets {
+            wire.clear();
+            let s = a
+                .send(&mut wire, &payload, &mut rng)
+                .map_err(|e| e.to_string())?;
+            bytes += s.wire.len();
+            let r = b.read(&mut &wire[..]).map_err(|e| e.to_string())?;
+            assert_eq!(r.packet.payload.len(), payload.len());
+        }
+        let secs = t.elapsed().as_secs_f64();
+        println!(
+            "  {name:<30} {bytes} bytes sealed and opened in {:.3} s: \
+             {:.1} MiB/s",
+            secs,
+            mib as f64 / secs
+        );
+    }
+    Ok(())
 }
