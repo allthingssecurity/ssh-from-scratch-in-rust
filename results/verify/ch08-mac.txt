@@ -1,0 +1,845 @@
+# Mac, chapter 8 at tag ch08 (5d8f339), 2026-12-14: macOS 27.2.1, Apple M4 Pro, Darwin 27.2.0 arm64, Rust 1.100.1, python3 3.15.2 and /usr/bin/python3 3.9.6, OpenSSH_10.5p1 with LibreSSL 3.3.6, git 2.54.0
+# A fresh clone (shared CARGO_TARGET_DIR, -j 2, niced): sh code/tools/conch-check.sh, byhand.py with and
+# without --answers (python3 3.15.2 and 3.9.6), then the chapter's run.sh in full.
+
+=== ch08 13:24:01
+tag 5d8f339 verify: Linux fixes from the fresh lab VM (side commit for the tag ch08)
+--- conch-check
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+conch: builds clean, no dependency the book does not allow (rustc 1.100.1 (20ddd0171 2026-11-25))
+conch-check exit 0 (7 s); tests: 165
+--- byhand
+byhand python3 3.15.2: identical
+byhand python3 3.9: identical
+byhand without --answers: no answers, rest identical (      25 lines)
+--- run.sh
+run.sh exit 1 (37 s)
+--- after
+listening on 2200-2299: only limactl's forward of 127.0.0.1:2250 to the lab VM's PAM sshd
+lab-sshd: not running (its port: 2222)
+results files changed:       17; untracked: 0
+free after ch08: 10Gi
+=== ch08 done 13:24:45
+--- run.sh again, twice, after both loops had finished (the Mac quieter)
+In the run above, made while the VM's loop ran in parallel, one check failed: in the cooked session (section 8.5)
+"q^C" was echoed but conch was still running 10 s later, and drive stopped it with KILL ("the program ended: still
+running: drive stopped it with KILL" where the book has "killed by signal INT"). Round 1 earlier the same day passed.
+rerun 1: run.sh exit 0 (30 s), ch08: all runs match the book; the program ended: killed by signal INT
+rerun 2: run.sh exit 0 (19 s), ch08: all runs match the book; the program ended: killed by signal INT
+The run.sh lines and the diff below are rerun 1's.
+
+# run.sh, its last lines:
+ch08: all runs match the book (results/raw/ch08-*.txt)
+
+# results/raw files run.sh rewrote, against the tag's copies (git diff; header lines, timings and
+# values the system picks):
+diff --git a/results/raw/ch08-byte-log.txt b/results/raw/ch08-byte-log.txt
+index 0092749..6b15465 100644
+--- a/results/raw/ch08-byte-log.txt
++++ b/results/raw/ch08-byte-log.txt
+@@ -15,17 +15,17 @@ The login (chapters 1 to 6), one line a packet:
+   <- #4    44 bytes  type 6 (SERVICE_ACCEPT)
+   -> #4   228 bytes  type 50 (USERAUTH_REQUEST)
+   <- #5    28 bytes  type 52 (USERAUTH_SUCCESS)
+-Logged in as "<you>" at +35 ms.
++Logged in as "<you>" at +31 ms.
+ 
+ A session with a terminal (RFC 4254 6.2):
+ -> type 90 (CHANNEL_OPEN): "session", Kavya's channel 0, window 2097152
+-   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 52 bytes, sealed, packet 5, at +35 ms
++   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 52 bytes, sealed, packet 5, at +31 ms
+ <- type 80 (GLOBAL_REQUEST): "hostkeys-00@openssh.com": conch does not offer it
+-   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 628 bytes, sealed, packet 6, at +38 ms
++   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 628 bytes, sealed, packet 6, at +34 ms
+ <- type 4 (DEBUG)
+-   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 180 bytes, sealed, packet 7, at +38 ms
++   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 172 bytes, sealed, packet 7, at +34 ms
+ <- type 91 (CHANNEL_OPEN_CONFIRMATION)
+-   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 44 bytes, sealed, packet 8, at +38 ms
++   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 44 bytes, sealed, packet 8, at +34 ms
+    pty-req: TERM xterm-256color, 48 × 8 characters, 0 × 0 pixels, 49 modes in 246 bytes
+      VINTR 3, VQUIT 28, VERASE 127, VKILL 21, VEOF 4, VEOL 255, VEOL2 255, VSTART 17
+      VSTOP 19, VSUSP 26, VREPRINT 18, VWERASE 23, VLNEXT 22, VDISCARD 15, IGNPAR 0, PARMRK 0
+@@ -35,15 +35,15 @@ A session with a terminal (RFC 4254 6.2):
+      OCRNL 0, ONOCR 0, ONLRET 0, CS7 0, CS8 1, PARENB 0, PARODD 0, TTY_OP_ISPEED 9600
+      TTY_OP_OSPEED 9600
+ -> type 98 (CHANNEL_REQUEST): the box's channel 0, "pty-req", want reply yes
+-   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 332 bytes, sealed, packet 6, at +39 ms
++   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 332 bytes, sealed, packet 6, at +35 ms
+ <- type 99 (CHANNEL_SUCCESS)
+-   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 36 bytes, sealed, packet 9, at +43 ms
++   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 36 bytes, sealed, packet 9, at +39 ms
+ -> type 98 (CHANNEL_REQUEST): the box's channel 0, "exec", "env PS1='sanwer$ ' /bin/sh -i", want reply yes
+-   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 76 bytes, sealed, packet 7, at +43 ms
++   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 76 bytes, sealed, packet 7, at +39 ms
+ <- type 93 (CHANNEL_WINDOW_ADJUST)
+-   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 36 bytes, sealed, packet 10, at +43 ms
++   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 36 bytes, sealed, packet 10, at +40 ms
+ <- type 99 (CHANNEL_SUCCESS)
+-   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 36 bytes, sealed, packet 11, at +43 ms
++   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 36 bytes, sealed, packet 11, at +40 ms
+    Kavya's terminal: echo off, line editing (icanon) off, Ctrl-C as a signal (isig) off, output processing (opost) off
+ <- type 94 (CHANNEL_DATA): Kavya's channel 0, 16 bytes for the screen
+    Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 52 bytes, sealed, packet 12, at +61 ms
+@@ -53,36 +53,36 @@ A session with a terminal (RFC 4254 6.2):
+    Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 36 bytes, sealed, packet 13, at +61 ms
+ <- type 94 (CHANNEL_DATA): Kavya's channel 0, 1 bytes for the screen
+    Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 36 bytes, sealed, packet 14, at +61 ms
+-<- type 94 (CHANNEL_DATA): Kavya's channel 0, 5 bytes for the screen
++<- type 94 (CHANNEL_DATA): Kavya's channel 0, 4 bytes for the screen
+    Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 44 bytes, sealed, packet 15, at +61 ms
+-<- type 94 (CHANNEL_DATA): Kavya's channel 0, 2 bytes for the screen
+-   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 36 bytes, sealed, packet 16, at +61 ms
++<- type 94 (CHANNEL_DATA): Kavya's channel 0, 3 bytes for the screen
++   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 44 bytes, sealed, packet 16, at +61 ms
+ -> type 94 (CHANNEL_DATA): the box's channel 0, 1 byte typed: 03
+-   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 36 bytes, sealed, packet 9, at +1063 ms
++   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 36 bytes, sealed, packet 9, at +1061 ms
+ <- type 94 (CHANNEL_DATA): Kavya's channel 0, 2 bytes for the screen
+-   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 36 bytes, sealed, packet 17, at +1063 ms
++   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 36 bytes, sealed, packet 17, at +1061 ms
+ <- type 94 (CHANNEL_DATA): Kavya's channel 0, 2 bytes for the screen
+-   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 36 bytes, sealed, packet 18, at +1063 ms
++   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 36 bytes, sealed, packet 18, at +1061 ms
+ <- type 94 (CHANNEL_DATA): Kavya's channel 0, 8 bytes for the screen
+-   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 44 bytes, sealed, packet 19, at +1063 ms
++   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 44 bytes, sealed, packet 19, at +1062 ms
+ -> type 94 (CHANNEL_DATA): the box's channel 0, 5 bytes typed
+-   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 44 bytes, sealed, packet 10, at +2164 ms
+-<- type 94 (CHANNEL_DATA): Kavya's channel 0, 2 bytes for the screen
+-   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 36 bytes, sealed, packet 20, at +2164 ms
++   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 44 bytes, sealed, packet 10, at +2167 ms
+ <- type 94 (CHANNEL_DATA): Kavya's channel 0, 1 bytes for the screen
+-   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 36 bytes, sealed, packet 21, at +2164 ms
+-<- type 94 (CHANNEL_DATA): Kavya's channel 0, 3 bytes for the screen
+-   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 44 bytes, sealed, packet 22, at +2164 ms
++   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 36 bytes, sealed, packet 20, at +2167 ms
++<- type 94 (CHANNEL_DATA): Kavya's channel 0, 1 bytes for the screen
++   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 36 bytes, sealed, packet 21, at +2167 ms
++<- type 94 (CHANNEL_DATA): Kavya's channel 0, 4 bytes for the screen
++   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 44 bytes, sealed, packet 22, at +2167 ms
+ <- type 94 (CHANNEL_DATA): Kavya's channel 0, 6 bytes for the screen
+-   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 44 bytes, sealed, packet 23, at +2165 ms
++   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 44 bytes, sealed, packet 23, at +2167 ms
+ <- type 96 (CHANNEL_EOF)
+-   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 36 bytes, sealed, packet 24, at +2172 ms
++   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 36 bytes, sealed, packet 24, at +2174 ms
+ <- type 98 (CHANNEL_REQUEST): "exit-status", status 130
+-   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 52 bytes, sealed, packet 25, at +2172 ms
++   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 52 bytes, sealed, packet 25, at +2174 ms
+ <- type 97 (CHANNEL_CLOSE)
+-   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 36 bytes, sealed, packet 26, at +2172 ms
++   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 36 bytes, sealed, packet 26, at +2175 ms
+ -> type 97 (CHANNEL_CLOSE): the box's channel 0
+-   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 36 bytes, sealed, packet 11, at +2172 ms
++   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 36 bytes, sealed, packet 11, at +2175 ms
+ -> type 1 (DISCONNECT), reason 11
+-   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 44 bytes, sealed, packet 12, at +2172 ms
+-conch hangs up at +2172 ms.
++   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 44 bytes, sealed, packet 12, at +2175 ms
++conch hangs up at +2175 ms.
+diff --git a/results/raw/ch08-byte.txt b/results/raw/ch08-byte.txt
+index 8374d51..8355489 100644
+--- a/results/raw/ch08-byte.txt
++++ b/results/raw/ch08-byte.txt
+@@ -1,6 +1,6 @@
+-# lab/out/ch08/conch drive --size 48x8 --keys ch08-terminal/keys/byte.keys --stderr byte.log -- lab/out/ch08/conch exec -t --log --known-hosts lab/sshd/known_hosts -i lab/sshd/kavya_ed25519 -p 2226 127.0.0.1 env PS1='sanwer$ ' /bin/sh -i
++# lab/out/ch08/conch drive --size 48x8 --keys ch08-terminal/keys/byte.keys --stderr byte.log -- lab/out/ch08/conch exec -t --log --known-hosts lab/sshd/known_hosts -i lab/sshd/kavya_ed25519 -p 2222 127.0.0.1 env PS1='sanwer$ ' /bin/sh -i
+ # macOS 27.2.1, Apple M4 Pro, rustc 1.100.1 (20ddd0171 2026-11-25), OpenSSH_10.5p1, LibreSSL 3.3.6, 2026-12-14
+-drive: lab/out/ch08/conch exec -t --log --known-hosts lab/sshd/known_hosts -i lab/sshd/kavya_ed25519 -p 2226 127.0.0.1 env PS1='sanwer$ ' /bin/sh -i in a 48 × 8 terminal, TERM=xterm-256color
++drive: lab/out/ch08/conch exec -t --log --known-hosts lab/sshd/known_hosts -i lab/sshd/kavya_ed25519 -p 2222 127.0.0.1 env PS1='sanwer$ ' /bin/sh -i in a 48 × 8 terminal, TERM=xterm-256color
+ > type "sleep 30\r" (9 bytes: 73 6c 65 65 70 20 33 30 0d)
+ > type "\x03" (1 byte: 03)
+ screen "Ctrl-C as a byte", 48 × 8:
+diff --git a/results/raw/ch08-cooked-log.txt b/results/raw/ch08-cooked-log.txt
+index deac0f2..2500cb9 100644
+--- a/results/raw/ch08-cooked-log.txt
++++ b/results/raw/ch08-cooked-log.txt
+@@ -15,17 +15,17 @@ The login (chapters 1 to 6), one line a packet:
+   <- #4    44 bytes  type 6 (SERVICE_ACCEPT)
+   -> #4   228 bytes  type 50 (USERAUTH_REQUEST)
+   <- #5    28 bytes  type 52 (USERAUTH_SUCCESS)
+-Logged in as "<you>" at +35 ms.
++Logged in as "<you>" at +37 ms.
+ 
+ A session with a terminal (RFC 4254 6.2):
+ -> type 90 (CHANNEL_OPEN): "session", Kavya's channel 0, window 2097152
+-   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 52 bytes, sealed, packet 5, at +35 ms
++   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 52 bytes, sealed, packet 5, at +37 ms
+ <- type 80 (GLOBAL_REQUEST): "hostkeys-00@openssh.com": conch does not offer it
+-   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 628 bytes, sealed, packet 6, at +38 ms
++   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 628 bytes, sealed, packet 6, at +40 ms
+ <- type 4 (DEBUG)
+-   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 180 bytes, sealed, packet 7, at +38 ms
++   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 172 bytes, sealed, packet 7, at +40 ms
+ <- type 91 (CHANNEL_OPEN_CONFIRMATION)
+-   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 44 bytes, sealed, packet 8, at +38 ms
++   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 44 bytes, sealed, packet 8, at +40 ms
+    pty-req: TERM xterm-256color, 72 × 16 characters, 0 × 0 pixels, 49 modes in 246 bytes
+      VINTR 3, VQUIT 28, VERASE 127, VKILL 21, VEOF 4, VEOL 255, VEOL2 255, VSTART 17
+      VSTOP 19, VSUSP 26, VREPRINT 18, VWERASE 23, VLNEXT 22, VDISCARD 15, IGNPAR 0, PARMRK 0
+@@ -35,19 +35,19 @@ A session with a terminal (RFC 4254 6.2):
+      OCRNL 0, ONOCR 0, ONLRET 0, CS7 0, CS8 1, PARENB 0, PARODD 0, TTY_OP_ISPEED 9600
+      TTY_OP_OSPEED 9600
+ -> type 98 (CHANNEL_REQUEST): the box's channel 0, "pty-req", want reply yes
+-   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 332 bytes, sealed, packet 6, at +38 ms
++   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 332 bytes, sealed, packet 6, at +40 ms
+ <- type 99 (CHANNEL_SUCCESS)
+-   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 36 bytes, sealed, packet 9, at +42 ms
++   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 36 bytes, sealed, packet 9, at +45 ms
+ -> type 98 (CHANNEL_REQUEST): the box's channel 0, "exec", "top -s 1 -pid $$", want reply yes
+-   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 60 bytes, sealed, packet 7, at +42 ms
++   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 60 bytes, sealed, packet 7, at +45 ms
+ <- type 93 (CHANNEL_WINDOW_ADJUST)
+-   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 36 bytes, sealed, packet 10, at +42 ms
++   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 36 bytes, sealed, packet 10, at +46 ms
+ <- type 99 (CHANNEL_SUCCESS)
+-   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 36 bytes, sealed, packet 11, at +42 ms
++   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 36 bytes, sealed, packet 11, at +46 ms
+    Kavya's terminal: echo on, line editing (icanon) on, Ctrl-C as a signal (isig) on, output processing (opost) on
+ <- type 94 (CHANNEL_DATA): Kavya's channel 0, 45 bytes for the screen
+-   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 84 bytes, sealed, packet 12, at +52 ms
+-<- type 94 (CHANNEL_DATA): Kavya's channel 0, 715 bytes for the screen
+-   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 756 bytes, sealed, packet 13, at +911 ms
+-<- type 94 (CHANNEL_DATA): Kavya's channel 0, 247 bytes for the screen
+-   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 284 bytes, sealed, packet 14, at +2024 ms
++   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 84 bytes, sealed, packet 12, at +62 ms
++<- type 94 (CHANNEL_DATA): Kavya's channel 0, 717 bytes for the screen
++   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 756 bytes, sealed, packet 13, at +933 ms
++<- type 94 (CHANNEL_DATA): Kavya's channel 0, 257 bytes for the screen
++   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 292 bytes, sealed, packet 14, at +2045 ms
+diff --git a/results/raw/ch08-cooked.txt b/results/raw/ch08-cooked.txt
+index 2027173..d25c623 100644
+--- a/results/raw/ch08-cooked.txt
++++ b/results/raw/ch08-cooked.txt
+@@ -1,22 +1,22 @@
+-# lab/out/ch08/conch drive --size 72x16 --keys ch08-terminal/keys/cooked.keys --stderr cooked.log -- lab/out/ch08/conch exec -t --cooked --log --known-hosts lab/sshd/known_hosts -i lab/sshd/kavya_ed25519 -p 2226 127.0.0.1 top -s 1 -pid $$
++# lab/out/ch08/conch drive --size 72x16 --keys ch08-terminal/keys/cooked.keys --stderr cooked.log -- lab/out/ch08/conch exec -t --cooked --log --known-hosts lab/sshd/known_hosts -i lab/sshd/kavya_ed25519 -p 2222 127.0.0.1 top -s 1 -pid $$
+ # macOS 27.2.1, Apple M4 Pro, rustc 1.100.1 (20ddd0171 2026-11-25), OpenSSH_10.5p1, LibreSSL 3.3.6, 2026-12-14
+-drive: lab/out/ch08/conch exec -t --cooked --log --known-hosts lab/sshd/known_hosts -i lab/sshd/kavya_ed25519 -p 2226 127.0.0.1 top -s 1 -pid $$ in a 72 × 16 terminal, TERM=xterm-256color
++drive: lab/out/ch08/conch exec -t --cooked --log --known-hosts lab/sshd/known_hosts -i lab/sshd/kavya_ed25519 -p 2222 127.0.0.1 top -s 1 -pid $$ in a 72 × 16 terminal, TERM=xterm-256color
+ > type "q" (1 byte: 71)
+ screen "q typed", 72 × 16:
+ +------------------------------------------------------------------------+
+-|Processes: 1077 total, 4 running, 1073 sleeping, 5955 threads  08:53:30 |
+-|Load Avg: 5.73, 7.17, 9.03                                              |
+-|CPU usage: 26.72% user, 6.0% sys, 67.27% idle                           |
+-|SharedLibs: 1070M resident, 165M data, 273M linkedit.                   |
+-|MemRegions: 129 total, 2576K resident, 550M private, 5138M shared.      |
+-|PhysMem: 43G used (4723M wired, 8088M compressor), 4295M unused.        |
+-|VM: 584T vsize, 57G framework vsize, 0(0) swapins, 0(0) swapouts.       |
+-|Networks: packets: 33739040/50G in, 72000319/66G out.                   |
+-|Disks: 147681748/2397G read, 141581250/1984G written.                   |
++|Processes: 1121 total, 4 running, 1117 sleeping, 6199 threads  13:41:41 |
++|Load Avg: 6.97, 6.89, 7.01                                              |
++|CPU usage: 19.89% user, 7.16% sys, 72.93% idle                          |
++|SharedLibs: 1096M resident, 146M data, 223M linkedit.                   |
++|MemRegions: 192 total, 3872K resident, 376M private, 6859M shared.      |
++|PhysMem: 46G used (4695M wired, 9886M compressor), 924M unused.         |
++|VM: 601T vsize, 57G framework vsize, 0(0) swapins, 0(0) swapouts.       |
++|Networks: packets: 39681074/70G in, 79518692/87G out.                   |
++|Disks: 155452755/2496G read, 151649225/2108G written.                   |
+ |                                                                        |
+-|PID   COMMAND      %CPU TIME     #TH  #WQ  #POR MEM    PURG CMPR PGRP   |
+-|9341  top          7.3  00:00.96 1/1  0    31+  7264K+ 0B   0B   9341   |
+-|                                                               q        |
++|PID    COMMAND      %CPU TIME     #TH  #WQ  #POR MEM    PURG CMPR PGRP  |
++|38012  top          7.6  00:00.97 1/1  0    33+  7504K+ 0B   0B   38012 |
++|                                                                q       |
+ |                                                                        |
+ |                                                                        |
+ |                                                                        |
+@@ -24,19 +24,19 @@ screen "q typed", 72 × 16:
+ > type "\x03" (1 byte: 03)
+ screen "Ctrl-C typed", 72 × 16:
+ +------------------------------------------------------------------------+
+-|Processes: 1077 total, 4 running, 1073 sleeping, 5955 threads  08:53:30 |
+-|Load Avg: 5.73, 7.17, 9.03                                              |
+-|CPU usage: 26.72% user, 6.0% sys, 67.27% idle                           |
+-|SharedLibs: 1070M resident, 165M data, 273M linkedit.                   |
+-|MemRegions: 129 total, 2576K resident, 550M private, 5138M shared.      |
+-|PhysMem: 43G used (4723M wired, 8088M compressor), 4295M unused.        |
+-|VM: 584T vsize, 57G framework vsize, 0(0) swapins, 0(0) swapouts.       |
+-|Networks: packets: 33739040/50G in, 72000319/66G out.                   |
+-|Disks: 147681748/2397G read, 141581250/1984G written.                   |
+-|                                                                        |
+-|PID   COMMAND      %CPU TIME     #TH  #WQ  #POR MEM    PURG CMPR PGRP   |
+-|9341  top          7.3  00:00.96 1/1  0    31+  7264K+ 0B   0B   9341   |
+-|                                                               q^C      |
++|Processes: 1121 total, 4 running, 1117 sleeping, 6199 threads  13:41:41 |
++|Load Avg: 6.97, 6.89, 7.01                                              |
++|CPU usage: 19.89% user, 7.16% sys, 72.93% idle                          |
++|SharedLibs: 1096M resident, 146M data, 223M linkedit.                   |
++|MemRegions: 192 total, 3872K resident, 376M private, 6859M shared.      |
++|PhysMem: 46G used (4695M wired, 9886M compressor), 924M unused.         |
++|VM: 601T vsize, 57G framework vsize, 0(0) swapins, 0(0) swapouts.       |
++|Networks: packets: 39681074/70G in, 79518692/87G out.                   |
++|Disks: 155452755/2496G read, 151649225/2108G written.                   |
++|                                                                        |
++|PID    COMMAND      %CPU TIME     #TH  #WQ  #POR MEM    PURG CMPR PGRP  |
++|38012  top          7.6  00:00.97 1/1  0    33+  7504K+ 0B   0B   38012 |
++|                                                                q^C     |
+ |                                                                        |
+ |                                                                        |
+ |                                                                        |
+diff --git a/results/raw/ch08-kill-log.txt b/results/raw/ch08-kill-log.txt
+index f5a5128..d15fafe 100644
+--- a/results/raw/ch08-kill-log.txt
++++ b/results/raw/ch08-kill-log.txt
+@@ -15,7 +15,7 @@ The login (chapters 1 to 6), one line a packet:
+   <- #4    44 bytes  type 6 (SERVICE_ACCEPT)
+   -> #4   228 bytes  type 50 (USERAUTH_REQUEST)
+   <- #5    28 bytes  type 52 (USERAUTH_SUCCESS)
+-Logged in as "<you>" at +29 ms.
++Logged in as "<you>" at +28 ms.
+ 
+ A session with a terminal (RFC 4254 6.2):
+ -> type 90 (CHANNEL_OPEN): "session", Kavya's channel 0, window 2097152
+@@ -23,7 +23,7 @@ A session with a terminal (RFC 4254 6.2):
+ <- type 80 (GLOBAL_REQUEST): "hostkeys-00@openssh.com": conch does not offer it
+    Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 628 bytes, sealed, packet 6, at +32 ms
+ <- type 4 (DEBUG)
+-   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 180 bytes, sealed, packet 7, at +32 ms
++   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 172 bytes, sealed, packet 7, at +32 ms
+ <- type 91 (CHANNEL_OPEN_CONFIRMATION)
+    Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 44 bytes, sealed, packet 8, at +32 ms
+    pty-req: TERM xterm-256color, 72 × 16 characters, 0 × 0 pixels, 49 modes in 246 bytes
+@@ -41,11 +41,11 @@ A session with a terminal (RFC 4254 6.2):
+ -> type 98 (CHANNEL_REQUEST): the box's channel 0, "exec", "top -s 1 -pid $$", want reply yes
+    Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 60 bytes, sealed, packet 7, at +36 ms
+ <- type 93 (CHANNEL_WINDOW_ADJUST)
+-   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 36 bytes, sealed, packet 10, at +36 ms
++   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 36 bytes, sealed, packet 10, at +37 ms
+ <- type 99 (CHANNEL_SUCCESS)
+-   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 36 bytes, sealed, packet 11, at +36 ms
++   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 36 bytes, sealed, packet 11, at +37 ms
+    Kavya's terminal: echo off, line editing (icanon) off, Ctrl-C as a signal (isig) off, output processing (opost) off
+ <- type 94 (CHANNEL_DATA): Kavya's channel 0, 45 bytes for the screen
+-   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 84 bytes, sealed, packet 12, at +47 ms
+-<- type 94 (CHANNEL_DATA): Kavya's channel 0, 715 bytes for the screen
+-   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 756 bytes, sealed, packet 13, at +923 ms
++   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 84 bytes, sealed, packet 12, at +57 ms
++<- type 94 (CHANNEL_DATA): Kavya's channel 0, 717 bytes for the screen
++   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 756 bytes, sealed, packet 13, at +932 ms
+diff --git a/results/raw/ch08-kill.txt b/results/raw/ch08-kill.txt
+index 59c0361..1cc6c34 100644
+--- a/results/raw/ch08-kill.txt
++++ b/results/raw/ch08-kill.txt
+@@ -1,6 +1,6 @@
+-# lab/out/ch08/conch drive --size 72x16 --keys ch08-terminal/keys/kill.keys --stderr kill.log -- lab/out/ch08/conch exec -t --log --known-hosts lab/sshd/known_hosts -i lab/sshd/kavya_ed25519 -p 2226 127.0.0.1 top -s 1 -pid $$
++# lab/out/ch08/conch drive --size 72x16 --keys ch08-terminal/keys/kill.keys --stderr kill.log -- lab/out/ch08/conch exec -t --log --known-hosts lab/sshd/known_hosts -i lab/sshd/kavya_ed25519 -p 2222 127.0.0.1 top -s 1 -pid $$
+ # macOS 27.2.1, Apple M4 Pro, rustc 1.100.1 (20ddd0171 2026-11-25), OpenSSH_10.5p1, LibreSSL 3.3.6, 2026-12-14
+-drive: lab/out/ch08/conch exec -t --log --known-hosts lab/sshd/known_hosts -i lab/sshd/kavya_ed25519 -p 2226 127.0.0.1 top -s 1 -pid $$ in a 72 × 16 terminal, TERM=xterm-256color
++drive: lab/out/ch08/conch exec -t --log --known-hosts lab/sshd/known_hosts -i lab/sshd/kavya_ed25519 -p 2222 127.0.0.1 top -s 1 -pid $$ in a 72 × 16 terminal, TERM=xterm-256color
+ > signal KILL to the program
+ the program ended: killed by signal KILL
+ the terminal after it: echo off, line editing (icanon) off, Ctrl-C as a signal (isig) off, output processing (opost) off
+diff --git a/results/raw/ch08-panic.txt b/results/raw/ch08-panic.txt
+index 136c979..21d9409 100644
+--- a/results/raw/ch08-panic.txt
++++ b/results/raw/ch08-panic.txt
+@@ -1,20 +1,20 @@
+-# lab/out/ch08/conch drive --size 72x16 --keys ch08-terminal/keys/panic.keys -- lab/out/ch08/conch exec -t --panic-after 1500 --known-hosts lab/sshd/known_hosts -i lab/sshd/kavya_ed25519 -p 2226 127.0.0.1 top -s 1 -pid $$
++# lab/out/ch08/conch drive --size 72x16 --keys ch08-terminal/keys/panic.keys -- lab/out/ch08/conch exec -t --panic-after 1500 --known-hosts lab/sshd/known_hosts -i lab/sshd/kavya_ed25519 -p 2222 127.0.0.1 top -s 1 -pid $$
+ # macOS 27.2.1, Apple M4 Pro, rustc 1.100.1 (20ddd0171 2026-11-25), OpenSSH_10.5p1, LibreSSL 3.3.6, 2026-12-14
+-drive: lab/out/ch08/conch exec -t --panic-after 1500 --known-hosts lab/sshd/known_hosts -i lab/sshd/kavya_ed25519 -p 2226 127.0.0.1 top -s 1 -pid $$ in a 72 × 16 terminal, TERM=xterm-256color
++drive: lab/out/ch08/conch exec -t --panic-after 1500 --known-hosts lab/sshd/known_hosts -i lab/sshd/kavya_ed25519 -p 2222 127.0.0.1 top -s 1 -pid $$ in a 72 × 16 terminal, TERM=xterm-256color
+ screen "after the panic", 72 × 16:
+ +------------------------------------------------------------------------+
+-|CPU usage: 19.60% user, 12.9% sys, 68.30% idle                          |
+-|SharedLibs: 1070M resident, 165M data, 273M linkedit.                   |
+-|MemRegions: 1188877 total, 15G resident, 546M private, 5174M shared.    |
+-|PhysMem: 43G used (4634M wired, 8086M compressor), 4589M unused.        |
+-|VM: 577T vsize, 57G framework vsize, 0(0) swapins, 0(0) swapouts.       |
+-|Networks: packets: 33739186/50G in, 72000826/66G out.                   |
+-|Disks: 147681757/2397G read, 141581610/1984G written.                   |
++|CPU usage: 20.33% user, 13.58% sys, 66.7% idle                          |
++|SharedLibs: 1096M resident, 146M data, 223M linkedit.                   |
++|MemRegions: 1206448 total, 15G resident, 376M private, 6774M shared.    |
++|PhysMem: 46G used (4631M wired, 9885M compressor), 902M unused.         |
++|VM: 600T vsize, 57G framework vsize, 0(0) swapins, 0(0) swapouts.       |
++|Networks: packets: 39681205/70G in, 79519264/87G out.                   |
++|Disks: 155452892/2496G read, 151649994/2108G written.                   |
+ |                                                                        |
+-|PID   COMMAND      %CPU TIME     #TH  #WQ  #POR MEM   PURG CMPR PGRP    |
+-|9440  top          0.0  00:00.77 1/1  0    16   6880K 0B   0B   9440    |
++|PID    COMMAND      %CPU TIME     #TH  #WQ  #POR MEM   PURG CMPR PGRP   |
++|38155  top          0.0  00:00.81 1/1  0    16   7072K 0B   0B   38155  |
+ |                                                                        |
+-|thread 'main' (38526906) panicked at conch/src/terminal.rs:208:21:      |
++|thread 'main' (39931993) panicked at conch/src/terminal.rs:208:21:      |
+ |--panic-after: a deliberate panic, in raw mode                          |
+ |note: run with `RUST_BACKTRACE=1` environment variable to display a back|
+ |trace                                                                   |
+diff --git a/results/raw/ch08-signal-log.txt b/results/raw/ch08-signal-log.txt
+index 63aa356..51d4e0d 100644
+--- a/results/raw/ch08-signal-log.txt
++++ b/results/raw/ch08-signal-log.txt
+@@ -15,17 +15,17 @@ The login (chapters 1 to 6), one line a packet:
+   <- #4    44 bytes  type 6 (SERVICE_ACCEPT)
+   -> #4   228 bytes  type 50 (USERAUTH_REQUEST)
+   <- #5    28 bytes  type 52 (USERAUTH_SUCCESS)
+-Logged in as "<you>" at +41 ms.
++Logged in as "<you>" at +34 ms.
+ 
+ A session with a terminal (RFC 4254 6.2):
+ -> type 90 (CHANNEL_OPEN): "session", Kavya's channel 0, window 2097152
+-   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 52 bytes, sealed, packet 5, at +41 ms
++   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 52 bytes, sealed, packet 5, at +34 ms
+ <- type 80 (GLOBAL_REQUEST): "hostkeys-00@openssh.com": conch does not offer it
+-   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 628 bytes, sealed, packet 6, at +44 ms
++   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 628 bytes, sealed, packet 6, at +37 ms
+ <- type 4 (DEBUG)
+-   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 180 bytes, sealed, packet 7, at +44 ms
++   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 172 bytes, sealed, packet 7, at +37 ms
+ <- type 91 (CHANNEL_OPEN_CONFIRMATION)
+-   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 44 bytes, sealed, packet 8, at +44 ms
++   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 44 bytes, sealed, packet 8, at +37 ms
+    pty-req: TERM xterm-256color, 48 × 8 characters, 0 × 0 pixels, 49 modes in 246 bytes
+      VINTR 3, VQUIT 28, VERASE 127, VKILL 21, VEOF 4, VEOL 255, VEOL2 255, VSTART 17
+      VSTOP 19, VSUSP 26, VREPRINT 18, VWERASE 23, VLNEXT 22, VDISCARD 15, IGNPAR 0, PARMRK 0
+@@ -35,25 +35,27 @@ A session with a terminal (RFC 4254 6.2):
+      OCRNL 0, ONOCR 0, ONLRET 0, CS7 0, CS8 1, PARENB 0, PARODD 0, TTY_OP_ISPEED 9600
+      TTY_OP_OSPEED 9600
+ -> type 98 (CHANNEL_REQUEST): the box's channel 0, "pty-req", want reply yes
+-   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 332 bytes, sealed, packet 6, at +44 ms
++   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 332 bytes, sealed, packet 6, at +38 ms
+ <- type 99 (CHANNEL_SUCCESS)
+-   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 36 bytes, sealed, packet 9, at +48 ms
++   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 36 bytes, sealed, packet 9, at +42 ms
+ -> type 98 (CHANNEL_REQUEST): the box's channel 0, "exec", "env PS1='sanwer$ ' /bin/sh -i", want reply yes
+-   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 76 bytes, sealed, packet 7, at +48 ms
++   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 76 bytes, sealed, packet 7, at +42 ms
+ <- type 93 (CHANNEL_WINDOW_ADJUST)
+-   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 36 bytes, sealed, packet 10, at +49 ms
++   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 36 bytes, sealed, packet 10, at +42 ms
+ <- type 99 (CHANNEL_SUCCESS)
+-   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 36 bytes, sealed, packet 11, at +49 ms
++   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 36 bytes, sealed, packet 11, at +42 ms
+    Kavya's terminal: echo off, line editing (icanon) off, Ctrl-C as a signal (isig) off, output processing (opost) off
+ <- type 94 (CHANNEL_DATA): Kavya's channel 0, 16 bytes for the screen
+-   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 52 bytes, sealed, packet 12, at +65 ms
++   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 52 bytes, sealed, packet 12, at +59 ms
+ -> type 94 (CHANNEL_DATA): the box's channel 0, 9 bytes typed
+-   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 44 bytes, sealed, packet 8, at +65 ms
+-<- type 94 (CHANNEL_DATA): Kavya's channel 0, 3 bytes for the screen
+-   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 44 bytes, sealed, packet 13, at +65 ms
++   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 44 bytes, sealed, packet 8, at +59 ms
++<- type 94 (CHANNEL_DATA): Kavya's channel 0, 2 bytes for the screen
++   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 36 bytes, sealed, packet 13, at +59 ms
++<- type 94 (CHANNEL_DATA): Kavya's channel 0, 1 bytes for the screen
++   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 36 bytes, sealed, packet 14, at +59 ms
+ <- type 94 (CHANNEL_DATA): Kavya's channel 0, 5 bytes for the screen
+-   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 44 bytes, sealed, packet 14, at +65 ms
++   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 44 bytes, sealed, packet 15, at +59 ms
+ <- type 94 (CHANNEL_DATA): Kavya's channel 0, 2 bytes for the screen
+-   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 36 bytes, sealed, packet 15, at +65 ms
++   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 36 bytes, sealed, packet 16, at +59 ms
+ -> type 98 (CHANNEL_REQUEST): the box's channel 0, "signal", "INT"
+-   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 52 bytes, sealed, packet 9, at +1066 ms
++   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 52 bytes, sealed, packet 9, at +1063 ms
+diff --git a/results/raw/ch08-signal.txt b/results/raw/ch08-signal.txt
+index 110f375..dd7dc0a 100644
+--- a/results/raw/ch08-signal.txt
++++ b/results/raw/ch08-signal.txt
+@@ -1,6 +1,6 @@
+-# lab/out/ch08/conch drive --size 48x8 --keys ch08-terminal/keys/signal.keys --stderr signal.log -- lab/out/ch08/conch exec -t --ctrl-c-as-signal --log --known-hosts lab/sshd/known_hosts -i lab/sshd/kavya_ed25519 -p 2226 127.0.0.1 env PS1='sanwer$ ' /bin/sh -i
++# lab/out/ch08/conch drive --size 48x8 --keys ch08-terminal/keys/signal.keys --stderr signal.log -- lab/out/ch08/conch exec -t --ctrl-c-as-signal --log --known-hosts lab/sshd/known_hosts -i lab/sshd/kavya_ed25519 -p 2222 127.0.0.1 env PS1='sanwer$ ' /bin/sh -i
+ # macOS 27.2.1, Apple M4 Pro, rustc 1.100.1 (20ddd0171 2026-11-25), OpenSSH_10.5p1, LibreSSL 3.3.6, 2026-12-14
+-drive: lab/out/ch08/conch exec -t --ctrl-c-as-signal --log --known-hosts lab/sshd/known_hosts -i lab/sshd/kavya_ed25519 -p 2226 127.0.0.1 env PS1='sanwer$ ' /bin/sh -i in a 48 × 8 terminal, TERM=xterm-256color
++drive: lab/out/ch08/conch exec -t --ctrl-c-as-signal --log --known-hosts lab/sshd/known_hosts -i lab/sshd/kavya_ed25519 -p 2222 127.0.0.1 env PS1='sanwer$ ' /bin/sh -i in a 48 × 8 terminal, TERM=xterm-256color
+ > type "sleep 30\r" (9 bytes: 73 6c 65 65 70 20 33 30 0d)
+ > type "\x03" (1 byte: 03)
+ screen "Ctrl-C as a signal request", 48 × 8:
+diff --git a/results/raw/ch08-sshd.txt b/results/raw/ch08-sshd.txt
+index 25aa104..1e2d4ea 100644
+--- a/results/raw/ch08-sshd.txt
++++ b/results/raw/ch08-sshd.txt
+@@ -22,7 +22,7 @@ debug1: server_input_channel_req: channel 0 request pty-req reply 1
+ debug1: session_pty_req: session 0 alloc /dev/ttys016
+ Starting session: command on ttys016 for <you> from 127.0.0.1 port ... id 0
+ debug1: session_input_channel_req: session 0 req signal
+-debug1: session_signal_req: signal INT, killpg(9567, 2)
++debug1: session_signal_req: signal INT, killpg(38259, 2)
+ debug1: server_input_channel_req: channel 0 request pty-req reply 1
+ debug1: session_pty_req: session 0 alloc /dev/ttys016
+ Starting session: command on ttys016 for <you> from 127.0.0.1 port ... id 0
+diff --git a/results/raw/ch08-stty-log.txt b/results/raw/ch08-stty-log.txt
+index abc5431..1c42e83 100644
+--- a/results/raw/ch08-stty-log.txt
++++ b/results/raw/ch08-stty-log.txt
+@@ -15,17 +15,17 @@ The login (chapters 1 to 6), one line a packet:
+   <- #4    44 bytes  type 6 (SERVICE_ACCEPT)
+   -> #4   228 bytes  type 50 (USERAUTH_REQUEST)
+   <- #5    28 bytes  type 52 (USERAUTH_SUCCESS)
+-Logged in as "<you>" at +28 ms.
++Logged in as "<you>" at +42 ms.
+ 
+ A session with a terminal (RFC 4254 6.2):
+ -> type 90 (CHANNEL_OPEN): "session", Kavya's channel 0, window 2097152
+-   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 52 bytes, sealed, packet 5, at +28 ms
++   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 52 bytes, sealed, packet 5, at +42 ms
+ <- type 80 (GLOBAL_REQUEST): "hostkeys-00@openssh.com": conch does not offer it
+-   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 628 bytes, sealed, packet 6, at +31 ms
++   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 628 bytes, sealed, packet 6, at +45 ms
+ <- type 4 (DEBUG)
+-   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 180 bytes, sealed, packet 7, at +31 ms
++   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 172 bytes, sealed, packet 7, at +45 ms
+ <- type 91 (CHANNEL_OPEN_CONFIRMATION)
+-   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 44 bytes, sealed, packet 8, at +31 ms
++   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 44 bytes, sealed, packet 8, at +45 ms
+    pty-req: TERM xterm-256color, 64 × 16 characters, 0 × 0 pixels, 49 modes in 246 bytes
+      VINTR 3, VQUIT 28, VERASE 127, VKILL 21, VEOF 4, VEOL 255, VEOL2 255, VSTART 17
+      VSTOP 19, VSUSP 26, VREPRINT 18, VWERASE 23, VLNEXT 22, VDISCARD 15, IGNPAR 0, PARMRK 0
+@@ -35,40 +35,36 @@ A session with a terminal (RFC 4254 6.2):
+      OCRNL 0, ONOCR 0, ONLRET 0, CS7 0, CS8 1, PARENB 0, PARODD 0, TTY_OP_ISPEED 9600
+      TTY_OP_OSPEED 9600
+ -> type 98 (CHANNEL_REQUEST): the box's channel 0, "pty-req", want reply yes
+-   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 332 bytes, sealed, packet 6, at +31 ms
++   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 332 bytes, sealed, packet 6, at +46 ms
+ <- type 99 (CHANNEL_SUCCESS)
+-   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 36 bytes, sealed, packet 9, at +35 ms
++   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 36 bytes, sealed, packet 9, at +65 ms
+ -> type 98 (CHANNEL_REQUEST): the box's channel 0, "exec", "tty; stty size; echo TERM=$TERM; stty -a | grep -o -E "speed [0-9]+ baud|intr = [^;]*|; erase = [^;]*|-?icanon|-?isig|-?echo "", want reply yes
+-   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 172 bytes, sealed, packet 7, at +36 ms
++   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 172 bytes, sealed, packet 7, at +65 ms
+ <- type 93 (CHANNEL_WINDOW_ADJUST)
+-   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 36 bytes, sealed, packet 10, at +36 ms
++   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 36 bytes, sealed, packet 10, at +66 ms
+ <- type 99 (CHANNEL_SUCCESS)
+-   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 36 bytes, sealed, packet 11, at +36 ms
++   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 36 bytes, sealed, packet 11, at +66 ms
+    Kavya's terminal: echo off, line editing (icanon) off, Ctrl-C as a signal (isig) off, output processing (opost) off
+ <- type 94 (CHANNEL_DATA): Kavya's channel 0, 14 bytes for the screen
+-   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 52 bytes, sealed, packet 12, at +47 ms
++   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 52 bytes, sealed, packet 12, at +80 ms
+ <- type 94 (CHANNEL_DATA): Kavya's channel 0, 7 bytes for the screen
+-   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 44 bytes, sealed, packet 13, at +50 ms
++   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 44 bytes, sealed, packet 13, at +85 ms
+ <- type 94 (CHANNEL_DATA): Kavya's channel 0, 21 bytes for the screen
+-   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 60 bytes, sealed, packet 14, at +50 ms
++   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 60 bytes, sealed, packet 14, at +85 ms
+ <- type 94 (CHANNEL_DATA): Kavya's channel 0, 17 bytes for the screen
+-   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 52 bytes, sealed, packet 15, at +53 ms
+-<- type 94 (CHANNEL_DATA): Kavya's channel 0, 8 bytes for the screen
+-   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 44 bytes, sealed, packet 16, at +53 ms
+-<- type 94 (CHANNEL_DATA): Kavya's channel 0, 13 bytes for the screen
+-   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 52 bytes, sealed, packet 17, at +53 ms
+-<- type 94 (CHANNEL_DATA): Kavya's channel 0, 14 bytes for the screen
+-   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 52 bytes, sealed, packet 18, at +53 ms
+-<- type 94 (CHANNEL_DATA): Kavya's channel 0, 11 bytes for the screen
+-   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 52 bytes, sealed, packet 19, at +54 ms
++   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 52 bytes, sealed, packet 15, at +89 ms
++<- type 94 (CHANNEL_DATA): Kavya's channel 0, 21 bytes for the screen
++   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 60 bytes, sealed, packet 16, at +90 ms
++<- type 94 (CHANNEL_DATA): Kavya's channel 0, 25 bytes for the screen
++   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 60 bytes, sealed, packet 17, at +90 ms
+ <- type 96 (CHANNEL_EOF)
+-   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 36 bytes, sealed, packet 20, at +54 ms
++   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 36 bytes, sealed, packet 18, at +90 ms
+ <- type 98 (CHANNEL_REQUEST): "exit-status", status 0
+-   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 52 bytes, sealed, packet 21, at +54 ms
++   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 52 bytes, sealed, packet 19, at +90 ms
+ <- type 97 (CHANNEL_CLOSE)
+-   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 36 bytes, sealed, packet 22, at +54 ms
++   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 36 bytes, sealed, packet 20, at +90 ms
+ -> type 97 (CHANNEL_CLOSE): the box's channel 0
+-   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 36 bytes, sealed, packet 8, at +54 ms
++   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 36 bytes, sealed, packet 8, at +90 ms
+ -> type 1 (DISCONNECT), reason 11
+-   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 44 bytes, sealed, packet 9, at +54 ms
+-conch hangs up at +54 ms.
++   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 44 bytes, sealed, packet 9, at +90 ms
++conch hangs up at +91 ms.
+diff --git a/results/raw/ch08-stty.txt b/results/raw/ch08-stty.txt
+index 988f493..7881501 100644
+--- a/results/raw/ch08-stty.txt
++++ b/results/raw/ch08-stty.txt
+@@ -1,6 +1,6 @@
+-# lab/out/ch08/conch drive --size 64x16 --keys ch08-terminal/keys/stty.keys --stderr stty.log -- lab/out/ch08/conch exec -t --log --known-hosts lab/sshd/known_hosts -i lab/sshd/kavya_ed25519 -p 2226 127.0.0.1 tty; stty size; echo TERM=$TERM; stty -a | grep -o -E "speed [0-9]+ baud|intr = [^;]*|; erase = [^;]*|-?icanon|-?isig|-?echo "
++# lab/out/ch08/conch drive --size 64x16 --keys ch08-terminal/keys/stty.keys --stderr stty.log -- lab/out/ch08/conch exec -t --log --known-hosts lab/sshd/known_hosts -i lab/sshd/kavya_ed25519 -p 2222 127.0.0.1 tty; stty size; echo TERM=$TERM; stty -a | grep -o -E "speed [0-9]+ baud|intr = [^;]*|; erase = [^;]*|-?icanon|-?isig|-?echo "
+ # macOS 27.2.1, Apple M4 Pro, rustc 1.100.1 (20ddd0171 2026-11-25), OpenSSH_10.5p1, LibreSSL 3.3.6, 2026-12-14
+-drive: lab/out/ch08/conch exec -t --log --known-hosts lab/sshd/known_hosts -i lab/sshd/kavya_ed25519 -p 2226 127.0.0.1 tty; stty size; echo TERM=$TERM; stty -a | grep -o -E "speed [0-9]+ baud|intr = [^;]*|; erase = [^;]*|-?icanon|-?isig|-?echo " in a 64 × 16 terminal, TERM=xterm-256color
++drive: lab/out/ch08/conch exec -t --log --known-hosts lab/sshd/known_hosts -i lab/sshd/kavya_ed25519 -p 2222 127.0.0.1 tty; stty size; echo TERM=$TERM; stty -a | grep -o -E "speed [0-9]+ baud|intr = [^;]*|; erase = [^;]*|-?icanon|-?isig|-?echo " in a 64 × 16 terminal, TERM=xterm-256color
+ screen "the box's terminal", 64 × 16:
+ +----------------------------------------------------------------+
+ |/dev/ttys016                                                    |
+diff --git a/results/raw/ch08-top-bytes.txt b/results/raw/ch08-top-bytes.txt
+index b389789..b60e586 100644
+--- a/results/raw/ch08-top-bytes.txt
++++ b/results/raw/ch08-top-bytes.txt
+@@ -1,3 +1,3 @@
+ # head -c 120 top.raw | cat -v
+ # macOS 27.2.1, Apple M4 Pro, rustc 1.100.1 (20ddd0171 2026-11-25), OpenSSH_10.5p1, LibreSSL 3.3.6, 2026-12-14
+-^[[?1049h^[[1;16r^[(B^[[m^[[4l^[[?7h^[[?1034h^[[?1h^[=^[[H^[[2JProcesses: 1071 total, 7 running, 1064 sleeping, 5950 threads  08:53
++^[[?1049h^[[1;16r^[(B^[[m^[[4l^[[?7h^[[?1034h^[[?1h^[=^[[H^[[2JProcesses: 1122 total, 8 running, 1114 sleeping, 6210 threads  13:41
+diff --git a/results/raw/ch08-top-log.txt b/results/raw/ch08-top-log.txt
+index 9cd9538..40bb72b 100644
+--- a/results/raw/ch08-top-log.txt
++++ b/results/raw/ch08-top-log.txt
+@@ -15,17 +15,17 @@ The login (chapters 1 to 6), one line a packet:
+   <- #4    44 bytes  type 6 (SERVICE_ACCEPT)
+   -> #4   228 bytes  type 50 (USERAUTH_REQUEST)
+   <- #5    28 bytes  type 52 (USERAUTH_SUCCESS)
+-Logged in as "<you>" at +35 ms.
++Logged in as "<you>" at +28 ms.
+ 
+ A session with a terminal (RFC 4254 6.2):
+ -> type 90 (CHANNEL_OPEN): "session", Kavya's channel 0, window 2097152
+-   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 52 bytes, sealed, packet 5, at +35 ms
++   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 52 bytes, sealed, packet 5, at +28 ms
+ <- type 80 (GLOBAL_REQUEST): "hostkeys-00@openssh.com": conch does not offer it
+-   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 628 bytes, sealed, packet 6, at +38 ms
++   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 628 bytes, sealed, packet 6, at +32 ms
+ <- type 4 (DEBUG)
+-   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 180 bytes, sealed, packet 7, at +38 ms
++   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 172 bytes, sealed, packet 7, at +32 ms
+ <- type 91 (CHANNEL_OPEN_CONFIRMATION)
+-   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 44 bytes, sealed, packet 8, at +38 ms
++   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 44 bytes, sealed, packet 8, at +32 ms
+    pty-req: TERM xterm-256color, 72 × 16 characters, 0 × 0 pixels, 49 modes in 246 bytes
+      VINTR 3, VQUIT 28, VERASE 127, VKILL 21, VEOF 4, VEOL 255, VEOL2 255, VSTART 17
+      VSTOP 19, VSUSP 26, VREPRINT 18, VWERASE 23, VLNEXT 22, VDISCARD 15, IGNPAR 0, PARMRK 0
+@@ -35,34 +35,34 @@ A session with a terminal (RFC 4254 6.2):
+      OCRNL 0, ONOCR 0, ONLRET 0, CS7 0, CS8 1, PARENB 0, PARODD 0, TTY_OP_ISPEED 9600
+      TTY_OP_OSPEED 9600
+ -> type 98 (CHANNEL_REQUEST): the box's channel 0, "pty-req", want reply yes
+-   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 332 bytes, sealed, packet 6, at +38 ms
++   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 332 bytes, sealed, packet 6, at +32 ms
+ <- type 99 (CHANNEL_SUCCESS)
+-   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 36 bytes, sealed, packet 9, at +42 ms
++   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 36 bytes, sealed, packet 9, at +36 ms
+ -> type 98 (CHANNEL_REQUEST): the box's channel 0, "exec", "top -s 1 -pid $$", want reply yes
+-   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 60 bytes, sealed, packet 7, at +42 ms
++   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 60 bytes, sealed, packet 7, at +36 ms
+ <- type 93 (CHANNEL_WINDOW_ADJUST)
+-   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 36 bytes, sealed, packet 10, at +43 ms
++   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 36 bytes, sealed, packet 10, at +37 ms
+ <- type 99 (CHANNEL_SUCCESS)
+-   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 36 bytes, sealed, packet 11, at +43 ms
++   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 36 bytes, sealed, packet 11, at +37 ms
+    Kavya's terminal: echo off, line editing (icanon) off, Ctrl-C as a signal (isig) off, output processing (opost) off
+ <- type 94 (CHANNEL_DATA): Kavya's channel 0, 45 bytes for the screen
+-   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 84 bytes, sealed, packet 12, at +53 ms
+-<- type 94 (CHANNEL_DATA): Kavya's channel 0, 715 bytes for the screen
+-   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 756 bytes, sealed, packet 13, at +888 ms
+-<- type 94 (CHANNEL_DATA): Kavya's channel 0, 245 bytes for the screen
+-   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 284 bytes, sealed, packet 14, at +1996 ms
++   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 84 bytes, sealed, packet 12, at +48 ms
++<- type 94 (CHANNEL_DATA): Kavya's channel 0, 717 bytes for the screen
++   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 756 bytes, sealed, packet 13, at +910 ms
++<- type 94 (CHANNEL_DATA): Kavya's channel 0, 292 bytes for the screen
++   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 332 bytes, sealed, packet 14, at +2024 ms
+ -> type 94 (CHANNEL_DATA): the box's channel 0, 1 byte typed: 71
+-   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 36 bytes, sealed, packet 8, at +2492 ms
++   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 36 bytes, sealed, packet 8, at +2514 ms
+ <- type 94 (CHANNEL_DATA): Kavya's channel 0, 23 bytes for the screen
+-   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 60 bytes, sealed, packet 15, at +2492 ms
++   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 60 bytes, sealed, packet 15, at +2514 ms
+ <- type 96 (CHANNEL_EOF)
+-   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 36 bytes, sealed, packet 16, at +2492 ms
++   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 36 bytes, sealed, packet 16, at +2515 ms
+ <- type 98 (CHANNEL_REQUEST): "exit-status", status 0
+-   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 52 bytes, sealed, packet 17, at +2492 ms
++   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 52 bytes, sealed, packet 17, at +2515 ms
+ <- type 97 (CHANNEL_CLOSE)
+-   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 36 bytes, sealed, packet 18, at +2492 ms
++   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 36 bytes, sealed, packet 18, at +2515 ms
+ -> type 97 (CHANNEL_CLOSE): the box's channel 0
+-   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 36 bytes, sealed, packet 9, at +2492 ms
++   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 36 bytes, sealed, packet 9, at +2515 ms
+ -> type 1 (DISCONNECT), reason 11
+-   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 44 bytes, sealed, packet 10, at +2493 ms
+-conch hangs up at +2493 ms.
++   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 44 bytes, sealed, packet 10, at +2515 ms
++conch hangs up at +2515 ms.
+diff --git a/results/raw/ch08-top.txt b/results/raw/ch08-top.txt
+index a503a8c..9e72d57 100644
+--- a/results/raw/ch08-top.txt
++++ b/results/raw/ch08-top.txt
+@@ -1,20 +1,20 @@
+-# lab/out/ch08/conch drive --size 72x16 --keys ch08-terminal/keys/top.keys --stderr top.log -- lab/out/ch08/conch exec -t --log --known-hosts lab/sshd/known_hosts -i lab/sshd/kavya_ed25519 -p 2226 127.0.0.1 top -s 1 -pid $$
++# lab/out/ch08/conch drive --size 72x16 --keys ch08-terminal/keys/top.keys --stderr top.log -- lab/out/ch08/conch exec -t --log --known-hosts lab/sshd/known_hosts -i lab/sshd/kavya_ed25519 -p 2222 127.0.0.1 top -s 1 -pid $$
+ # macOS 27.2.1, Apple M4 Pro, rustc 1.100.1 (20ddd0171 2026-11-25), OpenSSH_10.5p1, LibreSSL 3.3.6, 2026-12-14
+-drive: lab/out/ch08/conch exec -t --log --known-hosts lab/sshd/known_hosts -i lab/sshd/kavya_ed25519 -p 2226 127.0.0.1 top -s 1 -pid $$ in a 72 × 16 terminal, TERM=xterm-256color
++drive: lab/out/ch08/conch exec -t --log --known-hosts lab/sshd/known_hosts -i lab/sshd/kavya_ed25519 -p 2222 127.0.0.1 top -s 1 -pid $$ in a 72 × 16 terminal, TERM=xterm-256color
+ screen "top", 72 × 16:
+ +------------------------------------------------------------------------+
+-|Processes: 1074 total, 4 running, 1070 sleeping, 5969 threads  08:53:33 |
+-|Load Avg: 5.59, 7.11, 9.00                                              |
+-|CPU usage: 21.20% user, 5.96% sys, 72.82% idle                          |
+-|SharedLibs: 1070M resident, 165M data, 273M linkedit.                   |
+-|MemRegions: 128 total, 2560K resident, 546M private, 5169M shared.      |
+-|PhysMem: 43G used (4414M wired, 8086M compressor), 4590M unused.        |
+-|VM: 578T vsize, 57G framework vsize, 0(0) swapins, 0(0) swapouts.       |
+-|Networks: packets: 33739098/50G in, 72000636/66G out.                   |
+-|Disks: 147681753/2397G read, 141581388/1984G written.                   |
++|Processes: 1124 total, 5 running, 1119 sleeping, 6175 threads  13:41:43 |
++|Load Avg: 7.62, 7.02, 7.06                                              |
++|CPU usage: 20.34% user, 7.55% sys, 72.9% idle                           |
++|SharedLibs: 1096M resident, 146M data, 223M linkedit.                   |
++|MemRegions: 391 total, 95M resident, 386M private, 6818M shared.        |
++|PhysMem: 47G used (4805M wired, 9885M compressor), 735M unused.         |
++|VM: 603T vsize, 57G framework vsize, 0(0) swapins, 0(0) swapouts.       |
++|Networks: packets: 39681145/70G in, 79519177/87G out.                   |
++|Disks: 155452857/2496G read, 151649770/2108G written.                   |
+ |                                                                        |
+-|PID   COMMAND      %CPU TIME     #TH  #WQ  #POR MEM    PURG CMPR PGRP   |
+-|9380  top          7.3  00:00.94 1/1  0    31+  7136K+ 0B   0B   9380   |
++|PID    COMMAND      %CPU TIME     #TH  #WQ  #POR MEM    PURG CMPR PGRP  |
++|38077  top          7.8  00:00.97 1/1  0    32+  7360K+ 0B   0B   38077 |
+ |                                                                        |
+ |                                                                        |
+ |                                                                        |
+diff --git a/results/raw/ch08-vi-log.txt b/results/raw/ch08-vi-log.txt
+index 8b96efe..6972d35 100644
+--- a/results/raw/ch08-vi-log.txt
++++ b/results/raw/ch08-vi-log.txt
+@@ -15,17 +15,17 @@ The login (chapters 1 to 6), one line a packet:
+   <- #4    44 bytes  type 6 (SERVICE_ACCEPT)
+   -> #4   228 bytes  type 50 (USERAUTH_REQUEST)
+   <- #5    28 bytes  type 52 (USERAUTH_SUCCESS)
+-Logged in as "<you>" at +30 ms.
++Logged in as "<you>" at +37 ms.
+ 
+ A session with a terminal (RFC 4254 6.2):
+ -> type 90 (CHANNEL_OPEN): "session", Kavya's channel 0, window 2097152
+-   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 52 bytes, sealed, packet 5, at +30 ms
++   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 52 bytes, sealed, packet 5, at +37 ms
+ <- type 80 (GLOBAL_REQUEST): "hostkeys-00@openssh.com": conch does not offer it
+-   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 628 bytes, sealed, packet 6, at +33 ms
++   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 628 bytes, sealed, packet 6, at +41 ms
+ <- type 4 (DEBUG)
+-   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 180 bytes, sealed, packet 7, at +33 ms
++   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 172 bytes, sealed, packet 7, at +41 ms
+ <- type 91 (CHANNEL_OPEN_CONFIRMATION)
+-   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 44 bytes, sealed, packet 8, at +33 ms
++   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 44 bytes, sealed, packet 8, at +41 ms
+    pty-req: TERM xterm-256color, 48 × 12 characters, 0 × 0 pixels, 49 modes in 246 bytes
+      VINTR 3, VQUIT 28, VERASE 127, VKILL 21, VEOF 4, VEOL 255, VEOL2 255, VSTART 17
+      VSTOP 19, VSUSP 26, VREPRINT 18, VWERASE 23, VLNEXT 22, VDISCARD 15, IGNPAR 0, PARMRK 0
+@@ -35,72 +35,72 @@ A session with a terminal (RFC 4254 6.2):
+      OCRNL 0, ONOCR 0, ONLRET 0, CS7 0, CS8 1, PARENB 0, PARODD 0, TTY_OP_ISPEED 9600
+      TTY_OP_OSPEED 9600
+ -> type 98 (CHANNEL_REQUEST): the box's channel 0, "pty-req", want reply yes
+-   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 332 bytes, sealed, packet 6, at +34 ms
++   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 332 bytes, sealed, packet 6, at +41 ms
+ <- type 99 (CHANNEL_SUCCESS)
+-   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 36 bytes, sealed, packet 9, at +38 ms
++   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 36 bytes, sealed, packet 9, at +45 ms
+ -> type 98 (CHANNEL_REQUEST): the box's channel 0, "exec", "cd <code folder>/ch01-what-nikhil-sees/sanwer && vi --clean -n ledger-2026-12-14.csv", want reply yes
+-   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 156 bytes, sealed, packet 7, at +38 ms
++   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 148 bytes, sealed, packet 7, at +45 ms
+ <- type 93 (CHANNEL_WINDOW_ADJUST)
+-   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 36 bytes, sealed, packet 10, at +38 ms
++   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 36 bytes, sealed, packet 10, at +46 ms
+ <- type 99 (CHANNEL_SUCCESS)
+-   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 36 bytes, sealed, packet 11, at +38 ms
++   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 36 bytes, sealed, packet 11, at +46 ms
+    Kavya's terminal: echo off, line editing (icanon) off, Ctrl-C as a signal (isig) off, output processing (opost) off
+ <- type 94 (CHANNEL_DATA): Kavya's channel 0, 92 bytes for the screen
+-   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 132 bytes, sealed, packet 12, at +66 ms
++   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 132 bytes, sealed, packet 12, at +93 ms
+ <- type 94 (CHANNEL_DATA): Kavya's channel 0, 56 bytes for the screen
+-   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 92 bytes, sealed, packet 13, at +66 ms
++   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 92 bytes, sealed, packet 13, at +94 ms
+ <- type 94 (CHANNEL_DATA): Kavya's channel 0, 20 bytes for the screen
+-   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 60 bytes, sealed, packet 14, at +66 ms
+-<- type 94 (CHANNEL_DATA): Kavya's channel 0, 40 bytes for the screen
+-   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 76 bytes, sealed, packet 15, at +67 ms
+-<- type 94 (CHANNEL_DATA): Kavya's channel 0, 23 bytes for the screen
+-   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 60 bytes, sealed, packet 16, at +67 ms
++   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 60 bytes, sealed, packet 14, at +94 ms
++<- type 94 (CHANNEL_DATA): Kavya's channel 0, 63 bytes for the screen
++   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 100 bytes, sealed, packet 15, at +96 ms
+ <- type 94 (CHANNEL_DATA): Kavya's channel 0, 4 bytes for the screen
+-   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 44 bytes, sealed, packet 17, at +67 ms
++   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 44 bytes, sealed, packet 16, at +96 ms
+ <- type 94 (CHANNEL_DATA): Kavya's channel 0, 861 bytes for the screen
+-   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 900 bytes, sealed, packet 18, at +67 ms
++   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 900 bytes, sealed, packet 17, at +96 ms
+ -> type 98 (CHANNEL_REQUEST): the box's channel 0, "window-change", want reply no, 72 × 12
+-   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 68 bytes, sealed, packet 8, at +168 ms
++   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 68 bytes, sealed, packet 8, at +196 ms
+ <- type 94 (CHANNEL_DATA): Kavya's channel 0, 1024 bytes for the screen
+-   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 1060 bytes, sealed, packet 19, at +168 ms
++   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 1060 bytes, sealed, packet 18, at +196 ms
+ <- type 94 (CHANNEL_DATA): Kavya's channel 0, 8 bytes for the screen
+-   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 44 bytes, sealed, packet 20, at +168 ms
++   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 44 bytes, sealed, packet 19, at +196 ms
+ -> type 94 (CHANNEL_DATA): the box's channel 0, 1 byte typed: 47
+-   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 36 bytes, sealed, packet 9, at +1070 ms
++   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 36 bytes, sealed, packet 9, at +1098 ms
+ <- type 94 (CHANNEL_DATA): Kavya's channel 0, 21 bytes for the screen
+-   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 60 bytes, sealed, packet 21, at +1070 ms
++   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 60 bytes, sealed, packet 20, at +1098 ms
+ <- type 94 (CHANNEL_DATA): Kavya's channel 0, 1024 bytes for the screen
+-   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 1060 bytes, sealed, packet 22, at +1070 ms
++   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 1060 bytes, sealed, packet 21, at +1098 ms
+ <- type 94 (CHANNEL_DATA): Kavya's channel 0, 74 bytes for the screen
+-   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 108 bytes, sealed, packet 23, at +1070 ms
++   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 108 bytes, sealed, packet 22, at +1098 ms
+ -> type 94 (CHANNEL_DATA): the box's channel 0, 1 byte typed: 3a
+-   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 36 bytes, sealed, packet 10, at +1673 ms
++   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 36 bytes, sealed, packet 10, at +1700 ms
+ <- type 94 (CHANNEL_DATA): Kavya's channel 0, 22 bytes for the screen
+-   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 60 bytes, sealed, packet 24, at +1673 ms
++   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 60 bytes, sealed, packet 23, at +1701 ms
+ <- type 94 (CHANNEL_DATA): Kavya's channel 0, 25 bytes for the screen
+-   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 60 bytes, sealed, packet 25, at +1673 ms
++   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 60 bytes, sealed, packet 24, at +1701 ms
+ -> type 94 (CHANNEL_DATA): the box's channel 0, 1 byte typed: 71
+-   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 36 bytes, sealed, packet 11, at +1855 ms
++   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 36 bytes, sealed, packet 11, at +1882 ms
+ <- type 94 (CHANNEL_DATA): Kavya's channel 0, 1 bytes for the screen
+-   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 36 bytes, sealed, packet 26, at +1856 ms
++   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 36 bytes, sealed, packet 25, at +1882 ms
+ -> type 94 (CHANNEL_DATA): the box's channel 0, 1 byte typed: 0d
+-   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 36 bytes, sealed, packet 12, at +2000 ms
++   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 36 bytes, sealed, packet 12, at +2022 ms
+ <- type 94 (CHANNEL_DATA): Kavya's channel 0, 1 bytes for the screen
+-   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 36 bytes, sealed, packet 27, at +2000 ms
++   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 36 bytes, sealed, packet 26, at +2022 ms
+ <- type 94 (CHANNEL_DATA): Kavya's channel 0, 41 bytes for the screen
+-   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 76 bytes, sealed, packet 28, at +2000 ms
+-<- type 94 (CHANNEL_DATA): Kavya's channel 0, 14 bytes for the screen
+-   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 52 bytes, sealed, packet 29, at +2000 ms
++   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 76 bytes, sealed, packet 27, at +2022 ms
++<- type 94 (CHANNEL_DATA): Kavya's channel 0, 7 bytes for the screen
++   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 44 bytes, sealed, packet 28, at +2022 ms
++<- type 94 (CHANNEL_DATA): Kavya's channel 0, 7 bytes for the screen
++   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 44 bytes, sealed, packet 29, at +2022 ms
+ <- type 94 (CHANNEL_DATA): Kavya's channel 0, 60 bytes for the screen
+-   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 100 bytes, sealed, packet 30, at +2101 ms
++   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 100 bytes, sealed, packet 30, at +2123 ms
+ <- type 96 (CHANNEL_EOF)
+-   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 36 bytes, sealed, packet 31, at +2102 ms
++   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 36 bytes, sealed, packet 31, at +2124 ms
+ <- type 98 (CHANNEL_REQUEST): "exit-status", status 0
+-   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 52 bytes, sealed, packet 32, at +2102 ms
++   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 52 bytes, sealed, packet 32, at +2124 ms
+ <- type 97 (CHANNEL_CLOSE)
+-   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 36 bytes, sealed, packet 33, at +2102 ms
++   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 36 bytes, sealed, packet 33, at +2124 ms
+ -> type 97 (CHANNEL_CLOSE): the box's channel 0
+-   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 36 bytes, sealed, packet 13, at +2102 ms
++   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 36 bytes, sealed, packet 13, at +2124 ms
+ -> type 1 (DISCONNECT), reason 11
+-   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 44 bytes, sealed, packet 14, at +2102 ms
+-conch hangs up at +2102 ms.
++   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 44 bytes, sealed, packet 14, at +2124 ms
++conch hangs up at +2124 ms.
+diff --git a/results/raw/ch08-vi.txt b/results/raw/ch08-vi.txt
+index d3ae38f..6c81349 100644
+--- a/results/raw/ch08-vi.txt
++++ b/results/raw/ch08-vi.txt
+@@ -1,6 +1,6 @@
+-# lab/out/ch08/conch drive --size 48x12 --keys ch08-terminal/keys/vi.keys --stderr vi.log -- lab/out/ch08/conch exec -t --log --known-hosts lab/sshd/known_hosts -i lab/sshd/kavya_ed25519 -p 2226 127.0.0.1 cd <code folder>/ch01-what-nikhil-sees/sanwer && vi --clean -n ledger-2026-12-14.csv
++# lab/out/ch08/conch drive --size 48x12 --keys ch08-terminal/keys/vi.keys --stderr vi.log -- lab/out/ch08/conch exec -t --log --known-hosts lab/sshd/known_hosts -i lab/sshd/kavya_ed25519 -p 2222 127.0.0.1 cd <code folder>/ch01-what-nikhil-sees/sanwer && vi --clean -n ledger-2026-12-14.csv
+ # macOS 27.2.1, Apple M4 Pro, rustc 1.100.1 (20ddd0171 2026-11-25), OpenSSH_10.5p1, LibreSSL 3.3.6, 2026-12-14
+-drive: lab/out/ch08/conch exec -t --log --known-hosts lab/sshd/known_hosts -i lab/sshd/kavya_ed25519 -p 2226 127.0.0.1 cd <code folder>/ch01-what-nikhil-sees/sanwer && vi --clean -n ledger-2026-12-14.csv in a 48 × 12 terminal, TERM=xterm-256color
++drive: lab/out/ch08/conch exec -t --log --known-hosts lab/sshd/known_hosts -i lab/sshd/kavya_ed25519 -p 2222 127.0.0.1 cd <code folder>/ch01-what-nikhil-sees/sanwer && vi --clean -n ledger-2026-12-14.csv in a 48 × 12 terminal, TERM=xterm-256color
+ screen "vi, 48 columns", 48 × 12:
+ +------------------------------------------------+
+ |# Sanwer collection centre, morning milk, Monday|

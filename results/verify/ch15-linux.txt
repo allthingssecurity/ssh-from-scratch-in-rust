@@ -1,0 +1,409 @@
+# Linux, chapter 15 at tag ch15 (23c9ca1), 2026-12-14: the lab VM conch-lab, made fresh on 2026-12-14 (Lima 2.2.0, vz, 2 CPUs, 2 GiB): Ubuntu 26.04 LTS aarch64, kernel 7.0.0-28-generic, Rust 1.100.1, Python 3.14.4, OpenSSH_10.2p1 Ubuntu-2ubuntu3.8 with OpenSSL 3.5.5, git 2.53.0
+# A clone from a git bundle on the VM's own disk: sh code/tools/conch-check.sh, byhand.py with and without
+# --answers, then the chapter's run.sh in full.
+
+=== ch15 13:31:50
+tag 23c9ca1 verify: Linux fixes from the fresh lab VM (side commit for the tag ch15)
+--- conch-check
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+conch: builds clean, no dependency the book does not allow (rustc 1.100.1 (20ddd0171 2026-11-25))
+conch-check exit 0 (8 s); tests: 215
+--- byhand
+byhand python3 3.14.4: identical
+byhand without --answers: no answers (47 lines)
+--- run.sh
+ch15: all runs match the book (results/raw/ch15-*.txt)
+run.sh exit 0 (325 s)
+--- after
+no listener on 2200-2299 but the PAM sshd's 2250
+lab-sshd: not running (its port: 2222)
+results files changed: 15; untracked: 0
+VM disk free after ch15: 2.9G
+=== ch15 done 13:37:23
+
+# run.sh, its last lines:
+ch15: all runs match the book (results/raw/ch15-*.txt)
+
+# results/raw files run.sh rewrote, against the tag's copies (git diff; header lines, timings,
+# values the system picks, and what Ubuntu's OpenSSH 10.2p1 and Linux print differently):
+diff --git a/results/raw/ch15-byhand.txt b/results/raw/ch15-byhand.txt
+index 3d390af..dcc48a4 100644
+--- a/results/raw/ch15-byhand.txt
++++ b/results/raw/ch15-byhand.txt
+@@ -1,5 +1,5 @@
+-# python3 code/ch15-all-day/byhand.py --answers (Python 3.15.2)
+-# macOS 27.2.1, Apple M4 Pro, rustc 1.100.1 (20ddd0171 2026-11-25), OpenSSH_10.5p1, LibreSSL 3.3.6, 2026-12-14
++# python3 code/ch15-all-day/byhand.py --answers (Python 3.14.4)
++# Ubuntu 26.04 LTS, aarch64, rustc 1.100.1 (20ddd0171 2026-11-25), OpenSSH_10.2p1 Ubuntu-2ubuntu3.8, OpenSSL 3.5.5 27 Jan 2026, 2026-12-14
+ §15.2 a WINDOW_ADJUST: 1 + 4 + 4 = 9 bytes of payload, padding 6, 36 bytes on the wire
+ §15.2 one rekey on the wire: 1012 + 204 + 1252 + 1292 + 28 + 28 = 3816 bytes
+ §15.2 RekeyLimit 1M: 1048576 bytes / 8 = 131072 blocks
+diff --git a/results/raw/ch15-copies.txt b/results/raw/ch15-copies.txt
+index 064368c..5969cfc 100644
+--- a/results/raw/ch15-copies.txt
++++ b/results/raw/ch15-copies.txt
+@@ -1,7 +1,7 @@
+ # 32 MiB copied five times each, interleaved, the whole command timed: cargo run -q --release -- exec -c CIPHER --known-hosts lab/sshd/known_hosts -i lab/sshd/kavya_ed25519 -p 2222 127.0.0.1 cat "$PWD/big32.bin" >copy.bin; ssh -F lab/sshd/ssh_config -c CIPHER lab cat ... >copy.bin
+-# macOS 27.2.1, Apple M4 Pro, rustc 1.100.1 (20ddd0171 2026-11-25), OpenSSH_10.5p1, LibreSSL 3.3.6, 2026-12-14
+-conch, chacha20-poly1305@openssh.com: median 258.1 MiB/s, 198.8 to 268.9
+-conch, aes256-gcm@openssh.com: median 65.7 MiB/s, 65.3 to 66.5
+-ssh, chacha20-poly1305@openssh.com: median 219.2 MiB/s, 202.5 to 230.2
+-ssh, aes256-gcm@openssh.com: median 333.3 MiB/s, 293.6 to 351.6
++# Ubuntu 26.04 LTS, aarch64, rustc 1.100.1 (20ddd0171 2026-11-25), OpenSSH_10.2p1 Ubuntu-2ubuntu3.8, OpenSSL 3.5.5 27 Jan 2026, 2026-12-14
++conch, chacha20-poly1305@openssh.com: median 175.8 MiB/s, 167.5 to 178.8
++conch, aes256-gcm@openssh.com: median 60.4 MiB/s, 59.7 to 61.3
++ssh, chacha20-poly1305@openssh.com: median 240.6 MiB/s, 237.0 to 262.3
++ssh, aes256-gcm@openssh.com: median 313.7 MiB/s, 296.3 to 316.8
+ (every copy compared with the original: the same)
+diff --git a/results/raw/ch15-fuzz-dhruv.txt b/results/raw/ch15-fuzz-dhruv.txt
+index 6bfbff7..d20359b 100644
+--- a/results/raw/ch15-fuzz-dhruv.txt
++++ b/results/raw/ch15-fuzz-dhruv.txt
+@@ -1,8 +1,8 @@
+ # cargo run -q --release -- fuzz --dhruv --cases 20000
+-# macOS 27.2.1, Apple M4 Pro, rustc 1.100.1 (20ddd0171 2026-11-25), OpenSSH_10.5p1, LibreSSL 3.3.6, 2026-12-14
++# Ubuntu 26.04 LTS, aarch64, rustc 1.100.1 (20ddd0171 2026-11-25), OpenSSH_10.2p1 Ubuntu-2ubuntu3.8, OpenSSL 3.5.5 27 Jan 2026, 2026-12-14
+ conch fuzz: 20000 cases from seed 20261214
+     20000  Dhruv's parser (fuzz.rs)
+-crashes: 9481 in 3 place(s), 0.3 s
++crashes: 9481 in 3 place(s), 0.0 s
+      1064  Dhruv's parser (fuzz.rs), conch/src/fuzz.rs:490
+            first: index out of bounds: the len is 1 but the index is 1
+            input: 1 bytes: 00
+diff --git a/results/raw/ch15-fuzz.txt b/results/raw/ch15-fuzz.txt
+index b3ebe83..7e40ea3 100644
+--- a/results/raw/ch15-fuzz.txt
++++ b/results/raw/ch15-fuzz.txt
+@@ -1,5 +1,5 @@
+ # cargo run -q --release -- fuzz
+-# macOS 27.2.1, Apple M4 Pro, rustc 1.100.1 (20ddd0171 2026-11-25), OpenSSH_10.5p1, LibreSSL 3.3.6, 2026-12-14
++# Ubuntu 26.04 LTS, aarch64, rustc 1.100.1 (20ddd0171 2026-11-25), OpenSSH_10.2p1 Ubuntu-2ubuntu3.8, OpenSSL 3.5.5 27 Jan 2026, 2026-12-14
+ conch fuzz: 200000 cases from seed 20261214
+     11111  KEXINIT (kexinit.rs)
+     11111  KEX_ECDH_REPLY (kex.rs)
+@@ -19,4 +19,4 @@ conch fuzz: 200000 cases from seed 20261214
+     11112  sealed packet, chacha20-poly1305 (transport.rs)
+     11111  terminal modes (pty.rs)
+     11111  version lines (version.rs)
+-crashes: 0 in 0 place(s), 4.8 s
++crashes: 0 in 0 place(s), 0.4 s
+diff --git a/results/raw/ch15-keepalive.txt b/results/raw/ch15-keepalive.txt
+index a8c703a..55e2e32 100644
+--- a/results/raw/ch15-keepalive.txt
++++ b/results/raw/ch15-keepalive.txt
+@@ -1,19 +1,19 @@
+ # a party at each end, cargo run -q --release -- tap 2230 PORT between; three seconds after the login, kill -STOP the tap; seconds until the side named prints 'Timeout' (at most 40)
+-# macOS 27.2.1, Apple M4 Pro, rustc 1.100.1 (20ddd0171 2026-11-25), OpenSSH_10.5p1, LibreSSL 3.3.6, 2026-12-14
++# Ubuntu 26.04 LTS, aarch64, rustc 1.100.1 (20ddd0171 2026-11-25), OpenSSH_10.2p1 Ubuntu-2ubuntu3.8, OpenSSL 3.5.5 27 Jan 2026, 2026-12-14
+ nothing set (OpenSSH's defaults at both ends): none
+-conch exec -o ServerAliveInterval=5 -o ServerAliveCountMax=3: 17.1,17.2,17.2 s
+-ssh -o ServerAliveInterval=5 -o ServerAliveCountMax=3: 17.0,17.0,17.1 s
+-conch server -o ClientAliveInterval=5 -o ClientAliveCountMax=3: 17.2,17.2,17.2 s
+-sshd -o ClientAliveInterval=5 -o ClientAliveCountMax=3: 17.1,17.1,17.1 s
++conch exec -o ServerAliveInterval=5 -o ServerAliveCountMax=3: 17.5,17.4,17.4 s
++ssh -o ServerAliveInterval=5 -o ServerAliveCountMax=3: 16.2,17.1,16.9 s
++conch server -o ClientAliveInterval=5 -o ClientAliveCountMax=3: 17.2,17.3,17.3 s
++sshd -o ClientAliveInterval=5 -o ClientAliveCountMax=3: 17.2,17.3,17.2 s
+ # conch exec ... 2>&1 (the first run, its last lines)
+-   -> #8      GLOBAL_REQUEST "keepalive@openssh.com" 52 bytes at +5054 ms: 5.0 s quiet, keepalive 1 of 3
+-   -> #9      GLOBAL_REQUEST "keepalive@openssh.com" 52 bytes at +10059 ms: 10.0 s quiet, keepalive 2 of 3
+-   -> #10     GLOBAL_REQUEST "keepalive@openssh.com" 52 bytes at +15073 ms: 15.0 s quiet, keepalive 3 of 3
+-conch: error: the connection ended at +20084 ms: Timeout, the box 127.0.0.1:... not responding: nothing heard for 20.0 s, 3 keepalives unanswered
++   -> #8      GLOBAL_REQUEST "keepalive@openssh.com" 52 bytes at +5217 ms: 5.1 s quiet, keepalive 1 of 3
++   -> #9      GLOBAL_REQUEST "keepalive@openssh.com" 52 bytes at +10277 ms: 10.1 s quiet, keepalive 2 of 3
++   -> #10     GLOBAL_REQUEST "keepalive@openssh.com" 52 bytes at +15351 ms: 15.2 s quiet, keepalive 3 of 3
++conch: error: the connection ended at +20399 ms: Timeout, the box 127.0.0.1:... not responding: nothing heard for 20.2 s, 3 keepalives unanswered
+ # ssh ... (the first run)
+ Timeout, server 127.0.0.1 not responding.
+ # conch server ... 2>server.log (the first run)
+-   -> #11     GLOBAL_REQUEST "keepalive@openssh.com" 52 bytes at +15075 ms: 15.1 s quiet, keepalive 3 of 3
++   -> #11     GLOBAL_REQUEST "keepalive@openssh.com" 52 bytes at +15196 ms: 15.1 s quiet, keepalive 3 of 3
+ conch-server: 127.0.0.1:...: the connection ended: Timeout, client 127.0.0.1 port ... not responding: nothing heard for 20.2 s, 3 keepalives unanswered
+ # sshd's log (the first run)
+ Timeout, client not responding from user <you> 127.0.0.1 port ...
+diff --git a/results/raw/ch15-rekey-box.txt b/results/raw/ch15-rekey-box.txt
+index 1e70262..c3b7581 100644
+--- a/results/raw/ch15-rekey-box.txt
++++ b/results/raw/ch15-rekey-box.txt
+@@ -1,20 +1,20 @@
+ # sshd started with -o RekeyLimit=1M; then cargo run -q --release -- exec --log-rekey --known-hosts lab/sshd/known_hosts -i lab/sshd/kavya_ed25519 -p 2242 127.0.0.1 cat "$PWD/big5.bin" >copy.bin
+-# macOS 27.2.1, Apple M4 Pro, rustc 1.100.1 (20ddd0171 2026-11-25), OpenSSH_10.5p1, LibreSSL 3.3.6, 2026-12-14
+--- new keys 1, at +36 ms: the box sent KEXINIT; 204 bytes out and 789232 in since the last keys
++# Ubuntu 26.04 LTS, aarch64, rustc 1.100.1 (20ddd0171 2026-11-25), OpenSSH_10.2p1 Ubuntu-2ubuntu3.8, OpenSSL 3.5.5 27 Jan 2026, 2026-12-14
++-- new keys 1, at +118 ms: the box sent KEXINIT; 196 bytes out and 789224 in since the last keys
+    <- #35     KEXINIT 1012 bytes
+    -> #8      KEXINIT 204 bytes, sealed with the old keys
+    agreed again: mlkem768x25519-sha256, ssh-ed25519, chacha20-poly1305@openssh.com
+    -> #9      KEX_ECDH_INIT 1252 bytes
+    <- #36     KEX_ECDH_REPLY 1292 bytes
+-   new H 99a9f397...; session id 4303af4f... (the first H, unchanged)
++   new H 942f0c15...; session id 6da4f545... (the first H, unchanged)
+    -> #10     NEWKEYS 28 bytes; packets from here are sealed with the new keys A and C
+    <- #37     NEWKEYS 28 bytes; packets from here are opened with the new keys
+-   new keys 1 in place after 2 ms
+--- new keys 2, at +42 ms: the box sent KEXINIT; 36 bytes out and 788308 in since the last keys
+--- new keys 3, at +47 ms: the box sent KEXINIT; 36 bytes out and 788308 in since the last keys
+--- new keys 4, at +54 ms: the box sent KEXINIT; 0 bytes out and 788308 in since the last keys
+--- new keys 5, at +58 ms: the box sent KEXINIT; 36 bytes out and 788308 in since the last keys
+--- new keys 6, at +63 ms: the box sent KEXINIT; 36 bytes out and 788360 in since the last keys
++   new keys 1 in place after 52 ms
++-- new keys 2, at +173 ms: the box sent KEXINIT; 36 bytes out and 788308 in since the last keys
++-- new keys 3, at +229 ms: the box sent KEXINIT; 36 bytes out and 788308 in since the last keys
++-- new keys 4, at +283 ms: the box sent KEXINIT; 0 bytes out and 788308 in since the last keys
++-- new keys 5, at +338 ms: the box sent KEXINIT; 36 bytes out and 788308 in since the last keys
++-- new keys 6, at +387 ms: the box sent KEXINIT; 36 bytes out and 788360 in since the last keys
+ # grep 'rekey out after' sshd.log
+ rekey out after 131072 blocks [preauth]
+-SHA-256 of the copy: 932f182642a469fc..., the same
++SHA-256 of the copy: f54b2604a1b7e3c8..., the same
+diff --git a/results/raw/ch15-rekey-conch.txt b/results/raw/ch15-rekey-conch.txt
+index 2913c09..24b6d7a 100644
+--- a/results/raw/ch15-rekey-conch.txt
++++ b/results/raw/ch15-rekey-conch.txt
+@@ -1,18 +1,18 @@
+ # cargo run -q --release -- exec --log-rekey -o RekeyLimit=1M -c aes256-gcm@openssh.com --known-hosts lab/sshd/known_hosts -i lab/sshd/kavya_ed25519 -p 2222 127.0.0.1 cat "$PWD/big5.bin" >copy.bin
+-# macOS 27.2.1, Apple M4 Pro, rustc 1.100.1 (20ddd0171 2026-11-25), OpenSSH_10.5p1, LibreSSL 3.3.6, 2026-12-14
+--- new keys 1, at +54 ms: conch sends KEXINIT (1050660 bytes received); 204 bytes out and 1050660 in since the last keys
++# Ubuntu 26.04 LTS, aarch64, rustc 1.100.1 (20ddd0171 2026-11-25), OpenSSH_10.2p1 Ubuntu-2ubuntu3.8, OpenSSL 3.5.5 27 Jan 2026, 2026-12-14
++-- new keys 1, at +129 ms: conch sends KEXINIT (1050660 bytes received); 204 bytes out and 1050660 in since the last keys
+    -> #8      KEXINIT 196 bytes, sealed with the old keys
+-   <- #67     KEXINIT 1012 bytes
++   <- #75     KEXINIT 1012 bytes
+    agreed again: mlkem768x25519-sha256, ssh-ed25519, aes256-gcm@openssh.com
+    -> #9      KEX_ECDH_INIT 1252 bytes
+-   <- #68     KEX_ECDH_REPLY 1300 bytes
+-   new H 23fad477...; session id a5e1314b... (the first H, unchanged)
++   <- #76     KEX_ECDH_REPLY 1300 bytes
++   new H 89f74ebf...; session id cc617b0c... (the first H, unchanged)
+    -> #10     NEWKEYS 36 bytes; packets from here are sealed with the new keys A and C
+-   1 packet waited for NEWKEYS, sent now as #11
+-   <- #69     NEWKEYS 36 bytes; packets from here are opened with the new keys
+-   new keys 1 in place after 12 ms
+--- new keys 2, at +80 ms: conch sends KEXINIT (1049728 bytes received); 72 bytes out and 1049728 in since the last keys
+--- new keys 3, at +106 ms: conch sends KEXINIT (1049728 bytes received); 72 bytes out and 1049728 in since the last keys
++   2 packets waited for NEWKEYS, sent now as #11 to #12
++   <- #77     NEWKEYS 36 bytes; packets from here are opened with the new keys
++   new keys 1 in place after 15 ms
++-- new keys 2, at +199 ms: conch sends KEXINIT (1049728 bytes received); 72 bytes out and 1049728 in since the last keys
++-- new keys 3, at +278 ms: conch sends KEXINIT (1049780 bytes received); 72 bytes out and 1049780 in since the last keys
+ # grep 'kex: client->server cipher' lab/sshd/sshd.log | tail -n 1
+ kex: client->server cipher: aes256-gcm@openssh.com MAC: <implicit> compression: none
+-SHA-256 of the copy: 932f182642a469fc..., the same
++SHA-256 of the copy: f54b2604a1b7e3c8..., the same
+diff --git a/results/raw/ch15-rekey-server.txt b/results/raw/ch15-rekey-server.txt
+index 7e3bd2b..18f9c4d 100644
+--- a/results/raw/ch15-rekey-server.txt
++++ b/results/raw/ch15-rekey-server.txt
+@@ -1,16 +1,16 @@
+ # cargo run -q --release -- server --log-rekey -o Ciphers=chacha20-poly1305@openssh.com,aes256-gcm@openssh.com -o RekeyLimit=1M --host-key lab/out/ch15/host_ed25519 --authorized-keys lab/out/ch15/authorized_keys 2>server.log; then ssh -F lab/sshd/ssh_config -o UserKnownHostsFile=lab/out/ch15/known_hosts -p 2223 -c aes256-gcm@openssh.com lab cat "$PWD/big5.bin" >copy.bin
+-# macOS 27.2.1, Apple M4 Pro, rustc 1.100.1 (20ddd0171 2026-11-25), OpenSSH_10.5p1, LibreSSL 3.3.6, 2026-12-14
+--- new keys 1, at +27 ms: conch sends KEXINIT (1050104 bytes sent); 1050104 bytes out and 276 in since the last keys
+-   -> #49     KEXINIT 260 bytes, sealed with the old keys
+-   <- #18     KEXINIT 1476 bytes
++# Ubuntu 26.04 LTS, aarch64, rustc 1.100.1 (20ddd0171 2026-11-25), OpenSSH_10.2p1 Ubuntu-2ubuntu3.8, OpenSSL 3.5.5 27 Jan 2026, 2026-12-14
++-- new keys 1, at +69 ms: conch sends KEXINIT (1049816 bytes sent); 1049816 bytes out and 240 in since the last keys
++   -> #41     KEXINIT 260 bytes, sealed with the old keys
++   <- #17     KEXINIT 1380 bytes
+    agreed again: mlkem768x25519-sha256, ssh-ed25519, aes256-gcm@openssh.com
+-   <- #19     KEX_ECDH_INIT 1252 bytes
+-   -> #50     KEX_ECDH_REPLY 1300 bytes
+-   new H d5aea20e...; session id 9969b731... (the first H, unchanged)
+-   -> #51     NEWKEYS 36 bytes; packets from here are sealed with the new keys B and D
+-   81 packets waited for NEWKEYS, sent now as #52 to #132
+-   <- #20     NEWKEYS 36 bytes; packets from here are opened with the new keys
+-   new keys 1 in place after 28 ms
+--- new keys 2, at +55 ms: conch sends KEXINIT (2018148 bytes sent); 2018148 bytes out and 36 in since the last keys
+--- new keys 3, at +83 ms: conch sends KEXINIT (2018292 bytes sent); 2018292 bytes out and 36 in since the last keys
+-SHA-256 of the copy: 932f182642a469fc..., the same
++   <- #18     KEX_ECDH_INIT 1252 bytes
++   -> #42     KEX_ECDH_REPLY 1300 bytes
++   new H 302988da...; session id 4adb7abd... (the first H, unchanged)
++   -> #43     NEWKEYS 36 bytes; packets from here are sealed with the new keys B and D
++   61 packets waited for NEWKEYS, sent now as #44 to #104
++   <- #19     NEWKEYS 36 bytes; packets from here are opened with the new keys
++   new keys 1 in place after 25 ms
++-- new keys 2, at +95 ms: conch sends KEXINIT (2001044 bytes sent); 2001044 bytes out and 36 in since the last keys
++-- new keys 3, at +122 ms: conch sends KEXINIT (2001044 bytes sent); 2001044 bytes out and 36 in since the last keys
++SHA-256 of the copy: f54b2604a1b7e3c8..., the same
+diff --git a/results/raw/ch15-speed-one.txt b/results/raw/ch15-speed-one.txt
+index 6ed28f6..44fc9d8 100644
+--- a/results/raw/ch15-speed-one.txt
++++ b/results/raw/ch15-speed-one.txt
+@@ -1,5 +1,5 @@
+ # cargo run -q --release -- speed (one run, as the command prints it)
+-# macOS 27.2.1, Apple M4 Pro, rustc 1.100.1 (20ddd0171 2026-11-25), OpenSSH_10.5p1, LibreSSL 3.3.6, 2026-12-14
++# Ubuntu 26.04 LTS, aarch64, rustc 1.100.1 (20ddd0171 2026-11-25), OpenSSH_10.2p1 Ubuntu-2ubuntu3.8, OpenSSL 3.5.5 27 Jan 2026, 2026-12-14
+ conch speed: 2048 packets of 32777 bytes of payload (64 MiB), --release, one thread
+-  chacha20-poly1305@openssh.com  67182592 bytes sealed and opened in 0.157 s: 408.1 MiB/s
+-  aes256-gcm@openssh.com         67182592 bytes sealed and opened in 1.669 s: 38.3 MiB/s
++  chacha20-poly1305@openssh.com  67182592 bytes sealed and opened in 0.201 s: 318.9 MiB/s
++  aes256-gcm@openssh.com         67182592 bytes sealed and opened in 1.624 s: 39.4 MiB/s
+diff --git a/results/raw/ch15-speed.txt b/results/raw/ch15-speed.txt
+index c993e0c..c332542 100644
+--- a/results/raw/ch15-speed.txt
++++ b/results/raw/ch15-speed.txt
+@@ -1,5 +1,5 @@
+ # cargo run -q --release -- speed (five runs; the median and the spread)
+-# macOS 27.2.1, Apple M4 Pro, rustc 1.100.1 (20ddd0171 2026-11-25), OpenSSH_10.5p1, LibreSSL 3.3.6, 2026-12-14
++# Ubuntu 26.04 LTS, aarch64, rustc 1.100.1 (20ddd0171 2026-11-25), OpenSSH_10.2p1 Ubuntu-2ubuntu3.8, OpenSSL 3.5.5 27 Jan 2026, 2026-12-14
+ conch speed: 2048 packets of 32777 bytes of payload (64 MiB), --release, one thread
+-chacha20-poly1305@openssh.com: median 405.8 MiB/s, 401.1 to 408.6
+-aes256-gcm@openssh.com: median 38.0 MiB/s, 37.8 to 38.3
++chacha20-poly1305@openssh.com: median 405.0 MiB/s, 397.7 to 406.8
++aes256-gcm@openssh.com: median 40.9 MiB/s, 40.7 to 40.9
+diff --git a/results/raw/ch15-tap-aes256.txt b/results/raw/ch15-tap-aes256.txt
+index 9d7f822..f475c1b 100644
+--- a/results/raw/ch15-tap-aes256.txt
++++ b/results/raw/ch15-tap-aes256.txt
+@@ -1,18 +1,18 @@
+ # cargo run -q --release -- tap 2230 2222; then ssh -F lab/sshd/ssh_config -p 2230 -o HostKeyAlias='[127.0.0.1]:...' -c aes256-gcm@openssh.com lab cat "$PWD/ch01-what-nikhil-sees/sanwer/ledger-2026-12-14.csv"
+-# macOS 27.2.1, Apple M4 Pro, rustc 1.100.1 (20ddd0171 2026-11-25), OpenSSH_10.5p1, LibreSSL 3.3.6, 2026-12-14
++# Ubuntu 26.04 LTS, aarch64, rustc 1.100.1 (20ddd0171 2026-11-25), OpenSSH_10.2p1 Ubuntu-2ubuntu3.8, OpenSSL 3.5.5 27 Jan 2026, 2026-12-14
+ The login table
+  row  time      dir     bytes  what
+-   1  +0 ms    K to L     22  version line SSH-2.0-OpenSSH_10.5
+-   2  +21 ms   L to K     22  version line SSH-2.0-OpenSSH_10.5
+-   3  +21 ms   L to K   1040  type 20 (KEXINIT)
+-   4  +21 ms   K to L   1496  type 20 (KEXINIT)
+-   5  +22 ms   K to L   1232  type 30 (KEX_ECDH_INIT)
+-   6  +24 ms   L to K   1280  type 31 (KEX_ECDH_REPLY)
+-   7  +24 ms   L to K     16  type 21 (NEWKEYS)
+-   8  +26 ms   K to L     16  type 21 (NEWKEYS)
+-   9  +26 ms   K to L   1052  sealed (packet borders unseen)
+-  10  +24 ms   L to K   3968  sealed (packet borders unseen)
+-K to L: rows add up to 3818, the tap counted 3818: match
+-L to K: rows add up to 6326, the tap counted 6326: match
++   1  +0 ms    K to L     42  version line SSH-2.0-OpenSSH_10.2p1 Ubuntu-2ubuntu3.8
++   2  +2 ms    L to K     42  version line SSH-2.0-OpenSSH_10.2p1 Ubuntu-2ubuntu3.8
++   3  +2 ms    K to L   1400  type 20 (KEXINIT)
++   4  +4 ms    L to K   1040  type 20 (KEXINIT)
++   5  +5 ms    K to L   1232  type 30 (KEX_ECDH_INIT)
++   6  +7 ms    L to K   1280  type 31 (KEX_ECDH_REPLY)
++   7  +7 ms    L to K     16  type 21 (NEWKEYS)
++   8  +10 ms   K to L     16  type 21 (NEWKEYS)
++   9  +10 ms   K to L   1036  sealed (packet borders unseen)
++  10  +7 ms    L to K   3856  sealed (packet borders unseen)
++K to L: rows add up to 3726, the tap counted 3726: match
++L to K: rows add up to 6234, the tap counted 6234: match
+ # cmp ledger.csv ch01-what-nikhil-sees/sanwer/ledger-2026-12-14.csv && echo same
+ same
+diff --git a/results/raw/ch15-tap-chacha20.txt b/results/raw/ch15-tap-chacha20.txt
+index 34d52e7..4d0120e 100644
+--- a/results/raw/ch15-tap-chacha20.txt
++++ b/results/raw/ch15-tap-chacha20.txt
+@@ -1,18 +1,18 @@
+ # cargo run -q --release -- tap 2230 2222; then ssh -F lab/sshd/ssh_config -p 2230 -o HostKeyAlias='[127.0.0.1]:...' -c chacha20-poly1305@openssh.com lab cat "$PWD/ch01-what-nikhil-sees/sanwer/ledger-2026-12-14.csv"
+-# macOS 27.2.1, Apple M4 Pro, rustc 1.100.1 (20ddd0171 2026-11-25), OpenSSH_10.5p1, LibreSSL 3.3.6, 2026-12-14
++# Ubuntu 26.04 LTS, aarch64, rustc 1.100.1 (20ddd0171 2026-11-25), OpenSSH_10.2p1 Ubuntu-2ubuntu3.8, OpenSSL 3.5.5 27 Jan 2026, 2026-12-14
+ The login table
+  row  time      dir     bytes  what
+-   1  +0 ms    K to L     22  version line SSH-2.0-OpenSSH_10.5
+-   2  +12 ms   L to K     22  version line SSH-2.0-OpenSSH_10.5
+-   3  +12 ms   L to K   1040  type 20 (KEXINIT)
+-   4  +12 ms   K to L   1512  type 20 (KEXINIT)
+-   5  +13 ms   K to L   1232  type 30 (KEX_ECDH_INIT)
+-   6  +15 ms   L to K   1280  type 31 (KEX_ECDH_REPLY)
+-   7  +15 ms   L to K     16  type 21 (NEWKEYS)
+-   8  +17 ms   K to L     16  type 21 (NEWKEYS)
+-   9  +17 ms   K to L   1012  sealed (packet borders unseen)
+-  10  +15 ms   L to K   3920  sealed (packet borders unseen)
+-K to L: rows add up to 3794, the tap counted 3794: match
+-L to K: rows add up to 6278, the tap counted 6278: match
++   1  +0 ms    K to L     42  version line SSH-2.0-OpenSSH_10.2p1 Ubuntu-2ubuntu3.8
++   2  +3 ms    L to K     42  version line SSH-2.0-OpenSSH_10.2p1 Ubuntu-2ubuntu3.8
++   3  +4 ms    K to L   1416  type 20 (KEXINIT)
++   4  +5 ms    L to K   1040  type 20 (KEXINIT)
++   5  +6 ms    K to L   1232  type 30 (KEX_ECDH_INIT)
++   6  +9 ms    L to K   1280  type 31 (KEX_ECDH_REPLY)
++   7  +9 ms    L to K     16  type 21 (NEWKEYS)
++   8  +11 ms   K to L     16  type 21 (NEWKEYS)
++   9  +11 ms   K to L    996  sealed (packet borders unseen)
++  10  +9 ms    L to K   3792  sealed (packet borders unseen)
++K to L: rows add up to 3702, the tap counted 3702: match
++L to K: rows add up to 6170, the tap counted 6170: match
+ # cmp ledger.csv ch01-what-nikhil-sees/sanwer/ledger-2026-12-14.csv && echo same
+ same
+diff --git a/results/raw/ch15-tap-keepalive.txt b/results/raw/ch15-tap-keepalive.txt
+index bcc40e0..6e8015a 100644
+--- a/results/raw/ch15-tap-keepalive.txt
++++ b/results/raw/ch15-tap-keepalive.txt
+@@ -1,27 +1,26 @@
+ # cargo run -q --release -- tap 2230 2222; then ssh -F lab/sshd/ssh_config -p 2230 -o HostKeyAlias='[127.0.0.1]:...' -o ServerAliveInterval=2 lab sleep 10 (the reads after the login)
+-# macOS 27.2.1, Apple M4 Pro, rustc 1.100.1 (20ddd0171 2026-11-25), OpenSSH_10.5p1, LibreSSL 3.3.6, 2026-12-14
+-Nikhil saw: +26 ms, K to L, 68 sealed bytes in one read:
+-Nikhil saw: +27 ms, L to K, 304 sealed bytes in one read:
+-Nikhil saw: +27 ms, K to L, 140 sealed bytes in one read:
+-Nikhil saw: +28 ms, L to K, 100 sealed bytes in one read:
+-Nikhil saw: +28 ms, K to L, 308 sealed bytes in one read:
+-Nikhil saw: +46 ms, L to K, 28 sealed bytes in one read:
+-Nikhil saw: +47 ms, K to L, 112 sealed bytes in one read:
+-Nikhil saw: +50 ms, L to K, 988 sealed bytes in one read:
+-Nikhil saw: +50 ms, L to K, 44 sealed bytes in one read:
+-Nikhil saw: +50 ms, K to L, 52 sealed bytes in one read:
+-Nikhil saw: +51 ms, L to K, 72 sealed bytes in one read:
+-Nikhil saw: +51 ms, K to L, 36 sealed bytes in one read:
+-Nikhil saw: +1357 ms, K to L, 52 sealed bytes in one read:
+-Nikhil saw: +1357 ms, L to K, 28 sealed bytes in one read:
+-Nikhil saw: +3357 ms, K to L, 52 sealed bytes in one read:
+-Nikhil saw: +3357 ms, L to K, 28 sealed bytes in one read:
+-Nikhil saw: +5357 ms, K to L, 52 sealed bytes in one read:
+-Nikhil saw: +5357 ms, L to K, 28 sealed bytes in one read:
+-Nikhil saw: +7357 ms, K to L, 52 sealed bytes in one read:
+-Nikhil saw: +7357 ms, L to K, 28 sealed bytes in one read:
+-Nikhil saw: +9357 ms, K to L, 52 sealed bytes in one read:
+-Nikhil saw: +9357 ms, L to K, 28 sealed bytes in one read:
+-Nikhil saw: +10066 ms, L to K, 124 sealed bytes in one read:
+-Nikhil saw: +10067 ms, K to L, 36 sealed bytes in one read:
+-Nikhil saw: +10067 ms, K to L, 60 sealed bytes in one read:
++# Ubuntu 26.04 LTS, aarch64, rustc 1.100.1 (20ddd0171 2026-11-25), OpenSSH_10.2p1 Ubuntu-2ubuntu3.8, OpenSSL 3.5.5 27 Jan 2026, 2026-12-14
++Nikhil saw: +59 ms, K to L, 60 sealed bytes in one read:
++Nikhil saw: +60 ms, L to K, 256 sealed bytes in one read:
++Nikhil saw: +60 ms, K to L, 140 sealed bytes in one read:
++Nikhil saw: +61 ms, L to K, 100 sealed bytes in one read:
++Nikhil saw: +61 ms, K to L, 308 sealed bytes in one read:
++Nikhil saw: +80 ms, L to K, 28 sealed bytes in one read:
++Nikhil saw: +81 ms, K to L, 112 sealed bytes in one read:
++Nikhil saw: +81 ms, L to K, 972 sealed bytes in one read:
++Nikhil saw: +81 ms, L to K, 44 sealed bytes in one read:
++Nikhil saw: +132 ms, K to L, 52 sealed bytes in one read:
++Nikhil saw: +132 ms, L to K, 72 sealed bytes in one read:
++Nikhil saw: +133 ms, K to L, 36 sealed bytes in one read:
++Nikhil saw: +1934 ms, K to L, 52 sealed bytes in one read:
++Nikhil saw: +1934 ms, L to K, 28 sealed bytes in one read:
++Nikhil saw: +3939 ms, K to L, 52 sealed bytes in one read:
++Nikhil saw: +3939 ms, L to K, 28 sealed bytes in one read:
++Nikhil saw: +5939 ms, K to L, 52 sealed bytes in one read:
++Nikhil saw: +5939 ms, L to K, 28 sealed bytes in one read:
++Nikhil saw: +7931 ms, K to L, 52 sealed bytes in one read:
++Nikhil saw: +7931 ms, L to K, 28 sealed bytes in one read:
++Nikhil saw: +9939 ms, K to L, 52 sealed bytes in one read:
++Nikhil saw: +9939 ms, L to K, 28 sealed bytes in one read:
++Nikhil saw: +10145 ms, L to K, 124 sealed bytes in one read:
++Nikhil saw: +10145 ms, K to L, 96 sealed bytes in one read:
+diff --git a/results/raw/ch15-test.txt b/results/raw/ch15-test.txt
+index 7c1079f..cf51df4 100644
+--- a/results/raw/ch15-test.txt
++++ b/results/raw/ch15-test.txt
+@@ -1,5 +1,5 @@
+ # cargo test --release -p conch -- --test-threads 1 aes gcm rekey fuzz
+-# macOS 27.2.1, Apple M4 Pro, rustc 1.100.1 (20ddd0171 2026-11-25), OpenSSH_10.5p1, LibreSSL 3.3.6, 2026-12-14
++# Ubuntu 26.04 LTS, aarch64, rustc 1.100.1 (20ddd0171 2026-11-25), OpenSSH_10.2p1 Ubuntu-2ubuntu3.8, OpenSSL 3.5.5 27 Jan 2026, 2026-12-14
+ running 14 tests
+ test aes::tests::aes256_fips197_c3 ... ok
+ test aes::tests::aes_field_by_hand ... ok
+@@ -15,4 +15,4 @@ test fuzz::tests::fuzz_seeds_are_good ... ok
+ test fuzz::tests::fuzz_short_run ... ok
+ test rekey::tests::keepalive_request_bytes ... ok
+ test rekey::tests::rekey_limit_words ... ok
+-test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 144 filtered out; finished in 0.71s
++test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 144 filtered out; finished in 0.07s
+diff --git a/results/raw/ch15-version.txt b/results/raw/ch15-version.txt
+index 0892fb3..a5659de 100644
+--- a/results/raw/ch15-version.txt
++++ b/results/raw/ch15-version.txt
+@@ -1,3 +1,3 @@
+ # cargo run -q --release -- --version
+-# macOS 27.2.1, Apple M4 Pro, rustc 1.100.1 (20ddd0171 2026-11-25), OpenSSH_10.5p1, LibreSSL 3.3.6, 2026-12-14
++# Ubuntu 26.04 LTS, aarch64, rustc 1.100.1 (20ddd0171 2026-11-25), OpenSSH_10.2p1 Ubuntu-2ubuntu3.8, OpenSSL 3.5.5 27 Jan 2026, 2026-12-14
+ conch 0.15.0

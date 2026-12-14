@@ -1,0 +1,92 @@
+# Final verification of every chapter (VERIFY.md), 2026-12-14. Linux: the lab VM conch-lab, deleted
+# (limactl delete --force conch-lab) and made fresh by following ch00-setup.md and chapter 6's steps as printed
+# (sh code/lab/setup.sh vm): Ubuntu 26.04 LTS (aarch64, Lima 2.2.0, vz, 2 CPUs, 2 GiB), kernel 7.0.0-28-generic,
+# OpenSSH_10.2p1 Ubuntu-2ubuntu3.8 (OpenSSL 3.5.5), rustup 1.29.3, Rust 1.100.1, Python 3.14.4, git 2.53.0.
+# The Mac: macOS 27.2.1, Apple M4 Pro, Rust 1.100.1, python3 3.15.2 (and Apple's 3.9.6), OpenSSH_10.5p1 with
+# LibreSSL 3.3.6, git 2.54.0. No sudo on the Mac (sudo inside the VM, where the chapters use it).
+# Method: on the Mac, a fresh clone in a scratch folder (shared CARGO_TARGET_DIR, -j 2, niced); in the VM, a clone
+# from a git bundle of the same commits on the VM's own disk. At each tag, on each machine: sh
+# code/tools/conch-check.sh (build, clippy, tests), byhand.py with --answers (compared with results/raw/chNN-byhand.txt)
+# and without (no answers printed), then the chapter's run.sh in full. Chapters 6 and 10 need two machines and ran as
+# the text says: run.sh on the Mac with the VM as the box; in the VM, conch-check and byhand.py, and for chapter 6 also
+# README steps 3 to 10 typed in the VM itself. run.sh's verdict is its own checks (grep -q on every value the
+# chapter quotes). Every results file it rewrote was then compared with the tag's copy: apart from header lines, the
+# differences are timings, ports, process numbers, random bytes and what follows from them (cookies, shares, H, keys,
+# signatures, hashed known_hosts lines), and, in the VM, OpenSSH 10.2p1's own sizes ("What differs in the lab VM" in
+# ch00-setup.md) and the differences each chapter names. After each run no party was left listening on 2200 to 2299
+# (on the Mac only limactl's forward of 2250 to the VM's PAM sshd; in the VM only that sshd), and the lab sshd was
+# stopped. Full outputs: results/verify/chNN-mac.txt and chNN-linux.txt.
+
+ch00 (2026-12-14): PASS, with deviations. limactl delete --force conch-lab, then sh code/lab/setup.sh vm: 63 s
+  (Ubuntu's image already in Lima's cache); the VM's folder took 3.9 GiB new and grew to 6.2 GiB as the chapters
+  built conch inside it (ch06 said 3.5 GiB; now 3.9 and 6.2, and asks for 8 GiB free, not 6). Lima was already
+  installed (Homebrew, 2.2.0), so it was not installed again. Lima warned that the Mac's login is not a valid Linux
+  user name and used lima; apt printed "rehash: warning: skipping ca-certificates.crt"; neither changed anything
+  (ch06 now says so). The repository is not public yet, so the VM's clone came from a git bundle. Missing step:
+  chapter 3's build of OpenSSH's server failed on Ubuntu without zlib1g-dev; inside-lab-vm-setup.sh and ch00's apt
+  line now install it, and ch03 and ch14 name it.
+
+ch01: FIXED (script). Mac: conch-check (83 tests), byhand identical on 3.15.2 and 3.9.6 (no answers without
+  --answers), run.sh 8 s, all runs match the book. Linux: conch-check (83), byhand identical, run.sh 10 s, all runs
+  match the book. Fixed on the way: run.sh checked the Mac's 22-byte version line and the 1,062 that follows from it;
+  it now checks 22 only for OpenSSH 10.5p1 and otherwise the box's own line (42 bytes from 10.2p1, so 1,082).
+  conch-check.sh (every tag) skips bedrock's ACVP tests, with a line saying so, until chapter 14's setup.sh acvp has
+  fetched NIST's files; before, it failed on a fresh clone.
+ch02: FIXED (script, text). Mac: conch-check (103), byhand identical, run.sh 8 s. Linux: conch-check (103), byhand
+  identical, run.sh 5 s, all runs match the book. run.sh required ssh's 1,672-byte KEXINIT; 10.2p1 sends 1,568 and
+  42-byte version lines; the check is exact for 10.5p1 only, and section 2.7 now gives Ubuntu's sizes.
+ch03: FIXED (script, setup, text). Mac: conch-check (111), byhand identical, run.sh 81 s. Linux: conch-check (111),
+  byhand identical, run.sh 25 s, all runs match the book. The first Linux run failed building OpenSSH's server from
+  source (no zlib headers): zlib1g-dev added to inside-lab-vm-setup.sh, ch00's apt line, and ch03's and ch14's
+  "What you need". H's input is 1,418 or 1,419 bytes from 10.2p1 (V_S 40 bytes); run.sh's check is exact for 10.5p1
+  only, and section 3.6 says so.
+ch04: PASS. Mac: conch-check (135), byhand identical, run.sh 11 s. Linux: conch-check (135), byhand identical, run.sh
+  7 s, all runs match the book; host keys, fingerprints and hashed known_hosts lines are the VM's own.
+ch05: FIXED (script, text). Mac: conch-check (147), byhand identical, run.sh 16 s. Linux: conch-check (147), byhand
+  identical, run.sh 12 s, all runs match the book. Ubuntu's sshd logs "audit_event: unhandled event 12" where the
+  Mac's logs "connection closed without authentication"; run.sh checks that line on the Mac only, and section 5.12
+  says what Ubuntu prints.
+ch06: PASS (two machines). Mac: conch-check (154), byhand identical, run.sh 11 s against the fresh VM's PAM sshd on
+  2250, all runs match the book. Linux: conch-check (154), byhand identical; README steps 3 to 10 typed in the VM:
+  password logins as lakhan through PAM (Accepted password, three times), the replayed password request logged in,
+  the locked key refused with conch's message, the publickey login Accepted and its replay Failed, as the chapter
+  says. Text: the VM's size (3.9 GiB new, 6.2 GiB later), 8 GiB free, and Lima's and apt's warnings.
+ch07: FIXED (script, text). Mac: conch-check (159), byhand identical, run.sh 23 s. Linux: conch-check (159), byhand
+  identical, run.sh 17 s, all runs match the book. GNU wc prints no leading space; and with the window full, conch on
+  Linux sent all 4,194,304 bytes before it read the box's DISCONNECT, so its message had no time; Ubuntu's sshd
+  returned the window 131,072 bytes at a time (65,536 on the Mac). run.sh accepts both; section 7 notes both.
+ch08: FIXED (script, conch, README, text). Mac: conch-check (165), byhand identical; run.sh failed once, in this
+  round, while the VM's loop ran in parallel: in the cooked session conch was still running 10 s after the echoed
+  ^C, and drive killed it; two reruns passed (30 s and 19 s, "killed by signal INT"), as had round 1. Linux:
+  conch-check failed from this tag on before the fix: clippy's unnecessary_mut_passed, because Linux declares
+  openpty's window size *const and macOS *mut; conch/src/pty_unix.rs now passes &raw mut ws (tags ch08 to ch16; no
+  listing shows it). Then conch-check (165), byhand identical, run.sh 21 s, all runs match the book. Linux top takes
+  -d 1 -p $$ (README and run.sh), ptys are /dev/pts/N, the speed is 38,400 baud, and Ubuntu's tty (uutils) ends its
+  line with no newline; section 8 notes each.
+ch09: FIXED (script, conch, text). Mac: conch-check (170), byhand identical, run.sh 17 s. Linux: conch-check failed
+  as in ch08, in conch/src/pty_session.rs's openpty (same fix, tags ch09 to ch16); then conch-check (170), byhand
+  identical, run.sh 14 s, all runs match the book. Ubuntu's ssh sends 52 terminal modes (261 bytes, 348 on the wire)
+  and the shell is -bash on /dev/pts/N; run.sh accepts both, section 9 works the 348 out.
+ch10: PASS (two machines). Mac: conch-check (177), byhand identical, run.sh 105 s with the VM as the Sanwer box, all
+  checks passed. Linux: conch-check (177), byhand identical.
+ch11: FIXED (script, text). Mac: conch-check (184), byhand identical, run.sh 98 s. Linux: conch-check (184), byhand
+  identical, run.sh 98 s, all runs match the book. Ubuntu's umask makes a new file -rw-rw-r--; run.sh accepted only
+  -rw-r--r--; it accepts both, and section 11 says so.
+ch12: PASS. Mac: conch-check (188), byhand identical, run.sh 25 s. Linux: conch-check (188), byhand identical,
+  run.sh 20 s, all runs match the book; the agent's requests are 3 bytes shorter for the 4-letter login, as section
+  12.4 says they move with the login name.
+ch13: PASS. Mac: conch-check (195), byhand identical, run.sh 16 s. Linux: conch-check (195), byhand identical, run.sh
+  11 s, all runs match the book.
+ch14: PASS (after ch03's zlib fix). Mac: conch-check (201), byhand identical, run.sh 195 s. Linux: conch-check (201),
+  byhand identical, run.sh 136 s, all runs match the book; with 10.2p1, ssh's KEXINIT is 1,568 bytes and 1,280 with
+  one method (1,672 and 1,376 on the Mac), so the K-to-L difference is 1,184 + 288 = 1,472 there; L to K is 1,088 on
+  both.
+ch15: FIXED (script). Mac: conch-check (215), byhand identical, run.sh 334 s. Linux: conch-check (215), byhand
+  identical, run.sh 325 s, all runs match the book. The second lab sshd took env.sh's BOX_SSHD_PORT (2250, the lab
+  VM's forward) where the chapter uses 2242, so run.sh failed on the Mac whenever the VM ran, and in the VM, where
+  2250 is the PAM sshd; it now uses 2242.
+ch16: FIXED (script, README, text). Mac: conch-check (219), byhand identical, run.sh 33 s. Linux: conch-check (219),
+  byhand identical, run.sh 24 s, all runs match the book. Ubuntu's sshd sends a 284-byte EXT_INFO (292 under GCM),
+  so --drop 348 missed it; run.sh now reads the size off its own first login, as Nikhil does, and the README and
+  section 16.3 give Ubuntu's sizes. In the VM a 3 MiB copy sometimes changed keys once, not twice; run.sh asks for
+  the second change on the Mac only, and section 16.9 says why.

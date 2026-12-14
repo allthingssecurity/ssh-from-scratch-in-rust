@@ -1,0 +1,681 @@
+# Linux, chapter 5 at tag ch05 (d2a2b24), 2026-12-14: the lab VM conch-lab, made fresh on 2026-12-14 (Lima 2.2.0, vz, 2 CPUs, 2 GiB): Ubuntu 26.04 LTS aarch64, kernel 7.0.0-28-generic, Rust 1.100.1, Python 3.14.4, OpenSSH_10.2p1 Ubuntu-2ubuntu3.8 with OpenSSL 3.5.5, git 2.53.0
+# A clone from a git bundle on the VM's own disk: sh code/tools/conch-check.sh, byhand.py with and without
+# --answers, then the chapter's run.sh in full.
+
+=== ch05 13:22:55
+tag d2a2b24 verify: Linux fixes from the fresh lab VM (side commit for the tag ch05)
+--- conch-check
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+conch: builds clean, no dependency the book does not allow (rustc 1.100.1 (20ddd0171 2026-11-25))
+conch-check exit 0 (4 s); tests: 147
+--- byhand
+byhand python3 3.14.4: identical
+byhand without --answers: no answers (69 lines)
+--- run.sh
+ch05: all runs match the book (results/raw/ch05-*.txt)
+run.sh exit 0 (12 s)
+--- after
+no listener on 2200-2299 but the PAM sshd's 2250
+lab-sshd: not running (its port: 2222)
+results files changed: 12; untracked: 0
+VM disk free after ch05: 2.9G
+=== ch05 done 13:23:11
+
+# run.sh, its last lines:
+ch05: all runs match the book (results/raw/ch05-*.txt)
+
+# results/raw files run.sh rewrote, against the tag's copies (git diff; header lines, timings,
+# values the system picks, and what Ubuntu's OpenSSH 10.2p1 and Linux print differently):
+diff --git a/results/raw/ch05-byhand.txt b/results/raw/ch05-byhand.txt
+index 716d79f..00781c3 100644
+--- a/results/raw/ch05-byhand.txt
++++ b/results/raw/ch05-byhand.txt
+@@ -1,5 +1,5 @@
+-# python3 code/ch05-sealing/byhand.py --answers (Python 3.15.2)
+-# macOS 27.2.1, Apple M4 Pro, rustc 1.100.1 (20ddd0171 2026-11-25), OpenSSH_10.5p1, LibreSSL 3.3.6, 2026-12-14
++# python3 code/ch05-sealing/byhand.py --answers (Python 3.14.4)
++# Ubuntu 26.04 LTS, aarch64, rustc 1.100.1 (20ddd0171 2026-11-25), OpenSSH_10.2p1 Ubuntu-2ubuntu3.8, OpenSSL 3.5.5 27 Jan 2026, 2026-12-14
+ §5.2 'R' 52 = 0101 0010, keystream 2c = 0010 1100, XOR: 0111 1110 = 7e
+ §5.2 open: 0111 1110 XOR 0010 1100 = 0101 0010 = 52, 'R' again
+ §5.2 the same keystream byte on 'S' 53: 7f; 7e XOR 7f = 01 = 'R' XOR 'S'
+diff --git a/results/raw/ch05-client.txt b/results/raw/ch05-client.txt
+index f5c19bb..23a66ef 100644
+--- a/results/raw/ch05-client.txt
++++ b/results/raw/ch05-client.txt
+@@ -1,15 +1,15 @@
+-# CONCH_SEED=20261214 cargo run -q --release -- client --log --known-hosts lab/sshd/known_hosts 127.0.0.1:2226
+-# macOS 27.2.1, Apple M4 Pro, rustc 1.100.1 (20ddd0171 2026-11-25), OpenSSH_10.5p1, LibreSSL 3.3.6, 2026-12-14
+-conch 0.5.0 client: 127.0.0.1:56836 to 127.0.0.1:2226 (random bytes from CONCH_SEED)
++# CONCH_SEED=20261214 cargo run -q --release -- client --log --known-hosts lab/sshd/known_hosts 127.0.0.1:2222
++# Ubuntu 26.04 LTS, aarch64, rustc 1.100.1 (20ddd0171 2026-11-25), OpenSSH_10.2p1 Ubuntu-2ubuntu3.8, OpenSSL 3.5.5 27 Jan 2026, 2026-12-14
++conch 0.5.0 client: 127.0.0.1:54156 to 127.0.0.1:2222 (random bytes from CONCH_SEED)
+ -> version line SSH-2.0-conch_0.5, 19 bytes
+-   Nikhil saw: 127.0.0.1:56836 to 127.0.0.1:2226, 19 bytes, version line SSH-2.0-conch_0.5, at +0 ms
+-<- version line SSH-2.0-OpenSSH_10.5, 22 bytes
+-   Nikhil saw: 127.0.0.1:2226 to 127.0.0.1:56836, 22 bytes, version line SSH-2.0-OpenSSH_10.5, at +32 ms
++   Nikhil saw: 127.0.0.1:54156 to 127.0.0.1:2222, 19 bytes, version line SSH-2.0-conch_0.5, at +0 ms
++<- version line SSH-2.0-OpenSSH_10.2p1 Ubuntu-2ubuntu3.8, 42 bytes
++   Nikhil saw: 127.0.0.1:2222 to 127.0.0.1:54156, 42 bytes, version line SSH-2.0-OpenSSH_10.2p1 Ubuntu-2ubuntu3.8, at +3 ms
+ <- type 20 (KEXINIT), 1040 bytes (length 1036, padding 9, payload 1026, MAC 0)
+-   Nikhil saw: 127.0.0.1:2226 to 127.0.0.1:56836, 1040 bytes, type 20 (KEXINIT), at +32 ms
++   Nikhil saw: 127.0.0.1:2222 to 127.0.0.1:54156, 1040 bytes, type 20 (KEXINIT), at +4 ms
+ 
+ The server's KEXINIT: 1040 bytes on the wire, payload 1026
+-  cookie         79 c7 23 57 a7 7e ae 27 81 96 7a 47 ff f7 31 38
++  cookie         8b 77 87 b6 1d 5d 58 9a 2a b0 a7 30 a6 a0 94 57
+   key exchange: 10 names
+     mlkem768x25519-sha256, sntrup761x25519-sha512,
+     sntrup761x25519-sha512@openssh.com, curve25519-sha256,
+@@ -62,7 +62,7 @@ conch's KEXINIT: 168 bytes on the wire, payload 156
+   first_kex_packet_follows 0, reserved 0
+ 
+ -> type 20 (KEXINIT), 168 bytes (length 164, padding 7, payload 156, MAC 0)
+-   Nikhil saw: 127.0.0.1:56836 to 127.0.0.1:2226, 168 bytes, type 20 (KEXINIT), at +33 ms
++   Nikhil saw: 127.0.0.1:54156 to 127.0.0.1:2222, 168 bytes, type 20 (KEXINIT), at +4 ms
+ 
+ Agreed (the first name on conch's list that the server has):
+   key exchange   curve25519-sha256
+@@ -72,55 +72,55 @@ Agreed (the first name on conch's list that the server has):
+   compression    none, both ways
+ 
+ -> type 30 (KEX_ECDH_INIT), 48 bytes (length 44, padding 6, payload 37, MAC 0)
+-   Nikhil saw: 127.0.0.1:56836 to 127.0.0.1:2226, 48 bytes, type 30 (KEX_ECDH_INIT), at +33 ms
++   Nikhil saw: 127.0.0.1:54156 to 127.0.0.1:2222, 48 bytes, type 30 (KEX_ECDH_INIT), at +4 ms
+    Q_C, conch's public key    93 ef 13 53 fa ca 3a 8a 29 d3 40 9f b2 f2 2b 1a
+                               35 30 9b 12 15 f8 7c 53 4a d4 08 ec e7 ef c2 60
+ <- type 31 (KEX_ECDH_REPLY), 192 bytes (length 188, padding 8, payload 179, MAC 0)
+-   Nikhil saw: 127.0.0.1:2226 to 127.0.0.1:56836, 192 bytes, type 31 (KEX_ECDH_REPLY), at +35 ms
++   Nikhil saw: 127.0.0.1:2222 to 127.0.0.1:54156, 192 bytes, type 31 (KEX_ECDH_REPLY), at +52 ms
+ 
+ The server's reply, payload 179 = 1 + (4 + 51) + (4 + 32) + (4 + 83)
+   K_S, host key   51 bytes: ssh-ed25519, then 32
+-                  f3 af c6 8c dc 9a 5f b1 0e 16 95 d7 e7 69 ad 91
+-                  a2 c5 fb 85 e3 f6 2d 5d 0b 67 22 51 fb e6 91 2d
++                  8b 4c e7 3f 35 88 c4 cc b8 1b d2 14 74 4b 95 b2
++                  b7 81 1a 44 73 6e b3 72 4d 79 a0 58 6c 0d 2a b2
+   Q_S, public key 32 bytes
+-                  40 04 35 32 75 b1 b4 f9 91 92 1d 71 d9 a0 26 c6
+-                  8f 2b 36 d5 e6 cf d5 61 92 21 df 34 59 11 f0 6c
++                  1b 07 ad 23 f1 c2 dd 24 4b d6 9f 47 b3 2e 76 b0
++                  e8 f3 bd 87 1d 8f 5a 5f bb 83 12 57 07 0c 48 72
+   signature       83 bytes: ssh-ed25519, then 64
+-                  98 1b bc 0e 2f ab 5f 02 e0 33 92 f7 ea 8d e9 ca
+-                  98 80 58 6c c2 c0 36 f7 3c e2 8f 8d 5d 34 4b 2f
+-                  f8 0e 67 b2 b3 48 8f 04 1f 8e e9 ce 81 f2 c3 36
+-                  98 c3 25 92 8c a9 de 95 f6 1c 8c 2c c1 e0 dc 0b
++                  f8 27 6f 81 b0 f5 12 0b 12 56 85 44 08 05 a1 25
++                  39 12 93 b1 d9 10 4c f0 0c b1 66 1c 79 d5 c3 16
++                  f1 4a a4 d8 53 63 1c 5d 37 10 03 12 00 18 08 5e
++                  8c c0 cc 13 46 1b cf 1b 89 a4 a5 21 dd 0b 26 0e
+   (checked below, once H is known)
+ 
+ The shared secret, worked out on Kavya's side alone:
+-  X25519(private key, Q_S)  32 bytes, first byte ad
++  X25519(private key, Q_S)  32 bytes, first byte a7
+   K as an mpint (RFC 8731): 37 bytes on its way into H
+ 
+-The exchange hash H: SHA-256 of 1399 bytes (4 + 17) + (4 + 20) + (4 + 156) + (4 + 1026) + (4 + 51) + (4 + 32) + (4 + 32) + 37
+-  H           fd 48 40 b3 cc 35 dc f8 24 d8 00 7c 41 24 cb 3e
+-              48 c7 71 0c f5 16 02 a4 fd 57 5d 3f 35 a2 9a d1
++The exchange hash H: SHA-256 of 1419 bytes (4 + 17) + (4 + 40) + (4 + 156) + (4 + 1026) + (4 + 51) + (4 + 32) + (4 + 32) + 37
++  H           67 ca da 06 7d ba 8b ee f4 1e ef 95 77 ed 67 ad
++              7b 48 8f 43 c2 11 60 cd 92 88 5e 05 50 fb 64 ce
+   session id  = H, kept for the whole connection
+ 
+ The server's signature over H (RFC 8709, RFC 8032 5.1.7):
+-  host key   ssh-ed25519 SHA256:zqdt18xWsrc9Ix9ZOTOR65S5Uax5o6LDv4gyBxgECQk
++  host key   ssh-ed25519 SHA256:PPaXZu6DbvXtT71z7uGn/Lf3MJYL5HlAwCk/lWRzhmk
+   signature  good: [S]B = R + [k]A for this key and this H
+ 
+-known_hosts lab/sshd/known_hosts, for [127.0.0.1]:2226:
++known_hosts lab/sshd/known_hosts, for [127.0.0.1]:2222:
+   line 1 (name in clear) has this key: the voice Kavya checked
+ 
+ The six keys (RFC 4253 7.2), 64 bytes each:
+-  A  IV, client to server          fb 69 b3 84 c1 7d ff 12 ...
+-  B  IV, server to client          cc ce 1c 63 74 fb c9 06 ...
+-  C  cipher key, client to server  8c 9c fe 13 ba d5 69 7b ...
+-  D  cipher key, server to client  6b fb fb 6e d9 67 0e de ...
+-  E  MAC key, client to server     45 d6 66 f4 74 86 9e 0a ...
+-  F  MAC key, server to client     3b 1e 72 b1 92 93 f2 9e ...
++  A  IV, client to server          a2 10 0c 7e a2 29 86 d4 ...
++  B  IV, server to client          89 3a 37 54 ed 18 f9 1b ...
++  C  cipher key, client to server  6a 91 26 57 34 e8 9a 5d ...
++  D  cipher key, server to client  4f 20 0e c1 f4 85 68 d5 ...
++  E  MAC key, client to server     b9 eb 5c 4a 60 3c 76 a5 ...
++  F  MAC key, server to client     50 63 9f 43 a9 42 0f a4 ...
+ 
+ NEWKEYS: after this packet, each side seals with the new keys
+ -> type 21 (NEWKEYS), 16 bytes (length 12, padding 10, payload 1, MAC 0), sequence number 2
+-   Nikhil saw: 127.0.0.1:56836 to 127.0.0.1:2226, 16 bytes, type 21 (NEWKEYS), at +35 ms
++   Nikhil saw: 127.0.0.1:54156 to 127.0.0.1:2222, 16 bytes, type 21 (NEWKEYS), at +53 ms
+ <- type 21 (NEWKEYS), 16 bytes (length 12, padding 10, payload 1, MAC 0), sequence number 2
+-   Nikhil saw: 127.0.0.1:2226 to 127.0.0.1:56836, 16 bytes, type 21 (NEWKEYS), at +35 ms
++   Nikhil saw: 127.0.0.1:2222 to 127.0.0.1:54156, 16 bytes, type 21 (NEWKEYS), at +53 ms
+ 
+ The seal from here on: chacha20-poly1305@openssh.com
+   client to server  key C: first half seals the packet,
+@@ -133,22 +133,22 @@ The seal from here on: chacha20-poly1305@openssh.com
+                     00 00 00 18 06 05 00 00 00 0c 73 73 68 2d 75 73
+                     65 72 61 75 74 68 89 e5 ea e1 3e db
+    on the wire      44 bytes: 28 sealed + 16 of tag
+-                    eb 46 6e 42 68 ae 1e 6e 09 d7 86 12 3b 1e b3 5f
+-                    5b 5f b3 9e eb a0 c8 19 47 0a c0 ee 23 79 79 f2
+-                    2a 51 99 71 72 9a cd 19 00 ee c5 82
+-   Nikhil saw: 127.0.0.1:56836 to 127.0.0.1:2226, 44 bytes, sealed, at +36 ms
++                    a1 63 ff d3 3b 76 6f 92 e5 11 9b 88 70 df 8a 6c
++                    c1 82 09 15 02 1e 2d e1 f0 9c b0 b8 a0 6c 25 aa
++                    09 e3 fb 04 83 ee 88 c0 a5 02 87 3e
++   Nikhil saw: 127.0.0.1:54156 to 127.0.0.1:2222, 44 bytes, sealed, at +53 ms
+ <- type 6 (SERVICE_ACCEPT), sequence number 3
+    before the seal  28 bytes: length 24, padding 6, payload 17
+                     00 00 00 18 06 06 00 00 00 0c 73 73 68 2d 75 73
+-                    65 72 61 75 74 68 c8 c9 81 6b 27 5b
++                    65 72 61 75 74 68 6f 94 5c 17 80 63
+    on the wire      44 bytes: 28 sealed + 16 of tag; tag good, opened
+-                    c3 2d 5c 0a de 80 73 dc 69 79 79 73 61 f6 59 68
+-                    2e a3 a2 a9 f0 26 30 8a f2 15 57 64 6e 14 36 1d
+-                    cd 98 56 bf 88 d8 30 8b fc 64 fa 73
+-   Nikhil saw: 127.0.0.1:2226 to 127.0.0.1:56836, 44 bytes, sealed, at +36 ms
++                    da 23 de 4d dd cc 7a 6e ff 0d a1 78 b1 11 b3 5b
++                    20 1c 72 3c 62 66 bf a7 14 81 db 34 94 3b 86 9d
++                    04 cf f3 32 4c db dc 59 40 5e 63 1a
++   Nikhil saw: 127.0.0.1:2222 to 127.0.0.1:54156, 44 bytes, sealed, at +98 ms
+    opened: type 6 (SERVICE_ACCEPT), service "ssh-userauth"
+ 
+-In 3000 ms the server sent nothing more: it waits to be told who is calling.
++In 3030 ms the server sent nothing more: it waits to be told who is calling.
+ 
+ -> type 1 (DISCONNECT), sequence number 4
+    before the seal  52 bytes: length 48, padding 5, payload 42
+@@ -157,11 +157,11 @@ In 3000 ms the server sent nothing more: it waits to be told who is calling.
+                     74 6f 20 67 69 76 65 20 79 65 74 00 00 00 00 95
+                     77 d3 c5 b1
+    on the wire      68 bytes: 52 sealed + 16 of tag
+-                    c9 af 73 0e 0b f5 56 5e 0c 68 1b e7 48 b9 a2 48
+-                    49 10 3e 11 47 b0 93 28 2e 38 31 0f 12 fb 91 2d
+-                    45 49 0f 0d ff 76 23 9f 4f ef 11 f8 7d dd f0 13
+-                    51 bb df df 5f 80 53 a4 8f a3 a0 56 48 0b f5 58
+-                    c8 fd cf ab
+-   Nikhil saw: 127.0.0.1:56836 to 127.0.0.1:2226, 68 bytes, sealed, at +3036 ms
+-
+-conch hangs up at +3036 ms: the box knows its keys, not who called.
++                    96 11 d2 df f5 33 7e 0f ab 84 42 3a f4 12 a4 52
++                    c0 a9 0c e1 09 a1 29 5d 4b fd 41 a6 5f 81 65 a4
++                    64 b7 38 0a c8 76 aa a8 e4 71 c3 48 de f1 7e 67
++                    18 2c 17 7f ba 27 3c 53 45 20 0e 36 40 ab 51 3a
++                    d2 3c 1b dd
++   Nikhil saw: 127.0.0.1:54156 to 127.0.0.1:2222, 68 bytes, sealed, at +3129 ms
++
++conch hangs up at +3129 ms: the box knows its keys, not who called.
+diff --git a/results/raw/ch05-dhruv-sshd.txt b/results/raw/ch05-dhruv-sshd.txt
+index 8a1ae88..4ef9cd9 100644
+--- a/results/raw/ch05-dhruv-sshd.txt
++++ b/results/raw/ch05-dhruv-sshd.txt
+@@ -1,6 +1,6 @@
+ # grep -E 'KEX done|Bad packet|fatal|audit' code/lab/sshd/sshd.log (that connection)
+-# macOS 27.2.1, Apple M4 Pro, rustc 1.100.1 (20ddd0171 2026-11-25), OpenSSH_10.5p1, LibreSSL 3.3.6, 2026-12-14
++# Ubuntu 26.04 LTS, aarch64, rustc 1.100.1 (20ddd0171 2026-11-25), OpenSSH_10.2p1 Ubuntu-2ubuntu3.8, OpenSSL 3.5.5 27 Jan 2026, 2026-12-14
+ debug1: KEX done [preauth]
+-Bad packet length 186269373. [preauth]
+-ssh_dispatch_run_fatal: Connection from 127.0.0.1 port 56856: Connection corrupted [preauth]
+-debug1: audit_event: connection closed without authentication
++Bad packet length 3959637750. [preauth]
++ssh_dispatch_run_fatal: Connection from 127.0.0.1 port 49292: Connection corrupted [preauth]
++debug1: audit_event: unhandled event 12
+diff --git a/results/raw/ch05-dhruv.txt b/results/raw/ch05-dhruv.txt
+index 484fa0d..a49b595 100644
+--- a/results/raw/ch05-dhruv.txt
++++ b/results/raw/ch05-dhruv.txt
+@@ -1,9 +1,9 @@
+-# CONCH_SEED=20261214 cargo run -q --release -- client --seq-from-zero --known-hosts lab/sshd/known_hosts 127.0.0.1:2226
+-# macOS 27.2.1, Apple M4 Pro, rustc 1.100.1 (20ddd0171 2026-11-25), OpenSSH_10.5p1, LibreSSL 3.3.6, 2026-12-14
+-conch 0.5.0 client: 127.0.0.1:56856 to 127.0.0.1:2226 (random bytes from CONCH_SEED)
++# CONCH_SEED=20261214 cargo run -q --release -- client --seq-from-zero --known-hosts lab/sshd/known_hosts 127.0.0.1:2222
++# Ubuntu 26.04 LTS, aarch64, rustc 1.100.1 (20ddd0171 2026-11-25), OpenSSH_10.2p1 Ubuntu-2ubuntu3.8, OpenSSL 3.5.5 27 Jan 2026, 2026-12-14
++conch 0.5.0 client: 127.0.0.1:49292 to 127.0.0.1:2222 (random bytes from CONCH_SEED)
+ 
+ The server's KEXINIT: 1040 bytes on the wire, payload 1026
+-  cookie         59 55 e6 a7 47 88 8f 89 54 32 a5 9b 2d 4e 31 23
++  cookie         1f 48 d8 0a c2 b6 3e 07 a8 a8 b3 23 1c 4e db f5
+   key exchange: 10 names
+     mlkem768x25519-sha256, sntrup761x25519-sha512,
+     sntrup761x25519-sha512@openssh.com, curve25519-sha256,
+@@ -67,41 +67,41 @@ Agreed (the first name on conch's list that the server has):
+ 
+ The server's reply, payload 179 = 1 + (4 + 51) + (4 + 32) + (4 + 83)
+   K_S, host key   51 bytes: ssh-ed25519, then 32
+-                  f3 af c6 8c dc 9a 5f b1 0e 16 95 d7 e7 69 ad 91
+-                  a2 c5 fb 85 e3 f6 2d 5d 0b 67 22 51 fb e6 91 2d
++                  8b 4c e7 3f 35 88 c4 cc b8 1b d2 14 74 4b 95 b2
++                  b7 81 1a 44 73 6e b3 72 4d 79 a0 58 6c 0d 2a b2
+   Q_S, public key 32 bytes
+-                  e3 c1 8c c7 ec 6c c5 78 64 31 ac c2 eb d4 13 b7
+-                  db b6 c4 b1 9b a7 0d 20 f4 20 3c 90 e4 75 e4 56
++                  c9 45 46 d4 10 ff 2f 5d e7 03 5e 36 bf 3b 36 88
++                  8a d8 f5 b2 51 e9 6d 68 1a fb 9f 6d 7e 39 0d 2a
+   signature       83 bytes: ssh-ed25519, then 64
+-                  cc 1b 92 40 2f 41 97 58 f0 21 c8 ac d9 cf d4 b6
+-                  85 71 6f 78 e5 e4 e3 58 fe 54 5c 70 01 b3 3e 59
+-                  42 54 93 48 2c 0a c9 88 70 64 a5 18 c6 4e 24 6c
+-                  01 d0 17 cb b3 14 9d 23 de 93 ce 52 4e 8b 14 02
++                  94 59 a9 21 c4 43 67 25 76 d8 2a c1 3f 37 6c 1b
++                  29 dd 3c 20 32 bf 2a 57 f8 0f 04 44 3a 52 d1 db
++                  69 3c a0 42 e4 79 d6 22 9d 0f 1c 63 0b 71 39 71
++                  38 9d c6 27 4d 63 48 29 fd fa fd 6f 49 bd 8e 04
+   (checked below, once H is known)
+ 
+ The shared secret, worked out on Kavya's side alone:
+-  X25519(private key, Q_S)  32 bytes, first byte 19
+-  K as an mpint (RFC 8731): 36 bytes on its way into H
++  X25519(private key, Q_S)  32 bytes, first byte e4
++  K as an mpint (RFC 8731): 37 bytes on its way into H
+ 
+-The exchange hash H: SHA-256 of 1398 bytes (4 + 17) + (4 + 20) + (4 + 156) + (4 + 1026) + (4 + 51) + (4 + 32) + (4 + 32) + 36
+-  H           46 35 c6 38 f4 2a f4 87 6e 09 36 a3 47 40 5b b6
+-              b8 d3 44 59 91 b1 ef b4 ca bf 82 aa 36 8b 65 9c
++The exchange hash H: SHA-256 of 1419 bytes (4 + 17) + (4 + 40) + (4 + 156) + (4 + 1026) + (4 + 51) + (4 + 32) + (4 + 32) + 37
++  H           c8 f3 a3 96 1e a2 05 1b c6 01 06 63 b0 8c cf d3
++              f0 39 31 be e6 91 7f af 49 a7 08 09 64 af 86 ff
+   session id  = H, kept for the whole connection
+ 
+ The server's signature over H (RFC 8709, RFC 8032 5.1.7):
+-  host key   ssh-ed25519 SHA256:zqdt18xWsrc9Ix9ZOTOR65S5Uax5o6LDv4gyBxgECQk
++  host key   ssh-ed25519 SHA256:PPaXZu6DbvXtT71z7uGn/Lf3MJYL5HlAwCk/lWRzhmk
+   signature  good: [S]B = R + [k]A for this key and this H
+ 
+-known_hosts lab/sshd/known_hosts, for [127.0.0.1]:2226:
++known_hosts lab/sshd/known_hosts, for [127.0.0.1]:2222:
+   line 1 (name in clear) has this key: the voice Kavya checked
+ 
+ The six keys (RFC 4253 7.2), 64 bytes each:
+-  A  IV, client to server          53 c5 9f 41 ea df 64 fc ...
+-  B  IV, server to client          55 95 64 9b 98 c4 5a 53 ...
+-  C  cipher key, client to server  a1 f0 1d af 8e 27 03 02 ...
+-  D  cipher key, server to client  42 5e 7a bb be 8a 0a 49 ...
+-  E  MAC key, client to server     30 17 50 99 d4 5b 68 6e ...
+-  F  MAC key, server to client     00 a5 57 9f 25 66 92 80 ...
++  A  IV, client to server          73 f1 d0 47 22 8b 6d 56 ...
++  B  IV, server to client          b1 39 e0 20 a1 a4 a5 f1 ...
++  C  cipher key, client to server  6b b6 9b 39 56 44 1f 32 ...
++  D  cipher key, server to client  b9 cc 78 80 4d 3b e0 c9 ...
++  E  MAC key, client to server     7f 9c fe 35 5e 13 4d 08 ...
++  F  MAC key, server to client     7b df d0 07 39 c8 c1 de ...
+ 
+ NEWKEYS: after this packet, each side seals with the new keys
+ 
+@@ -116,8 +116,8 @@ The seal from here on: chacha20-poly1305@openssh.com
+                     00 00 00 18 06 05 00 00 00 0c 73 73 68 2d 75 73
+                     65 72 61 75 74 68 89 e5 ea e1 3e db
+    on the wire      44 bytes: 28 sealed + 16 of tag
+-                    cb 56 90 e2 21 df f8 4f ea 6f 61 e5 c9 84 89 51
+-                    7a ec 29 fe af 13 da 4c f9 37 d1 80 89 e9 cd c9
+-                    78 93 52 0a a0 ce b8 96 37 1d 8c db
+-   the box counts this packet as number 3; opened with 3, its first 4 bytes read as a length of 186269373
+-conch: error: the server closed the connection at +22 ms, after 0 more bytes
++                    ce 8b 91 36 08 2a 47 ad 4c 78 6f 52 a9 9d 1b 1d
++                    47 5b 95 5b a8 ef 03 4e 15 06 1a 9d 6e 09 7b aa
++                    04 5c 9f 6b ca f4 f1 18 12 74 be f1
++   the box counts this packet as number 3; opened with 3, its first 4 bytes read as a length of 3959637750
++conch: error: the server closed the connection at +94 ms, after 0 more bytes
+diff --git a/results/raw/ch05-flip-client.txt b/results/raw/ch05-flip-client.txt
+index 86c428c..f4ee851 100644
+--- a/results/raw/ch05-flip-client.txt
++++ b/results/raw/ch05-flip-client.txt
+@@ -1,15 +1,15 @@
+-# CONCH_SEED=20261214 cargo run -q --release -- client --log --known-hosts lab/sshd/known_hosts --host-key-alias '[127.0.0.1]:2226' 127.0.0.1:2236
+-# macOS 27.2.1, Apple M4 Pro, rustc 1.100.1 (20ddd0171 2026-11-25), OpenSSH_10.5p1, LibreSSL 3.3.6, 2026-12-14
+-conch 0.5.0 client: 127.0.0.1:56853 to 127.0.0.1:2236 (random bytes from CONCH_SEED)
++# CONCH_SEED=20261214 cargo run -q --release -- client --log --known-hosts lab/sshd/known_hosts --host-key-alias '[127.0.0.1]:2222' 127.0.0.1:2230
++# Ubuntu 26.04 LTS, aarch64, rustc 1.100.1 (20ddd0171 2026-11-25), OpenSSH_10.2p1 Ubuntu-2ubuntu3.8, OpenSSL 3.5.5 27 Jan 2026, 2026-12-14
++conch 0.5.0 client: 127.0.0.1:48062 to 127.0.0.1:2230 (random bytes from CONCH_SEED)
+ -> version line SSH-2.0-conch_0.5, 19 bytes
+-   Nikhil saw: 127.0.0.1:56853 to 127.0.0.1:2236, 19 bytes, version line SSH-2.0-conch_0.5, at +0 ms
+-<- version line SSH-2.0-OpenSSH_10.5, 22 bytes
+-   Nikhil saw: 127.0.0.1:2236 to 127.0.0.1:56853, 22 bytes, version line SSH-2.0-OpenSSH_10.5, at +23 ms
++   Nikhil saw: 127.0.0.1:48062 to 127.0.0.1:2230, 19 bytes, version line SSH-2.0-conch_0.5, at +0 ms
++<- version line SSH-2.0-OpenSSH_10.2p1 Ubuntu-2ubuntu3.8, 42 bytes
++   Nikhil saw: 127.0.0.1:2230 to 127.0.0.1:48062, 42 bytes, version line SSH-2.0-OpenSSH_10.2p1 Ubuntu-2ubuntu3.8, at +3 ms
+ <- type 20 (KEXINIT), 1040 bytes (length 1036, padding 9, payload 1026, MAC 0)
+-   Nikhil saw: 127.0.0.1:2236 to 127.0.0.1:56853, 1040 bytes, type 20 (KEXINIT), at +23 ms
++   Nikhil saw: 127.0.0.1:2230 to 127.0.0.1:48062, 1040 bytes, type 20 (KEXINIT), at +6 ms
+ 
+ The server's KEXINIT: 1040 bytes on the wire, payload 1026
+-  cookie         ba cc a8 16 c7 6c 02 fc f8 2f 44 f2 2c 81 87 18
++  cookie         68 3e 50 d3 93 44 71 51 c3 35 b9 44 d4 f4 33 10
+   key exchange: 10 names
+     mlkem768x25519-sha256, sntrup761x25519-sha512,
+     sntrup761x25519-sha512@openssh.com, curve25519-sha256,
+@@ -62,7 +62,7 @@ conch's KEXINIT: 168 bytes on the wire, payload 156
+   first_kex_packet_follows 0, reserved 0
+ 
+ -> type 20 (KEXINIT), 168 bytes (length 164, padding 7, payload 156, MAC 0)
+-   Nikhil saw: 127.0.0.1:56853 to 127.0.0.1:2236, 168 bytes, type 20 (KEXINIT), at +23 ms
++   Nikhil saw: 127.0.0.1:48062 to 127.0.0.1:2230, 168 bytes, type 20 (KEXINIT), at +6 ms
+ 
+ Agreed (the first name on conch's list that the server has):
+   key exchange   curve25519-sha256
+@@ -72,55 +72,55 @@ Agreed (the first name on conch's list that the server has):
+   compression    none, both ways
+ 
+ -> type 30 (KEX_ECDH_INIT), 48 bytes (length 44, padding 6, payload 37, MAC 0)
+-   Nikhil saw: 127.0.0.1:56853 to 127.0.0.1:2236, 48 bytes, type 30 (KEX_ECDH_INIT), at +23 ms
++   Nikhil saw: 127.0.0.1:48062 to 127.0.0.1:2230, 48 bytes, type 30 (KEX_ECDH_INIT), at +6 ms
+    Q_C, conch's public key    93 ef 13 53 fa ca 3a 8a 29 d3 40 9f b2 f2 2b 1a
+                               35 30 9b 12 15 f8 7c 53 4a d4 08 ec e7 ef c2 60
+ <- type 31 (KEX_ECDH_REPLY), 192 bytes (length 188, padding 8, payload 179, MAC 0)
+-   Nikhil saw: 127.0.0.1:2236 to 127.0.0.1:56853, 192 bytes, type 31 (KEX_ECDH_REPLY), at +25 ms
++   Nikhil saw: 127.0.0.1:2230 to 127.0.0.1:48062, 192 bytes, type 31 (KEX_ECDH_REPLY), at +51 ms
+ 
+ The server's reply, payload 179 = 1 + (4 + 51) + (4 + 32) + (4 + 83)
+   K_S, host key   51 bytes: ssh-ed25519, then 32
+-                  f3 af c6 8c dc 9a 5f b1 0e 16 95 d7 e7 69 ad 91
+-                  a2 c5 fb 85 e3 f6 2d 5d 0b 67 22 51 fb e6 91 2d
++                  8b 4c e7 3f 35 88 c4 cc b8 1b d2 14 74 4b 95 b2
++                  b7 81 1a 44 73 6e b3 72 4d 79 a0 58 6c 0d 2a b2
+   Q_S, public key 32 bytes
+-                  e4 a3 d9 b2 ee f8 4c 1b 69 1e 48 ad a2 f1 9f ee
+-                  bd 13 a1 4e 34 cc 78 98 dd fc 13 8f 09 02 b5 0a
++                  f6 b8 5b 74 9c d2 ac ac 4d c6 98 ca cc 3c 72 4e
++                  a8 e9 e3 e1 3b ed 25 15 ff 5f f0 e7 85 e2 3f 5b
+   signature       83 bytes: ssh-ed25519, then 64
+-                  a7 d8 79 a2 a9 24 5d 7b 2e 07 38 b9 b0 ae 85 94
+-                  af e6 31 af fd 99 c3 f3 20 47 d3 ee bb 18 79 81
+-                  cf c2 d1 8c b8 23 29 60 0c 18 1e d2 f3 40 6c 58
+-                  3b 07 3d 85 63 a4 08 74 80 42 0a d4 bb 0c c9 0b
++                  34 91 43 be 9e 0e d1 89 28 35 19 1d 58 cc 94 49
++                  34 f1 73 ac c2 21 76 f9 d5 92 cd 54 ee aa dc 01
++                  49 90 4c a0 a0 59 36 bb e0 a1 37 9c 9a f4 d7 4e
++                  0e 0c b5 71 3a bf 66 96 86 18 5c b2 1c d2 d3 05
+   (checked below, once H is known)
+ 
+ The shared secret, worked out on Kavya's side alone:
+-  X25519(private key, Q_S)  32 bytes, first byte 60
+-  K as an mpint (RFC 8731): 36 bytes on its way into H
++  X25519(private key, Q_S)  32 bytes, first byte e9
++  K as an mpint (RFC 8731): 37 bytes on its way into H
+ 
+-The exchange hash H: SHA-256 of 1398 bytes (4 + 17) + (4 + 20) + (4 + 156) + (4 + 1026) + (4 + 51) + (4 + 32) + (4 + 32) + 36
+-  H           99 22 52 8d d3 79 2e b7 87 60 35 d5 41 b6 11 5f
+-              e1 cd d5 01 7b c6 70 e5 be 81 28 93 65 67 4d e3
++The exchange hash H: SHA-256 of 1419 bytes (4 + 17) + (4 + 40) + (4 + 156) + (4 + 1026) + (4 + 51) + (4 + 32) + (4 + 32) + 37
++  H           4d 23 2c f2 49 8a 0e 17 a8 4d 23 85 be 44 4f 24
++              95 84 35 0b 5c 71 06 e5 24 49 03 ff 27 ce 6c 45
+   session id  = H, kept for the whole connection
+ 
+ The server's signature over H (RFC 8709, RFC 8032 5.1.7):
+-  host key   ssh-ed25519 SHA256:zqdt18xWsrc9Ix9ZOTOR65S5Uax5o6LDv4gyBxgECQk
++  host key   ssh-ed25519 SHA256:PPaXZu6DbvXtT71z7uGn/Lf3MJYL5HlAwCk/lWRzhmk
+   signature  good: [S]B = R + [k]A for this key and this H
+ 
+-known_hosts lab/sshd/known_hosts, for [127.0.0.1]:2226:
++known_hosts lab/sshd/known_hosts, for [127.0.0.1]:2222:
+   line 1 (name in clear) has this key: the voice Kavya checked
+ 
+ The six keys (RFC 4253 7.2), 64 bytes each:
+-  A  IV, client to server          c7 b4 5d a4 82 41 82 90 ...
+-  B  IV, server to client          24 ee 3f 9b 83 cb 28 94 ...
+-  C  cipher key, client to server  7d 67 e2 e9 37 a3 4f be ...
+-  D  cipher key, server to client  fe ee 8c 6c 21 3a cc 45 ...
+-  E  MAC key, client to server     83 b4 d8 f8 87 84 4f bc ...
+-  F  MAC key, server to client     06 66 4e 3d cb 93 b5 b5 ...
++  A  IV, client to server          5f 3d 70 59 48 06 b8 6a ...
++  B  IV, server to client          23 17 27 b1 34 d1 cb a5 ...
++  C  cipher key, client to server  46 64 0e 46 11 46 7c 23 ...
++  D  cipher key, server to client  06 b9 4d e5 42 d6 7e 8a ...
++  E  MAC key, client to server     45 99 67 0a e3 fb 61 ac ...
++  F  MAC key, server to client     23 b0 ef ee 58 cc 61 31 ...
+ 
+ NEWKEYS: after this packet, each side seals with the new keys
+ -> type 21 (NEWKEYS), 16 bytes (length 12, padding 10, payload 1, MAC 0), sequence number 2
+-   Nikhil saw: 127.0.0.1:56853 to 127.0.0.1:2236, 16 bytes, type 21 (NEWKEYS), at +26 ms
++   Nikhil saw: 127.0.0.1:48062 to 127.0.0.1:2230, 16 bytes, type 21 (NEWKEYS), at +51 ms
+ <- type 21 (NEWKEYS), 16 bytes (length 12, padding 10, payload 1, MAC 0), sequence number 2
+-   Nikhil saw: 127.0.0.1:2236 to 127.0.0.1:56853, 16 bytes, type 21 (NEWKEYS), at +26 ms
++   Nikhil saw: 127.0.0.1:2230 to 127.0.0.1:48062, 16 bytes, type 21 (NEWKEYS), at +51 ms
+ 
+ The seal from here on: chacha20-poly1305@openssh.com
+   client to server  key C: first half seals the packet,
+@@ -133,8 +133,8 @@ The seal from here on: chacha20-poly1305@openssh.com
+                     00 00 00 18 06 05 00 00 00 0c 73 73 68 2d 75 73
+                     65 72 61 75 74 68 89 e5 ea e1 3e db
+    on the wire      44 bytes: 28 sealed + 16 of tag
+-                    d4 83 d5 65 81 59 c4 5a 59 d7 4e 64 80 a1 c7 cf
+-                    a7 17 93 8f 70 f1 26 f9 6e ad 24 0e f8 6f d3 d7
+-                    7b 34 4b 7f 0c df 3d 3f ab 59 c0 5d
+-   Nikhil saw: 127.0.0.1:56853 to 127.0.0.1:2236, 44 bytes, sealed, at +26 ms
+-conch: error: the server closed the connection at +27 ms, after 0 more bytes
++                    cf e4 3c 46 52 fb 20 c4 d1 a4 4d 07 b3 c8 09 9d
++                    1e 20 0c 4e 9b 8f 40 c7 22 6f 0a 67 2a 23 e0 93
++                    42 a8 33 5f f6 f3 62 06 a7 5d f2 ee
++   Nikhil saw: 127.0.0.1:48062 to 127.0.0.1:2230, 44 bytes, sealed, at +51 ms
++conch: error: the server closed the connection at +93 ms, after 0 more bytes
+diff --git a/results/raw/ch05-flip-sshd.txt b/results/raw/ch05-flip-sshd.txt
+index 7f0e62f..477d04c 100644
+--- a/results/raw/ch05-flip-sshd.txt
++++ b/results/raw/ch05-flip-sshd.txt
+@@ -1,5 +1,5 @@
+ # grep -E 'NEWKEYS|KEX done|fatal|isconnect|audit' code/lab/sshd/sshd.log (that connection)
+-# macOS 27.2.1, Apple M4 Pro, rustc 1.100.1 (20ddd0171 2026-11-25), OpenSSH_10.5p1, LibreSSL 3.3.6, 2026-12-14
++# Ubuntu 26.04 LTS, aarch64, rustc 1.100.1 (20ddd0171 2026-11-25), OpenSSH_10.2p1 Ubuntu-2ubuntu3.8, OpenSSL 3.5.5 27 Jan 2026, 2026-12-14
+ debug1: KEX done [preauth]
+-ssh_dispatch_run_fatal: Connection from 127.0.0.1 port 56854: message authentication code incorrect [preauth]
+-debug1: audit_event: connection closed without authentication
++ssh_dispatch_run_fatal: Connection from 127.0.0.1 port 49282: message authentication code incorrect [preauth]
++debug1: audit_event: unhandled event 12
+diff --git a/results/raw/ch05-flip-tap.txt b/results/raw/ch05-flip-tap.txt
+index 945edde..2b51cf1 100644
+--- a/results/raw/ch05-flip-tap.txt
++++ b/results/raw/ch05-flip-tap.txt
+@@ -1,30 +1,30 @@
+-# cargo run -q --release -- tap 2236 2226 --flip 21 (README step 6)
+-# macOS 27.2.1, Apple M4 Pro, rustc 1.100.1 (20ddd0171 2026-11-25), OpenSSH_10.5p1, LibreSSL 3.3.6, 2026-12-14
+-tap: 127.0.0.1:2236 to 127.0.0.1:2226, one connection
++# cargo run -q --release -- tap 2230 2222 --flip 21 (README step 6)
++# Ubuntu 26.04 LTS, aarch64, rustc 1.100.1 (20ddd0171 2026-11-25), OpenSSH_10.2p1 Ubuntu-2ubuntu3.8, OpenSSL 3.5.5 27 Jan 2026, 2026-12-14
++tap: 127.0.0.1:2230 to 127.0.0.1:2222, one connection
+ Nikhil saw: packet 1, +0 ms, K to L, 19 bytes, version line SSH-2.0-conch_0.5
+-Nikhil saw: packet 2, +22 ms, L to K, 22 bytes, version line SSH-2.0-OpenSSH_10.5
+-Nikhil saw: packet 3, +22 ms, L to K, 1040 bytes, type 20 (KEXINIT)
+-Nikhil saw: packet 4, +23 ms, K to L, 168 bytes, type 20 (KEXINIT)
+-Nikhil saw: packet 5, +23 ms, K to L, 48 bytes, type 30 (KEX_ECDH_INIT)
+-Nikhil saw: packet 6, +25 ms, L to K, 192 bytes, type 31 (KEX_ECDH_REPLY)
+-Nikhil saw: packet 7, +25 ms, L to K, 16 bytes, type 21 (NEWKEYS)
+-Nikhil saw: packet 8, +26 ms, K to L, 16 bytes, type 21 (NEWKEYS)
+-Nikhil changed: sealed byte 21 from K, f1 to f0
+-Nikhil saw: +26 ms, K to L, 44 sealed bytes in one read:
+-    d4 83 d5 65 81 59 c4 5a 59 d7 4e 64 80 a1 c7 cf
+-    a7 17 93 8f 70 f0 26 f9 6e ad 24 0e f8 6f d3 d7
+-    7b 34 4b 7f 0c df 3d 3f ab 59 c0 5d
++Nikhil saw: packet 2, +3 ms, L to K, 42 bytes, version line SSH-2.0-OpenSSH_10.2p1 Ubuntu-2ubuntu3.8
++Nikhil saw: packet 3, +5 ms, L to K, 1040 bytes, type 20 (KEXINIT)
++Nikhil saw: packet 4, +6 ms, K to L, 168 bytes, type 20 (KEXINIT)
++Nikhil saw: packet 5, +48 ms, K to L, 48 bytes, type 30 (KEX_ECDH_INIT)
++Nikhil saw: packet 6, +50 ms, L to K, 192 bytes, type 31 (KEX_ECDH_REPLY)
++Nikhil saw: packet 7, +50 ms, L to K, 16 bytes, type 21 (NEWKEYS)
++Nikhil saw: packet 8, +51 ms, K to L, 16 bytes, type 21 (NEWKEYS)
++Nikhil changed: sealed byte 21 from K, 8f to 8e
++Nikhil saw: +92 ms, K to L, 44 sealed bytes in one read:
++    cf e4 3c 46 52 fb 20 c4 d1 a4 4d 07 b3 c8 09 9d
++    1e 20 0c 4e 9b 8e 40 c7 22 6f 0a 67 2a 23 e0 93
++    42 a8 33 5f f6 f3 62 06 a7 5d f2 ee
+ 
+ The login table
+  row  time      dir     bytes  what
+    1  +0 ms    K to L     19  version line SSH-2.0-conch_0.5
+-   2  +22 ms   L to K     22  version line SSH-2.0-OpenSSH_10.5
+-   3  +22 ms   L to K   1040  type 20 (KEXINIT)
+-   4  +23 ms   K to L    168  type 20 (KEXINIT)
+-   5  +23 ms   K to L     48  type 30 (KEX_ECDH_INIT)
+-   6  +25 ms   L to K    192  type 31 (KEX_ECDH_REPLY)
+-   7  +25 ms   L to K     16  type 21 (NEWKEYS)
+-   8  +26 ms   K to L     16  type 21 (NEWKEYS)
+-   9  +26 ms   K to L     44  sealed (packet borders unseen)
++   2  +3 ms    L to K     42  version line SSH-2.0-OpenSSH_10.2p1 Ubuntu-2ubuntu3.8
++   3  +5 ms    L to K   1040  type 20 (KEXINIT)
++   4  +6 ms    K to L    168  type 20 (KEXINIT)
++   5  +48 ms   K to L     48  type 30 (KEX_ECDH_INIT)
++   6  +50 ms   L to K    192  type 31 (KEX_ECDH_REPLY)
++   7  +50 ms   L to K     16  type 21 (NEWKEYS)
++   8  +51 ms   K to L     16  type 21 (NEWKEYS)
++   9  +92 ms   K to L     44  sealed (packet borders unseen)
+ K to L: rows add up to 295, the tap counted 295: match
+-L to K: rows add up to 1270, the tap counted 1270: match
++L to K: rows add up to 1290, the tap counted 1290: match
+diff --git a/results/raw/ch05-sshd.txt b/results/raw/ch05-sshd.txt
+index 7f57ed9..49b09ad 100644
+--- a/results/raw/ch05-sshd.txt
++++ b/results/raw/ch05-sshd.txt
+@@ -1,9 +1,9 @@
+ # grep -E 'NEWKEYS|KEX done|disconnect|Disconnected|audit' code/lab/sshd/sshd.log (that connection)
+-# macOS 27.2.1, Apple M4 Pro, rustc 1.100.1 (20ddd0171 2026-11-25), OpenSSH_10.5p1, LibreSSL 3.3.6, 2026-12-14
++# Ubuntu 26.04 LTS, aarch64, rustc 1.100.1 (20ddd0171 2026-11-25), OpenSSH_10.2p1 Ubuntu-2ubuntu3.8, OpenSSL 3.5.5 27 Jan 2026, 2026-12-14
+ debug1: SSH2_MSG_NEWKEYS sent [preauth]
+ debug1: expecting SSH2_MSG_NEWKEYS [preauth]
+ debug1: SSH2_MSG_NEWKEYS received [preauth]
+ debug1: KEX done [preauth]
+-Received disconnect from 127.0.0.1 port 56836:11: conch has no name to give yet [preauth]
+-Disconnected from 127.0.0.1 port 56836 [preauth]
+-debug1: audit_event: connection closed without authentication
++Received disconnect from 127.0.0.1 port 54156:11: conch has no name to give yet [preauth]
++Disconnected from 127.0.0.1 port 54156 [preauth]
++debug1: audit_event: unhandled event 12
+diff --git a/results/raw/ch05-tap-ssh.txt b/results/raw/ch05-tap-ssh.txt
+index 59529b1..d112bb8 100644
+--- a/results/raw/ch05-tap-ssh.txt
++++ b/results/raw/ch05-tap-ssh.txt
+@@ -1,18 +1,18 @@
+-# cargo run -q --release -- tap 2236 2226 --capture capture.bin (and README step 5's ssh ... cat the ledger)
+-# macOS 27.2.1, Apple M4 Pro, rustc 1.100.1 (20ddd0171 2026-11-25), OpenSSH_10.5p1, LibreSSL 3.3.6, 2026-12-14
++# cargo run -q --release -- tap 2230 2222 --capture capture.bin (and README step 5's ssh ... cat the ledger)
++# Ubuntu 26.04 LTS, aarch64, rustc 1.100.1 (20ddd0171 2026-11-25), OpenSSH_10.2p1 Ubuntu-2ubuntu3.8, OpenSSL 3.5.5 27 Jan 2026, 2026-12-14
+ The login table
+  row  time      dir     bytes  what
+-   1  +0 ms    K to L     22  version line SSH-2.0-OpenSSH_10.5
+-   2  +20 ms   L to K     22  version line SSH-2.0-OpenSSH_10.5
+-   3  +20 ms   L to K   1040  type 20 (KEXINIT)
+-   4  +21 ms   K to L   1376  type 20 (KEXINIT)
+-   5  +21 ms   K to L     48  type 30 (KEX_ECDH_INIT)
+-   6  +23 ms   L to K    192  type 31 (KEX_ECDH_REPLY)
+-   7  +23 ms   L to K     16  type 21 (NEWKEYS)
+-   8  +26 ms   K to L     16  type 21 (NEWKEYS)
+-   9  +26 ms   K to L   1012  sealed (packet borders unseen)
+-  10  +23 ms   L to K   3920  sealed (packet borders unseen)
+-K to L: rows add up to 2474, the tap counted 2474: match
+-L to K: rows add up to 5190, the tap counted 5190: match
++   1  +0 ms    K to L     42  version line SSH-2.0-OpenSSH_10.2p1 Ubuntu-2ubuntu3.8
++   2  +1 ms    L to K     42  version line SSH-2.0-OpenSSH_10.2p1 Ubuntu-2ubuntu3.8
++   3  +2 ms    K to L   1280  type 20 (KEXINIT)
++   4  +4 ms    L to K   1040  type 20 (KEXINIT)
++   5  +5 ms    K to L     48  type 30 (KEX_ECDH_INIT)
++   6  +7 ms    L to K    192  type 31 (KEX_ECDH_REPLY)
++   7  +7 ms    L to K     16  type 21 (NEWKEYS)
++   8  +9 ms    K to L     16  type 21 (NEWKEYS)
++   9  +9 ms    K to L    996  sealed (packet borders unseen)
++  10  +7 ms    L to K   3792  sealed (packet borders unseen)
++K to L: rows add up to 2382, the tap counted 2382: match
++L to K: rows add up to 5082, the tap counted 5082: match
+ --- run.sh: the ledger arrived: 1832 bytes, the same as the file: yes
+---- run.sh: "Ramkali" in the ledger: 1 times; in the 7664 bytes the tap kept: 0 times
++--- run.sh: "Ramkali" in the ledger: 1 times; in the 7464 bytes the tap kept: 0 times
+diff --git a/results/raw/ch05-tap.txt b/results/raw/ch05-tap.txt
+index b303807..957c218 100644
+--- a/results/raw/ch05-tap.txt
++++ b/results/raw/ch05-tap.txt
+@@ -1,41 +1,41 @@
+-# cargo run -q --release -- tap 2236 2226 --capture capture.bin (and conch's client through it, README step 4)
+-# macOS 27.2.1, Apple M4 Pro, rustc 1.100.1 (20ddd0171 2026-11-25), OpenSSH_10.5p1, LibreSSL 3.3.6, 2026-12-14
+-tap: 127.0.0.1:2236 to 127.0.0.1:2226, one connection
++# cargo run -q --release -- tap 2230 2222 --capture capture.bin (and conch's client through it, README step 4)
++# Ubuntu 26.04 LTS, aarch64, rustc 1.100.1 (20ddd0171 2026-11-25), OpenSSH_10.2p1 Ubuntu-2ubuntu3.8, OpenSSL 3.5.5 27 Jan 2026, 2026-12-14
++tap: 127.0.0.1:2230 to 127.0.0.1:2222, one connection
+ Nikhil saw: packet 1, +0 ms, K to L, 19 bytes, version line SSH-2.0-conch_0.5
+-Nikhil saw: packet 2, +21 ms, L to K, 22 bytes, version line SSH-2.0-OpenSSH_10.5
+-Nikhil saw: packet 3, +21 ms, L to K, 1040 bytes, type 20 (KEXINIT)
+-Nikhil saw: packet 4, +22 ms, K to L, 168 bytes, type 20 (KEXINIT)
+-Nikhil saw: packet 5, +22 ms, K to L, 48 bytes, type 30 (KEX_ECDH_INIT)
+-Nikhil saw: packet 6, +24 ms, L to K, 192 bytes, type 31 (KEX_ECDH_REPLY)
+-Nikhil saw: packet 7, +24 ms, L to K, 16 bytes, type 21 (NEWKEYS)
+-Nikhil saw: packet 8, +25 ms, K to L, 16 bytes, type 21 (NEWKEYS)
+-Nikhil saw: +25 ms, K to L, 44 sealed bytes in one read:
+-    49 9f ff f7 18 e1 f8 13 cf 8e 10 47 40 17 78 7c
+-    40 72 28 87 42 69 ca b0 ae 9a f0 6b 2e 93 a2 a3
+-    ab ef ae e9 61 f3 33 af 97 1b 15 21
+-Nikhil saw: +25 ms, L to K, 44 sealed bytes in one read:
+-    d6 a5 84 fc de bf 6a 8d 58 08 8f 79 44 02 82 e4
+-    4c b6 22 88 35 73 6b a0 ad 8f df 8d 66 27 da bc
+-    62 74 86 3a a5 ef f3 2b d0 20 7d cc
+-Nikhil saw: +3026 ms, K to L, 68 sealed bytes in one read:
+-    02 04 84 fb 0d df 67 ae c6 ad 7e ce 57 f4 06 73
+-    5f d7 de 90 c9 5b 26 a9 95 da 7e d5 e6 d3 52 44
+-    9b de be 06 60 fd 6d 99 a2 df 7d c5 33 76 e1 36
+-    a4 f5 6a f0 fc 3c 8a 26 7a 3e 61 cf 13 ee 0f 33
++Nikhil saw: packet 2, +3 ms, L to K, 42 bytes, version line SSH-2.0-OpenSSH_10.2p1 Ubuntu-2ubuntu3.8
++Nikhil saw: packet 3, +5 ms, L to K, 1040 bytes, type 20 (KEXINIT)
++Nikhil saw: packet 4, +6 ms, K to L, 168 bytes, type 20 (KEXINIT)
++Nikhil saw: packet 5, +51 ms, K to L, 48 bytes, type 30 (KEX_ECDH_INIT)
++Nikhil saw: packet 6, +53 ms, L to K, 192 bytes, type 31 (KEX_ECDH_REPLY)
++Nikhil saw: packet 7, +53 ms, L to K, 16 bytes, type 21 (NEWKEYS)
++Nikhil saw: packet 8, +53 ms, K to L, 16 bytes, type 21 (NEWKEYS)
++Nikhil saw: +99 ms, K to L, 44 sealed bytes in one read:
++    a2 ea 19 1d 5a c8 7d 95 cb 23 28 5c f9 f1 3d d5
++    ea 17 a7 19 90 3c 55 64 b1 d2 14 25 8c 1e bf 13
++    da db 22 de 71 11 50 b0 86 58 25 c9
++Nikhil saw: +99 ms, L to K, 44 sealed bytes in one read:
++    6b 70 7b 6e 7c 88 ce c9 cf bb d1 2a d6 3f 79 25
++    61 cb cb c3 8b 36 d1 9b 9e 74 7b 34 ad 28 bc e5
++    13 1e c2 a7 a0 97 20 ee 07 48 84 65
++Nikhil saw: +3117 ms, K to L, 68 sealed bytes in one read:
++    5f c6 90 ae 3a 42 7e b7 8e 6f 13 38 b5 39 0c 00
++    61 0d f4 30 cd e9 22 56 1c e4 a3 44 82 2d 64 42
++    df 0c 8e 79 66 57 18 80 48 b5 77 6b ea dd 28 2c
++    db 99 69 e6 43 5c b5 0f e9 82 aa 39 dd 68 a8 20
+     ... (4 more)
+ 
+ The login table
+  row  time      dir     bytes  what
+    1  +0 ms    K to L     19  version line SSH-2.0-conch_0.5
+-   2  +21 ms   L to K     22  version line SSH-2.0-OpenSSH_10.5
+-   3  +21 ms   L to K   1040  type 20 (KEXINIT)
+-   4  +22 ms   K to L    168  type 20 (KEXINIT)
+-   5  +22 ms   K to L     48  type 30 (KEX_ECDH_INIT)
+-   6  +24 ms   L to K    192  type 31 (KEX_ECDH_REPLY)
+-   7  +24 ms   L to K     16  type 21 (NEWKEYS)
+-   8  +25 ms   K to L     16  type 21 (NEWKEYS)
+-   9  +25 ms   K to L    112  sealed (packet borders unseen)
+-  10  +25 ms   L to K     44  sealed (packet borders unseen)
++   2  +3 ms    L to K     42  version line SSH-2.0-OpenSSH_10.2p1 Ubuntu-2ubuntu3.8
++   3  +5 ms    L to K   1040  type 20 (KEXINIT)
++   4  +6 ms    K to L    168  type 20 (KEXINIT)
++   5  +51 ms   K to L     48  type 30 (KEX_ECDH_INIT)
++   6  +53 ms   L to K    192  type 31 (KEX_ECDH_REPLY)
++   7  +53 ms   L to K     16  type 21 (NEWKEYS)
++   8  +53 ms   K to L     16  type 21 (NEWKEYS)
++   9  +99 ms   K to L    112  sealed (packet borders unseen)
++  10  +99 ms   L to K     44  sealed (packet borders unseen)
+ K to L: rows add up to 363, the tap counted 363: match
+-L to K: rows add up to 1314, the tap counted 1314: match
+---- run.sh: "ssh-userauth" in the 1677 bytes the tap kept: 0 times
++L to K: rows add up to 1334, the tap counted 1334: match
++--- run.sh: "ssh-userauth" in the 1697 bytes the tap kept: 0 times
+diff --git a/results/raw/ch05-test.txt b/results/raw/ch05-test.txt
+index a731cdd..de68e10 100644
+--- a/results/raw/ch05-test.txt
++++ b/results/raw/ch05-test.txt
+@@ -1,5 +1,5 @@
+ # cargo test -q --release -p conch -- chacha20 poly1305 chachapoly
+-# macOS 27.2.1, Apple M4 Pro, rustc 1.100.1 (20ddd0171 2026-11-25), OpenSSH_10.5p1, LibreSSL 3.3.6, 2026-12-14
++# Ubuntu 26.04 LTS, aarch64, rustc 1.100.1 (20ddd0171 2026-11-25), OpenSSH_10.2p1 Ubuntu-2ubuntu3.8, OpenSSL 3.5.5 27 Jan 2026, 2026-12-14
+ running 23 tests
+ .......................
+ test result: ok. 23 passed; 0 failed; 0 ignored; 0 measured; 67 filtered out; finished in 0.00s
+diff --git a/results/raw/ch05-version.txt b/results/raw/ch05-version.txt
+index 8b2e485..1902bc4 100644
+--- a/results/raw/ch05-version.txt
++++ b/results/raw/ch05-version.txt
+@@ -1,3 +1,3 @@
+ # cargo run -q --release -- --version
+-# macOS 27.2.1, Apple M4 Pro, rustc 1.100.1 (20ddd0171 2026-11-25), OpenSSH_10.5p1, LibreSSL 3.3.6, 2026-12-14
++# Ubuntu 26.04 LTS, aarch64, rustc 1.100.1 (20ddd0171 2026-11-25), OpenSSH_10.2p1 Ubuntu-2ubuntu3.8, OpenSSL 3.5.5 27 Jan 2026, 2026-12-14
+ conch 0.5.0

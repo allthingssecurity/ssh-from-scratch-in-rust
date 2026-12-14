@@ -1,0 +1,374 @@
+# Mac, chapter 13 at tag ch13 (bc7a205), 2026-12-14: macOS 27.2.1, Apple M4 Pro, Darwin 27.2.0 arm64, Rust 1.100.1, python3 3.15.2 and /usr/bin/python3 3.9.6, OpenSSH_10.5p1 with LibreSSL 3.3.6, git 2.54.0
+# A fresh clone (shared CARGO_TARGET_DIR, -j 2, niced): sh code/tools/conch-check.sh, byhand.py with and
+# without --answers (python3 3.15.2 and 3.9.6), then the chapter's run.sh in full.
+
+=== ch13 13:30:58
+tag bc7a205 verify: Linux fixes from the fresh lab VM (side commit for the tag ch13)
+--- conch-check
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+conch: builds clean, no dependency the book does not allow (rustc 1.100.1 (20ddd0171 2026-11-25))
+conch-check exit 0 (9 s); tests: 195
+--- byhand
+byhand python3 3.15.2: identical
+byhand python3 3.9: identical
+byhand without --answers: no answers, rest identical (      36 lines)
+--- run.sh
+ch13: all runs match the book (results/raw/ch13-*.txt)
+run.sh exit 0 (16 s)
+--- after
+listening on 2200-2299: only limactl's forward of 127.0.0.1:2250 to the lab VM's PAM sshd
+lab-sshd: not running (its port: 2222)
+results files changed:       15; untracked: 0
+free after ch13: 18Gi
+=== ch13 done 13:31:23
+
+# run.sh, its last lines:
+ch13: all runs match the book (results/raw/ch13-*.txt)
+
+# results/raw files run.sh rewrote, against the tag's copies (git diff; header lines, timings and
+# values the system picks):
+diff --git a/results/raw/ch13-conch-depalpur.txt b/results/raw/ch13-conch-depalpur.txt
+index 86c5314..6fe5c07 100644
+--- a/results/raw/ch13-conch-depalpur.txt
++++ b/results/raw/ch13-conch-depalpur.txt
+@@ -9,7 +9,7 @@ The login (chapters 1 to 6), one line a packet:
+   -> #1    48 bytes  type 30 (KEX_ECDH_INIT)
+   <- #1   472 bytes  type 31 (KEX_ECDH_REPLY)
+   host certificate: ID "depalpur-box" serial 3, for depalpur.coop.example, valid from 2026-12-13T23:55:00 to 2027-12-13T00:00:00
+-  signed by CA SHA256:TSPsCph6l72VP6Z3qAG17ghL9W6fnwOPtsTB53JSTlI (line 1 of lab/out/ch13/known_hosts): good
++  signed by CA SHA256:nryp5YusEXlFiFLEw9cDi2gdTwhs5noylwyWvBbhFN0 (line 1 of lab/out/ch13/known_hosts): good
+   -> #2    16 bytes  type 21 (NEWKEYS)
+   <- #2    16 bytes  type 21 (NEWKEYS)
+   -> #3    44 bytes  type 5 (SERVICE_REQUEST)
+@@ -27,23 +27,25 @@ The channels (RFC 4254):
+    Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 52 bytes, sealed, packet 6, at +2 ms
+ <- type 99 (CHANNEL_SUCCESS): Kavya's channel 0: the command runs
+    Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 36 bytes, sealed, packet 6, at +2 ms
++-> type 96 (CHANNEL_EOF): the box's channel 0
++   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 36 bytes, sealed, packet 7, at +2 ms
+ <- type 94 (CHANNEL_DATA): Kavya's channel 0, 13 bytes of standard output
+-   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 52 bytes, sealed, packet 7, at +10 ms
++   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 52 bytes, sealed, packet 7, at +19 ms
+    window left for the box to fill: 2097139
+ Darwin arm64
+ <- type 96 (CHANNEL_EOF): Kavya's channel 0
+-   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 36 bytes, sealed, packet 8, at +10 ms
++   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 36 bytes, sealed, packet 8, at +19 ms
+ <- type 98 (CHANNEL_REQUEST): Kavya's channel 0, "exit-status", want reply no, status 0
+-   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 52 bytes, sealed, packet 9, at +10 ms
++   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 52 bytes, sealed, packet 9, at +19 ms
+ <- type 97 (CHANNEL_CLOSE): Kavya's channel 0
+-   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 36 bytes, sealed, packet 10, at +10 ms
++   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 36 bytes, sealed, packet 10, at +19 ms
+ -> type 97 (CHANNEL_CLOSE): the box's channel 0
+-   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 36 bytes, sealed, packet 7, at +10 ms
++   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 36 bytes, sealed, packet 8, at +20 ms
+ -> type 1 (DISCONNECT), reason 11
+-   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 44 bytes, sealed, packet 8, at +10 ms
++   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 44 bytes, sealed, packet 9, at +20 ms
+ 
+-conch hangs up at +10 ms.
++conch hangs up at +20 ms.
+ # conch-server's log
+ host certificate ID "depalpur-box" serial 3 for depalpur.coop.example, valid from 2026-12-13T23:55:00 to 2027-12-13T00:00:00 (lab/out/ch13/depalpur_host-cert.pub)
+-Accepted certificate ID "kavya@head-office" (serial 1) for kavya signed by ED25519 CA SHA256:TSPsCph6l72VP6Z3qAG17ghL9W6fnwOPtsTB53JSTlI via lab/out/ch13/ca.pub
+-Accepted publickey for <you> from 127.0.0.1 port ... ED25519-CERT SHA256:ObATV7RBvbRm7TJwc65wuWLhp8eETO6pIoKtHVJni6U ID kavya@head-office (serial 1) CA ED25519 SHA256:TSPsCph6l72VP6Z3qAG17ghL9W6fnwOPtsTB53JSTlI
++Accepted certificate ID "kavya@head-office" (serial 1) for kavya signed by ED25519 CA SHA256:nryp5YusEXlFiFLEw9cDi2gdTwhs5noylwyWvBbhFN0 via lab/out/ch13/ca.pub
++Accepted publickey for <you> from 127.0.0.1 port ... ED25519-CERT SHA256:eoA3Gs4eN/hbNU/AMYqbh8uTz3H1jD/bFVJIf5TMG+Q ID kavya@head-office (serial 1) CA ED25519 SHA256:nryp5YusEXlFiFLEw9cDi2gdTwhs5noylwyWvBbhFN0
+diff --git a/results/raw/ch13-conch-sanwer.txt b/results/raw/ch13-conch-sanwer.txt
+index b3985ba..1cd6f73 100644
+--- a/results/raw/ch13-conch-sanwer.txt
++++ b/results/raw/ch13-conch-sanwer.txt
+@@ -9,7 +9,7 @@ The login (chapters 1 to 6), one line a packet:
+   -> #1    48 bytes  type 30 (KEX_ECDH_INIT)
+   <- #1   472 bytes  type 31 (KEX_ECDH_REPLY)
+   host certificate: ID "sanwer-box" serial 2, for sanwer.coop.example, valid from 2026-12-13T23:55:00 to 2027-12-13T00:00:00
+-  signed by CA SHA256:TSPsCph6l72VP6Z3qAG17ghL9W6fnwOPtsTB53JSTlI (line 1 of lab/out/ch13/known_hosts): good
++  signed by CA SHA256:nryp5YusEXlFiFLEw9cDi2gdTwhs5noylwyWvBbhFN0 (line 1 of lab/out/ch13/known_hosts): good
+   -> #2    16 bytes  type 21 (NEWKEYS)
+   <- #2    16 bytes  type 21 (NEWKEYS)
+   -> #3    44 bytes  type 5 (SERVICE_REQUEST)
+@@ -17,41 +17,43 @@ The login (chapters 1 to 6), one line a packet:
+   <- #4    44 bytes  type 6 (SERVICE_ACCEPT)
+   -> #4   652 bytes  type 50 (USERAUTH_REQUEST)
+   <- #5    28 bytes  type 52 (USERAUTH_SUCCESS)
+-Logged in as "<you>" at +30 ms.
++Logged in as "<you>" at +38 ms.
+ 
+ The channels (RFC 4254):
+ -> type 90 (CHANNEL_OPEN): "session", Kavya's channel 0, window 2097152, max packet 32768
+-   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 52 bytes, sealed, packet 5, at +30 ms
++   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 52 bytes, sealed, packet 5, at +38 ms
+ <- type 80 (GLOBAL_REQUEST): "hostkeys-00@openssh.com", want reply no: conch does not offer it
+-   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 628 bytes, sealed, packet 6, at +33 ms
++   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 628 bytes, sealed, packet 6, at +41 ms
+ <- type 4 (DEBUG): passed over
+-   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 116 bytes, sealed, packet 7, at +33 ms
++   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 116 bytes, sealed, packet 7, at +41 ms
+ <- type 4 (DEBUG): passed over
+-   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 124 bytes, sealed, packet 8, at +33 ms
++   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 124 bytes, sealed, packet 8, at +41 ms
+ <- type 91 (CHANNEL_OPEN_CONFIRMATION): Kavya's channel 0 is the box's channel 0, window 0, max packet 32768
+-   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 44 bytes, sealed, packet 9, at +33 ms
++   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 44 bytes, sealed, packet 9, at +41 ms
+ -> type 98 (CHANNEL_REQUEST): the box's channel 0, "exec", want reply yes, "uname -sm"
+-   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 52 bytes, sealed, packet 6, at +33 ms
++   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 52 bytes, sealed, packet 6, at +41 ms
+ <- type 93 (CHANNEL_WINDOW_ADJUST): Kavya's channel 0, add 2097152
+-   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 36 bytes, sealed, packet 10, at +34 ms
++   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 36 bytes, sealed, packet 10, at +41 ms
+ <- type 99 (CHANNEL_SUCCESS): Kavya's channel 0: the command runs
+-   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 36 bytes, sealed, packet 11, at +34 ms
++   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 36 bytes, sealed, packet 11, at +42 ms
++-> type 96 (CHANNEL_EOF): the box's channel 0
++   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 36 bytes, sealed, packet 7, at +42 ms
+ <- type 94 (CHANNEL_DATA): Kavya's channel 0, 13 bytes of standard output
+-   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 52 bytes, sealed, packet 12, at +42 ms
++   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 52 bytes, sealed, packet 12, at +48 ms
+    window left for the box to fill: 2097139
+ Darwin arm64
+ <- type 96 (CHANNEL_EOF): Kavya's channel 0
+-   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 36 bytes, sealed, packet 13, at +42 ms
++   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 36 bytes, sealed, packet 13, at +49 ms
+ <- type 98 (CHANNEL_REQUEST): Kavya's channel 0, "exit-status", want reply no, status 0
+-   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 52 bytes, sealed, packet 14, at +43 ms
++   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 52 bytes, sealed, packet 14, at +49 ms
+ <- type 97 (CHANNEL_CLOSE): Kavya's channel 0
+-   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 36 bytes, sealed, packet 15, at +43 ms
++   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 36 bytes, sealed, packet 15, at +49 ms
+ -> type 97 (CHANNEL_CLOSE): the box's channel 0
+-   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 36 bytes, sealed, packet 7, at +43 ms
++   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 36 bytes, sealed, packet 8, at +49 ms
+ -> type 1 (DISCONNECT), reason 11
+-   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 44 bytes, sealed, packet 8, at +43 ms
++   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 44 bytes, sealed, packet 9, at +49 ms
+ 
+-conch hangs up at +43 ms.
++conch hangs up at +49 ms.
+ # grep -E 'Accepted certificate|Accepted publickey' lab/sshd/sshd.log | tail -n 2
+-Accepted certificate ID "kavya@head-office" (serial 1) signed by ED25519 CA SHA256:TSPsCph6l72VP6Z3qAG17ghL9W6fnwOPtsTB53JSTlI via <code folder>/lab/out/ch13/ca.pub
+-Accepted publickey for <you> from 127.0.0.1 port ... ssh2: ED25519-CERT SHA256:ObATV7RBvbRm7TJwc65wuWLhp8eETO6pIoKtHVJni6U ID kavya@head-office (serial 1) CA ED25519 SHA256:TSPsCph6l72VP6Z3qAG17ghL9W6fnwOPtsTB53JSTlI
++Accepted certificate ID "kavya@head-office" (serial 1) signed by ED25519 CA SHA256:nryp5YusEXlFiFLEw9cDi2gdTwhs5noylwyWvBbhFN0 via <code folder>/lab/out/ch13/ca.pub
++Accepted publickey for <you> from 127.0.0.1 port ... ssh2: ED25519-CERT SHA256:eoA3Gs4eN/hbNU/AMYqbh8uTz3H1jD/bFVJIf5TMG+Q ID kavya@head-office (serial 1) CA ED25519 SHA256:nryp5YusEXlFiFLEw9cDi2gdTwhs5noylwyWvBbhFN0
+diff --git a/results/raw/ch13-decode.txt b/results/raw/ch13-decode.txt
+index 7c25c59..2fd5507 100644
+--- a/results/raw/ch13-decode.txt
++++ b/results/raw/ch13-decode.txt
+@@ -3,7 +3,7 @@
+ §13.2 lab/out/ch13/kavya-cert.pub: 454 bytes of certificate
+      0    36  type             ssh-ed25519-cert-v01@openssh.com
+     36    36  nonce            32 bytes, 208ae84c3367c675...
+-    72    36  public key       32 bytes, 0f529cd8f9cc2726...
++    72    36  public key       32 bytes, c6943fec62c7e7ad...
+    108     8  serial           1
+    116     4  role             1 (user)
+    120    21  key id           "kavya@head-office"
+diff --git a/results/raw/ch13-dhruv-cert.txt b/results/raw/ch13-dhruv-cert.txt
+index b1c7385..1c6d347 100644
+--- a/results/raw/ch13-dhruv-cert.txt
++++ b/results/raw/ch13-dhruv-cert.txt
+@@ -7,11 +7,11 @@ same
+ # cargo run -q --release -- cert show lab/out/ch13/dhruv-cert.pub
+ lab/out/ch13/dhruv-cert.pub:
+         Type: ssh-ed25519-cert-v01@openssh.com user certificate
+-        Public key: ED25519-CERT SHA256:ZTgIEcFHP7yFJRbloOaEGk3BIXOHlP/oFgLuoqA8Ydk
+-        Signing CA: ED25519 SHA256:TSPsCph6l72VP6Z3qAG17ghL9W6fnwOPtsTB53JSTlI (using ssh-ed25519)
++        Public key: ED25519-CERT SHA256:zRledty8yPId+uGh1naonRlh1pHEoeq9rpLcXu3t1mw
++        Signing CA: ED25519 SHA256:nryp5YusEXlFiFLEw9cDi2gdTwhs5noylwyWvBbhFN0 (using ssh-ed25519)
+         Key ID: "dhruv@intern"
+         Serial: 8
+-        Valid: from 2026-12-14T05:16:22 to 2027-03-15T05:21:22
++        Valid: from 2026-12-14T07:56:22 to 2027-03-15T08:01:22
+         Principals: 
+                 dhruv
+         Critical Options: (none)
+diff --git a/results/raw/ch13-dhruv-expired.txt b/results/raw/ch13-dhruv-expired.txt
+index 4c2d0c7..294d438 100644
+--- a/results/raw/ch13-dhruv-expired.txt
++++ b/results/raw/ch13-dhruv-expired.txt
+@@ -4,9 +4,9 @@
+ exit 255
+ # conch-server's log (window 2)
+ host certificate ID "depalpur-box" serial 3 for depalpur.coop.example, valid from 2026-12-13T23:55:00 to 2027-12-13T00:00:00 (lab/out/ch13/depalpur_host-cert.pub)
+-Refusing certificate ID "dhruv@intern" serial=7 signed by ED25519 CA SHA256:TSPsCph6l72VP6Z3qAG17ghL9W6fnwOPtsTB53JSTlI: expired at 2026-12-13T00:00:00; now is 2026-12-14T05:21:22
++Refusing certificate ID "dhruv@intern" serial=7 signed by ED25519 CA SHA256:nryp5YusEXlFiFLEw9cDi2gdTwhs5noylwyWvBbhFN0: expired at 2026-12-13T00:00:00; now is 2026-12-14T08:01:22
+ # ssh ... sanwer.coop.example uname -sm
+ <you>@127.0.0.1: Permission denied (publickey).
+ exit 255
+ # grep Refusing lab/sshd/sshd.log | tail -n 1
+-Refusing certificate ID "dhruv@intern" serial=7 signed by ED25519 CA SHA256:TSPsCph6l72VP6Z3qAG17ghL9W6fnwOPtsTB53JSTlI: Certificate invalid: expired
++Refusing certificate ID "dhruv@intern" serial=7 signed by ED25519 CA SHA256:nryp5YusEXlFiFLEw9cDi2gdTwhs5noylwyWvBbhFN0: Certificate invalid: expired
+diff --git a/results/raw/ch13-dhruv-in.txt b/results/raw/ch13-dhruv-in.txt
+index 97f8dcc..d572550 100644
+--- a/results/raw/ch13-dhruv-in.txt
++++ b/results/raw/ch13-dhruv-in.txt
+@@ -3,6 +3,6 @@
+ Darwin arm64
+ # conch-server's log (window 2)
+ host certificate ID "depalpur-box" serial 3 for depalpur.coop.example, valid from 2026-12-13T23:55:00 to 2027-12-13T00:00:00 (lab/out/ch13/depalpur_host-cert.pub)
+-Accepted certificate ID "dhruv@intern" (serial 8) for dhruv signed by ED25519 CA SHA256:TSPsCph6l72VP6Z3qAG17ghL9W6fnwOPtsTB53JSTlI via lab/out/ch13/ca.pub
+-Accepted certificate ID "dhruv@intern" (serial 8) for dhruv signed by ED25519 CA SHA256:TSPsCph6l72VP6Z3qAG17ghL9W6fnwOPtsTB53JSTlI via lab/out/ch13/ca.pub
+-Accepted publickey for <you> from 127.0.0.1 port ... ED25519-CERT SHA256:ZTgIEcFHP7yFJRbloOaEGk3BIXOHlP/oFgLuoqA8Ydk ID dhruv@intern (serial 8) CA ED25519 SHA256:TSPsCph6l72VP6Z3qAG17ghL9W6fnwOPtsTB53JSTlI
++Accepted certificate ID "dhruv@intern" (serial 8) for dhruv signed by ED25519 CA SHA256:nryp5YusEXlFiFLEw9cDi2gdTwhs5noylwyWvBbhFN0 via lab/out/ch13/ca.pub
++Accepted certificate ID "dhruv@intern" (serial 8) for dhruv signed by ED25519 CA SHA256:nryp5YusEXlFiFLEw9cDi2gdTwhs5noylwyWvBbhFN0 via lab/out/ch13/ca.pub
++Accepted publickey for <you> from 127.0.0.1 port ... ED25519-CERT SHA256:zRledty8yPId+uGh1naonRlh1pHEoeq9rpLcXu3t1mw ID dhruv@intern (serial 8) CA ED25519 SHA256:nryp5YusEXlFiFLEw9cDi2gdTwhs5noylwyWvBbhFN0
+diff --git a/results/raw/ch13-dhruv-trial.txt b/results/raw/ch13-dhruv-trial.txt
+index 839fbfd..0c32bfd 100644
+--- a/results/raw/ch13-dhruv-trial.txt
++++ b/results/raw/ch13-dhruv-trial.txt
+@@ -3,5 +3,5 @@
+ Signed user key lab/out/ch13/dhruv-cert.pub: id "dhruv@intern" serial 7 for dhruv valid from ... to ... (in the time zone of the Mac)
+ # cargo run -q --release -- cert check --ca lab/out/ch13/ca.pub --name dhruv lab/out/ch13/dhruv-cert.pub
+ lab/out/ch13/dhruv-cert.pub: ID "dhruv@intern" serial 7
+-  now 2026-12-14T05:21:21
+-conch: error: refused: expired at 2026-12-13T00:00:00; now is 2026-12-14T05:21:21
++  now 2026-12-14T08:01:21
++conch: error: refused: expired at 2026-12-13T00:00:00; now is 2026-12-14T08:01:21
+diff --git a/results/raw/ch13-forever.txt b/results/raw/ch13-forever.txt
+index de1641d..cde0722 100644
+--- a/results/raw/ch13-forever.txt
++++ b/results/raw/ch13-forever.txt
+@@ -5,6 +5,6 @@ Signed user key lab/out/ch13/dhruv-cert.pub: id "dhruv@intern" serial 9 for dhru
+ Darwin arm64
+ # conch-server's log
+ host certificate ID "depalpur-box" serial 3 for depalpur.coop.example, valid from 2026-12-13T23:55:00 to 2027-12-13T00:00:00 (lab/out/ch13/depalpur_host-cert.pub)
+-Accepted certificate ID "dhruv@intern" (serial 9) for dhruv signed by ED25519 CA SHA256:TSPsCph6l72VP6Z3qAG17ghL9W6fnwOPtsTB53JSTlI via lab/out/ch13/ca.pub
+-Accepted certificate ID "dhruv@intern" (serial 9) for dhruv signed by ED25519 CA SHA256:TSPsCph6l72VP6Z3qAG17ghL9W6fnwOPtsTB53JSTlI via lab/out/ch13/ca.pub
+-Accepted publickey for <you> from 127.0.0.1 port ... ED25519-CERT SHA256:ZTgIEcFHP7yFJRbloOaEGk3BIXOHlP/oFgLuoqA8Ydk ID dhruv@intern (serial 9) CA ED25519 SHA256:TSPsCph6l72VP6Z3qAG17ghL9W6fnwOPtsTB53JSTlI
++Accepted certificate ID "dhruv@intern" (serial 9) for dhruv signed by ED25519 CA SHA256:nryp5YusEXlFiFLEw9cDi2gdTwhs5noylwyWvBbhFN0 via lab/out/ch13/ca.pub
++Accepted certificate ID "dhruv@intern" (serial 9) for dhruv signed by ED25519 CA SHA256:nryp5YusEXlFiFLEw9cDi2gdTwhs5noylwyWvBbhFN0 via lab/out/ch13/ca.pub
++Accepted publickey for <you> from 127.0.0.1 port ... ED25519-CERT SHA256:zRledty8yPId+uGh1naonRlh1pHEoeq9rpLcXu3t1mw ID dhruv@intern (serial 9) CA ED25519 SHA256:nryp5YusEXlFiFLEw9cDi2gdTwhs5noylwyWvBbhFN0
+diff --git a/results/raw/ch13-hostcerts.txt b/results/raw/ch13-hostcerts.txt
+index 8ec0083..57ed748 100644
+--- a/results/raw/ch13-hostcerts.txt
++++ b/results/raw/ch13-hostcerts.txt
+@@ -13,5 +13,5 @@ Signed host key lab/out/ch13/depalpur_host-cert.pub: id "depalpur-box" serial 3
+ > AuthorizedPrincipalsFile "<code folder>/lab/out/ch13/principals"
+ > RevokedKeys "<code folder>/lab/out/ch13/revoked_keys"
+ # cat lab/out/ch13/known_hosts; wc -c lab/out/ch13/known_hosts
+-@cert-authority *.coop.example ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIFUc6W1W0g4FUb2JZq3dtyE7sTwoztB3T7k+5pMR7WRV coop-ca
++@cert-authority *.coop.example ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIEeHOQhQ1SawQJMNwuDLraBzoncMRXbR0NmjOr9G6qEA coop-ca
+ 120
+diff --git a/results/raw/ch13-keygen-L.txt b/results/raw/ch13-keygen-L.txt
+index 53c17cf..4603241 100644
+--- a/results/raw/ch13-keygen-L.txt
++++ b/results/raw/ch13-keygen-L.txt
+@@ -2,8 +2,8 @@
+ # macOS 27.2.1, Apple M4 Pro, rustc 1.100.1 (20ddd0171 2026-11-25), OpenSSH_10.5p1, LibreSSL 3.3.6, 2026-12-14
+ lab/out/ch13/kavya-cert.pub:
+         Type: ssh-ed25519-cert-v01@openssh.com user certificate
+-        Public key: ED25519-CERT SHA256:ObATV7RBvbRm7TJwc65wuWLhp8eETO6pIoKtHVJni6U
+-        Signing CA: ED25519 SHA256:TSPsCph6l72VP6Z3qAG17ghL9W6fnwOPtsTB53JSTlI (using ssh-ed25519)
++        Public key: ED25519-CERT SHA256:eoA3Gs4eN/hbNU/AMYqbh8uTz3H1jD/bFVJIf5TMG+Q
++        Signing CA: ED25519 SHA256:nryp5YusEXlFiFLEw9cDi2gdTwhs5noylwyWvBbhFN0 (using ssh-ed25519)
+         Key ID: "kavya@head-office"
+         Serial: 1
+         Valid: from 2026-12-13T23:55:00 to 2027-03-15T00:00:00
+diff --git a/results/raw/ch13-mac-depalpur.txt b/results/raw/ch13-mac-depalpur.txt
+index 9b3486c..eb23192 100644
+--- a/results/raw/ch13-mac-depalpur.txt
++++ b/results/raw/ch13-mac-depalpur.txt
+@@ -1,17 +1,17 @@
+ # ssh -v -F lab/out/ch13/ssh_config -i lab/out/ch13/kavya depalpur.coop.example uname -sm 2>&1 | grep -E 'host key algorithm|Server host certificate|is known|Authenticated|^Darwin|^Linux'
+ # macOS 27.2.1, Apple M4 Pro, rustc 1.100.1 (20ddd0171 2026-11-25), OpenSSH_10.5p1, LibreSSL 3.3.6, 2026-12-14
+ debug1: kex: host key algorithm: ssh-ed25519-cert-v01@openssh.com
+-debug1: Server host certificate: ssh-ed25519-cert-v01@openssh.com SHA256:stk7DNXbAvgrUMZ8rvzM4+vizBf66jKE/KkdroZXIJI, serial 3 ID "depalpur-box" CA ssh-ed25519 SHA256:TSPsCph6l72VP6Z3qAG17ghL9W6fnwOPtsTB53JSTlI valid from 2026-12-14T05:25:00 to 2027-12-13T05:30:00
++debug1: Server host certificate: ssh-ed25519-cert-v01@openssh.com SHA256:RTltBge6lsz+kzBgAgooGRtBBLJXaxGmUUgVOLDDzO0, serial 3 ID "depalpur-box" CA ssh-ed25519 SHA256:nryp5YusEXlFiFLEw9cDi2gdTwhs5noylwyWvBbhFN0 valid from 2026-12-14T05:25:00 to 2027-12-13T05:30:00
+ debug1: Host 'depalpur.coop.example' is known and matches the ED25519-CERT host certificate.
+ Authenticated to 127.0.0.1 ([127.0.0.1]:...) using "publickey".
+ Darwin arm64
+ # conch-server's log (window 2)
+ conch-server 0.13.0: listening on 127.0.0.1:..., as <you> (uid 501, shell /bin/zsh)
+-host key SHA256:stk7DNXbAvgrUMZ8rvzM4+vizBf66jKE/KkdroZXIJI (lab/out/ch13/depalpur_host)
++host key SHA256:RTltBge6lsz+kzBgAgooGRtBBLJXaxGmUUgVOLDDzO0 (lab/out/ch13/depalpur_host)
+ host certificate ID "depalpur-box" serial 3 for depalpur.coop.example, valid from 2026-12-13T23:55:00 to 2027-12-13T00:00:00 (lab/out/ch13/depalpur_host-cert.pub)
+ authorized_keys: 0 key(s) for <you> (/dev/null)
+ Connection from 127.0.0.1 port ... on 127.0.0.1 port ...
+-Accepted certificate ID "kavya@head-office" (serial 1) for kavya signed by ED25519 CA SHA256:TSPsCph6l72VP6Z3qAG17ghL9W6fnwOPtsTB53JSTlI via lab/out/ch13/ca.pub
+-Accepted certificate ID "kavya@head-office" (serial 1) for kavya signed by ED25519 CA SHA256:TSPsCph6l72VP6Z3qAG17ghL9W6fnwOPtsTB53JSTlI via lab/out/ch13/ca.pub
+-Accepted publickey for <you> from 127.0.0.1 port ... ED25519-CERT SHA256:ObATV7RBvbRm7TJwc65wuWLhp8eETO6pIoKtHVJni6U ID kavya@head-office (serial 1) CA ED25519 SHA256:TSPsCph6l72VP6Z3qAG17ghL9W6fnwOPtsTB53JSTlI
++Accepted certificate ID "kavya@head-office" (serial 1) for kavya signed by ED25519 CA SHA256:nryp5YusEXlFiFLEw9cDi2gdTwhs5noylwyWvBbhFN0 via lab/out/ch13/ca.pub
++Accepted certificate ID "kavya@head-office" (serial 1) for kavya signed by ED25519 CA SHA256:nryp5YusEXlFiFLEw9cDi2gdTwhs5noylwyWvBbhFN0 via lab/out/ch13/ca.pub
++Accepted publickey for <you> from 127.0.0.1 port ... ED25519-CERT SHA256:eoA3Gs4eN/hbNU/AMYqbh8uTz3H1jD/bFVJIf5TMG+Q ID kavya@head-office (serial 1) CA ED25519 SHA256:nryp5YusEXlFiFLEw9cDi2gdTwhs5noylwyWvBbhFN0
+ Starting session: command "uname -sm" for <you>
+diff --git a/results/raw/ch13-mac-sanwer.txt b/results/raw/ch13-mac-sanwer.txt
+index e1e029b..664efe1 100644
+--- a/results/raw/ch13-mac-sanwer.txt
++++ b/results/raw/ch13-mac-sanwer.txt
+@@ -1,10 +1,10 @@
+ # ssh -v -F lab/out/ch13/ssh_config -i lab/out/ch13/kavya sanwer.coop.example uname -sm 2>&1 | grep -E 'host key algorithm|Server host certificate|is known|Authenticated|^Darwin|^Linux'
+ # macOS 27.2.1, Apple M4 Pro, rustc 1.100.1 (20ddd0171 2026-11-25), OpenSSH_10.5p1, LibreSSL 3.3.6, 2026-12-14
+ debug1: kex: host key algorithm: ssh-ed25519-cert-v01@openssh.com
+-debug1: Server host certificate: ssh-ed25519-cert-v01@openssh.com SHA256:AI7Zdnuwiw7cVnIEvFEjFj3YH1Ud+QthtVWaq58YNXQ, serial 2 ID "sanwer-box" CA ssh-ed25519 SHA256:TSPsCph6l72VP6Z3qAG17ghL9W6fnwOPtsTB53JSTlI valid from 2026-12-14T05:25:00 to 2027-12-13T05:30:00
++debug1: Server host certificate: ssh-ed25519-cert-v01@openssh.com SHA256:DvF0N6XGteiV0VLTt3l0Ux48DEBx78CvOXmIGMkJoV4, serial 2 ID "sanwer-box" CA ssh-ed25519 SHA256:nryp5YusEXlFiFLEw9cDi2gdTwhs5noylwyWvBbhFN0 valid from 2026-12-14T05:25:00 to 2027-12-13T05:30:00
+ debug1: Host 'sanwer.coop.example' is known and matches the ED25519-CERT host certificate.
+ Authenticated to 127.0.0.1 ([127.0.0.1]:...) using "publickey".
+ Darwin arm64
+ # grep -E 'Accepted certificate|Accepted publickey' lab/sshd/sshd.log | tail -n 2
+-Accepted certificate ID "kavya@head-office" (serial 1) signed by ED25519 CA SHA256:TSPsCph6l72VP6Z3qAG17ghL9W6fnwOPtsTB53JSTlI via <code folder>/lab/out/ch13/ca.pub
+-Accepted publickey for <you> from 127.0.0.1 port ... ssh2: ED25519-CERT SHA256:ObATV7RBvbRm7TJwc65wuWLhp8eETO6pIoKtHVJni6U ID kavya@head-office (serial 1) CA ED25519 SHA256:TSPsCph6l72VP6Z3qAG17ghL9W6fnwOPtsTB53JSTlI
++Accepted certificate ID "kavya@head-office" (serial 1) signed by ED25519 CA SHA256:nryp5YusEXlFiFLEw9cDi2gdTwhs5noylwyWvBbhFN0 via <code folder>/lab/out/ch13/ca.pub
++Accepted publickey for <you> from 127.0.0.1 port ... ssh2: ED25519-CERT SHA256:eoA3Gs4eN/hbNU/AMYqbh8uTz3H1jD/bFVJIf5TMG+Q ID kavya@head-office (serial 1) CA ED25519 SHA256:nryp5YusEXlFiFLEw9cDi2gdTwhs5noylwyWvBbhFN0
+diff --git a/results/raw/ch13-nikhil.txt b/results/raw/ch13-nikhil.txt
+index bf072cc..8b47502 100644
+--- a/results/raw/ch13-nikhil.txt
++++ b/results/raw/ch13-nikhil.txt
+@@ -1,13 +1,13 @@
+ # cargo run -q --release -- tap 2230 2222 --capture lab/out/ch13/nikhil.cap (window 3); then README step 5's conch exec, to the tap's port ... in place of 2222
+ # macOS 27.2.1, Apple M4 Pro, rustc 1.100.1 (20ddd0171 2026-11-25), OpenSSH_10.5p1, LibreSSL 3.3.6, 2026-12-14
+ Nikhil saw: packet 1, +0 ms, K to L, 20 bytes, version line SSH-2.0-conch_0.13
+-Nikhil saw: packet 2, +30 ms, L to K, 22 bytes, version line SSH-2.0-OpenSSH_10.5
+-Nikhil saw: packet 3, +30 ms, L to K, 1072 bytes, type 20 (KEXINIT)
+-Nikhil saw: packet 4, +31 ms, K to L, 216 bytes, type 20 (KEXINIT)
+-Nikhil saw: packet 5, +31 ms, K to L, 48 bytes, type 30 (KEX_ECDH_INIT)
+-Nikhil saw: packet 6, +37 ms, L to K, 472 bytes, type 31 (KEX_ECDH_REPLY)
+-Nikhil saw: packet 7, +37 ms, L to K, 16 bytes, type 21 (NEWKEYS)
+-Nikhil saw: packet 8, +38 ms, K to L, 16 bytes, type 21 (NEWKEYS)
++Nikhil saw: packet 2, +15 ms, L to K, 22 bytes, version line SSH-2.0-OpenSSH_10.5
++Nikhil saw: packet 3, +15 ms, L to K, 1072 bytes, type 20 (KEXINIT)
++Nikhil saw: packet 4, +16 ms, K to L, 216 bytes, type 20 (KEXINIT)
++Nikhil saw: packet 5, +16 ms, K to L, 48 bytes, type 30 (KEX_ECDH_INIT)
++Nikhil saw: packet 6, +19 ms, L to K, 472 bytes, type 31 (KEX_ECDH_REPLY)
++Nikhil saw: packet 7, +19 ms, L to K, 16 bytes, type 21 (NEWKEYS)
++Nikhil saw: packet 8, +19 ms, K to L, 16 bytes, type 21 (NEWKEYS)
+ # grep -o -a -e sanwer-box -e sanwer.coop.example lab/out/ch13/nikhil.cap; grep -c -a kavya@head-office lab/out/ch13/nikhil.cap
+ sanwer-box
+ sanwer.coop.example
+diff --git a/results/raw/ch13-revoked.txt b/results/raw/ch13-revoked.txt
+index b6e5954..162d197 100644
+--- a/results/raw/ch13-revoked.txt
++++ b/results/raw/ch13-revoked.txt
+@@ -3,11 +3,11 @@
+ <you>@127.0.0.1: Permission denied (publickey).
+ exit 255
+ # grep revoked lab/sshd/sshd.log | tail -n 1
+-Authentication key ED25519-CERT SHA256:ZTgIEcFHP7yFJRbloOaEGk3BIXOHlP/oFgLuoqA8Ydk revoked by file <code folder>/lab/out/ch13/revoked_keys
++Authentication key ED25519-CERT SHA256:zRledty8yPId+uGh1naonRlh1pHEoeq9rpLcXu3t1mw revoked by file <code folder>/lab/out/ch13/revoked_keys
+ # ssh ... depalpur.coop.example uname -sm (conch-server with --revoked-keys lab/out/ch13/revoked_keys)
+ <you>@127.0.0.1: Permission denied (publickey).
+ exit 255
+ # conch-server's log (window 2)
+ host certificate ID "depalpur-box" serial 3 for depalpur.coop.example, valid from 2026-12-13T23:55:00 to 2027-12-13T00:00:00 (lab/out/ch13/depalpur_host-cert.pub)
+-Authentication key ED25519 SHA256:ZTgIEcFHP7yFJRbloOaEGk3BIXOHlP/oFgLuoqA8Ydk revoked by file lab/out/ch13/revoked_keys
+-Authentication key ED25519-CERT SHA256:ZTgIEcFHP7yFJRbloOaEGk3BIXOHlP/oFgLuoqA8Ydk revoked by file lab/out/ch13/revoked_keys
++Authentication key ED25519 SHA256:zRledty8yPId+uGh1naonRlh1pHEoeq9rpLcXu3t1mw revoked by file lab/out/ch13/revoked_keys
++Authentication key ED25519-CERT SHA256:zRledty8yPId+uGh1naonRlh1pHEoeq9rpLcXu3t1mw revoked by file lab/out/ch13/revoked_keys
+diff --git a/results/raw/ch13-sign.txt b/results/raw/ch13-sign.txt
+index 25235f5..650b618 100644
+--- a/results/raw/ch13-sign.txt
++++ b/results/raw/ch13-sign.txt
+@@ -3,11 +3,11 @@
+ seed: 32 bytes from the operating system (/dev/urandom)
+ private key: lab/out/ch13/ca (399 bytes, only you can read it)
+ public key:  lab/out/ch13/ca.pub (89 bytes)
+-The key fingerprint is SHA256:TSPsCph6l72VP6Z3qAG17ghL9W6fnwOPtsTB53JSTlI
++The key fingerprint is SHA256:nryp5YusEXlFiFLEw9cDi2gdTwhs5noylwyWvBbhFN0
+ seed: 32 bytes from the operating system (/dev/urandom)
+ private key: lab/out/ch13/kavya (411 bytes, only you can read it)
+ public key:  lab/out/ch13/kavya.pub (99 bytes)
+-The key fingerprint is SHA256:ObATV7RBvbRm7TJwc65wuWLhp8eETO6pIoKtHVJni6U
++The key fingerprint is SHA256:eoA3Gs4eN/hbNU/AMYqbh8uTz3H1jD/bFVJIf5TMG+Q
+ Signed user key lab/out/ch13/kavya-cert.pub: id "kavya@head-office" serial 1 for kavya valid from 2026-12-13T23:55:00 to 2027-03-15T00:00:00
+ # wc -c lab/out/ch13/kavya-cert.pub
+ 660

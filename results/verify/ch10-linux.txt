@@ -1,0 +1,22 @@
+# Linux, chapter 10 at tag ch10 (01cdae2), 2026-12-14: the lab VM conch-lab, made fresh on 2026-12-14 (Lima 2.2.0, vz, 2 CPUs, 2 GiB): Ubuntu 26.04 LTS aarch64, kernel 7.0.0-28-generic, Rust 1.100.1, Python 3.14.4, OpenSSH_10.2p1 Ubuntu-2ubuntu3.8 with OpenSSL 3.5.5, git 2.53.0
+# A clone from a git bundle on the VM's own disk: sh code/tools/conch-check.sh, byhand.py with and without
+# --answers, then the chapter's run.sh in full.
+# run.sh is the Mac's, with this VM as the Sanwer box (results/verify/ch10-mac.txt); here, conch-check
+# and byhand.py.
+
+=== ch10 13:24:51
+tag 01cdae2 verify: Linux fixes from the fresh lab VM (side commit for the tag ch10)
+--- conch-check
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+conch: builds clean, no dependency the book does not allow (rustc 1.100.1 (20ddd0171 2026-11-25))
+conch-check exit 0 (6 s); tests: 177
+--- byhand
+byhand python3 3.14.4: identical
+byhand without --answers: no answers (71 lines)
+--- after
+no listener on 2200-2299 but the PAM sshd's 2250
+lab-sshd: not running (its port: 2222)
+results files changed: 0; untracked: 0
+VM disk free after ch10: 2.9G
+=== ch10 done 13:24:57

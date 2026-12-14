@@ -1,0 +1,224 @@
+# Linux, chapter 2 at tag ch02 (7a1c1aa), 2026-12-14: the lab VM conch-lab, made fresh on 2026-12-14 (Lima 2.2.0, vz, 2 CPUs, 2 GiB): Ubuntu 26.04 LTS aarch64, kernel 7.0.0-28-generic, Rust 1.100.1, Python 3.14.4, OpenSSH_10.2p1 Ubuntu-2ubuntu3.8 with OpenSSL 3.5.5, git 2.53.0
+# A clone from a git bundle on the VM's own disk: sh code/tools/conch-check.sh, byhand.py with and without
+# --answers, then the chapter's run.sh in full.
+
+=== ch02 13:22:07
+tag 7a1c1aa verify: Linux fixes from the fresh lab VM (side commit for the tag ch02)
+--- conch-check
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+conch: builds clean, no dependency the book does not allow (rustc 1.100.1 (20ddd0171 2026-11-25))
+conch-check exit 0 (3 s); tests: 103
+--- byhand
+byhand python3 3.14.4: identical
+byhand without --answers: no answers (55 lines)
+--- run.sh
+ch02: all runs match the book (results/raw/ch02-*.txt)
+run.sh exit 0 (5 s)
+--- after
+no listener on 2200-2299 but the PAM sshd's 2250
+lab-sshd: not running (its port: 2222)
+results files changed: 8; untracked: 0
+VM disk free after ch02: 2.9G
+=== ch02 done 13:22:15
+
+# run.sh, its last lines:
+ch02: all runs match the book (results/raw/ch02-*.txt)
+
+# results/raw files run.sh rewrote, against the tag's copies (git diff; header lines, timings,
+# values the system picks, and what Ubuntu's OpenSSH 10.2p1 and Linux print differently):
+diff --git a/results/raw/ch02-byhand.txt b/results/raw/ch02-byhand.txt
+index 48e2248..cd58bc4 100644
+--- a/results/raw/ch02-byhand.txt
++++ b/results/raw/ch02-byhand.txt
+@@ -1,5 +1,5 @@
+-# python3 code/ch02-packets/byhand.py --answers (Python 3.15.2)
+-# macOS 27.2.1, Apple M4 Pro, rustc 1.100.1 (20ddd0171 2026-11-25), OpenSSH_10.5p1, LibreSSL 3.3.6, 2026-12-14
++# python3 code/ch02-packets/byhand.py --answers (Python 3.14.4)
++# Ubuntu 26.04 LTS, aarch64, rustc 1.100.1 (20ddd0171 2026-11-25), OpenSSH_10.2p1 Ubuntu-2ubuntu3.8, OpenSSL 3.5.5 27 Jan 2026, 2026-12-14
+ §2.1 places: 256 × 256 × 256 = 16,777,216, 256 × 256 = 65,536, 256, 1
+ §2.1 00 00 04 0c = 0 × 16,777,216 + 0 × 65,536 + 4 × 256 + 12 = 1,036
+ §2.1 4 + 1036 = 1040 bytes; 22 + 1040 = 1062 bytes from the server so far
+diff --git a/results/raw/ch02-client.txt b/results/raw/ch02-client.txt
+index 82ef1e9..b5e4600 100644
+--- a/results/raw/ch02-client.txt
++++ b/results/raw/ch02-client.txt
+@@ -1,15 +1,15 @@
+ # CONCH_SEED=20261214 cargo run -q --release -- client --log 127.0.0.1:2222
+-# macOS 27.2.1, Apple M4 Pro, rustc 1.100.1 (20ddd0171 2026-11-25), OpenSSH_10.5p1, LibreSSL 3.3.6, 2026-12-14
+-conch 0.2.0 client: 127.0.0.1:53010 to 127.0.0.1:2222 (random bytes from CONCH_SEED)
++# Ubuntu 26.04 LTS, aarch64, rustc 1.100.1 (20ddd0171 2026-11-25), OpenSSH_10.2p1 Ubuntu-2ubuntu3.8, OpenSSL 3.5.5 27 Jan 2026, 2026-12-14
++conch 0.2.0 client: 127.0.0.1:51620 to 127.0.0.1:2222 (random bytes from CONCH_SEED)
+ -> version line SSH-2.0-conch_0.2, 19 bytes
+-   Nikhil saw: 127.0.0.1:53010 to 127.0.0.1:2222, 19 bytes, version line SSH-2.0-conch_0.2, at +0 ms
+-<- version line SSH-2.0-OpenSSH_10.5, 22 bytes
+-   Nikhil saw: 127.0.0.1:2222 to 127.0.0.1:53010, 22 bytes, version line SSH-2.0-OpenSSH_10.5, at +21 ms
++   Nikhil saw: 127.0.0.1:51620 to 127.0.0.1:2222, 19 bytes, version line SSH-2.0-conch_0.2, at +0 ms
++<- version line SSH-2.0-OpenSSH_10.2p1 Ubuntu-2ubuntu3.8, 42 bytes
++   Nikhil saw: 127.0.0.1:2222 to 127.0.0.1:51620, 42 bytes, version line SSH-2.0-OpenSSH_10.2p1 Ubuntu-2ubuntu3.8, at +2 ms
+ <- type 20 (KEXINIT), 1040 bytes (length 1036, padding 9, payload 1026, MAC 0)
+-   Nikhil saw: 127.0.0.1:2222 to 127.0.0.1:53010, 1040 bytes, type 20 (KEXINIT), at +21 ms
++   Nikhil saw: 127.0.0.1:2222 to 127.0.0.1:51620, 1040 bytes, type 20 (KEXINIT), at +5 ms
+ 
+ The server's KEXINIT: 1040 bytes on the wire, payload 1026
+-  cookie         24 0c a3 cc 62 84 ae a1 1f b3 ec cf 02 d2 e2 ab
++  cookie         f8 0e 09 79 01 6a d6 c8 b0 20 4c 27 89 d7 21 56
+   key exchange: 10 names
+     mlkem768x25519-sha256, sntrup761x25519-sha512,
+     sntrup761x25519-sha512@openssh.com, curve25519-sha256,
+@@ -62,7 +62,7 @@ conch's KEXINIT: 168 bytes on the wire, payload 156
+   first_kex_packet_follows 0, reserved 0
+ 
+ -> type 20 (KEXINIT), 168 bytes (length 164, padding 7, payload 156, MAC 0)
+-   Nikhil saw: 127.0.0.1:53010 to 127.0.0.1:2222, 168 bytes, type 20 (KEXINIT), at +21 ms
++   Nikhil saw: 127.0.0.1:51620 to 127.0.0.1:2222, 168 bytes, type 20 (KEXINIT), at +5 ms
+ 
+ Agreed (the first name on conch's list that the server has):
+   key exchange   curve25519-sha256
+@@ -71,4 +71,4 @@ Agreed (the first name on conch's list that the server has):
+   MAC            none chosen: the cipher checks its own packets
+   compression    none, both ways
+ 
+-In 3000 ms the server sent nothing more. conch hangs up.
++In 3044 ms the server sent nothing more. conch hangs up.
+diff --git a/results/raw/ch02-ledger.txt b/results/raw/ch02-ledger.txt
+index 7d8805e..2611a76 100644
+--- a/results/raw/ch02-ledger.txt
++++ b/results/raw/ch02-ledger.txt
+@@ -1,5 +1,5 @@
+ # wc -c (the ledger before and after the trip)
+-# macOS 27.2.1, Apple M4 Pro, rustc 1.100.1 (20ddd0171 2026-11-25), OpenSSH_10.5p1, LibreSSL 3.3.6, 2026-12-14
++# Ubuntu 26.04 LTS, aarch64, rustc 1.100.1 (20ddd0171 2026-11-25), OpenSSH_10.2p1 Ubuntu-2ubuntu3.8, OpenSSL 3.5.5 27 Jan 2026, 2026-12-14
+ sent by the box: 1832 bytes
+ arrived: 1832 bytes
+ the same bytes: yes
+diff --git a/results/raw/ch02-nopadding.txt b/results/raw/ch02-nopadding.txt
+index 016e9b0..21ba455 100644
+--- a/results/raw/ch02-nopadding.txt
++++ b/results/raw/ch02-nopadding.txt
+@@ -1,15 +1,15 @@
+ # CONCH_SEED=20261214 cargo run -q --release -- client --log --no-padding 127.0.0.1:2222
+-# macOS 27.2.1, Apple M4 Pro, rustc 1.100.1 (20ddd0171 2026-11-25), OpenSSH_10.5p1, LibreSSL 3.3.6, 2026-12-14
+-conch 0.2.0 client: 127.0.0.1:53017 to 127.0.0.1:2222 (random bytes from CONCH_SEED)
++# Ubuntu 26.04 LTS, aarch64, rustc 1.100.1 (20ddd0171 2026-11-25), OpenSSH_10.2p1 Ubuntu-2ubuntu3.8, OpenSSL 3.5.5 27 Jan 2026, 2026-12-14
++conch 0.2.0 client: 127.0.0.1:51624 to 127.0.0.1:2222 (random bytes from CONCH_SEED)
+ -> version line SSH-2.0-conch_0.2, 19 bytes
+-   Nikhil saw: 127.0.0.1:53017 to 127.0.0.1:2222, 19 bytes, version line SSH-2.0-conch_0.2, at +0 ms
+-<- version line SSH-2.0-OpenSSH_10.5, 22 bytes
+-   Nikhil saw: 127.0.0.1:2222 to 127.0.0.1:53017, 22 bytes, version line SSH-2.0-OpenSSH_10.5, at +21 ms
++   Nikhil saw: 127.0.0.1:51624 to 127.0.0.1:2222, 19 bytes, version line SSH-2.0-conch_0.2, at +0 ms
++<- version line SSH-2.0-OpenSSH_10.2p1 Ubuntu-2ubuntu3.8, 42 bytes
++   Nikhil saw: 127.0.0.1:2222 to 127.0.0.1:51624, 42 bytes, version line SSH-2.0-OpenSSH_10.2p1 Ubuntu-2ubuntu3.8, at +3 ms
+ <- type 20 (KEXINIT), 1040 bytes (length 1036, padding 9, payload 1026, MAC 0)
+-   Nikhil saw: 127.0.0.1:2222 to 127.0.0.1:53017, 1040 bytes, type 20 (KEXINIT), at +21 ms
++   Nikhil saw: 127.0.0.1:2222 to 127.0.0.1:51624, 1040 bytes, type 20 (KEXINIT), at +5 ms
+ 
+ The server's KEXINIT: 1040 bytes on the wire, payload 1026
+-  cookie         fa 1e 96 33 c8 e5 88 37 24 79 60 a1 40 4e e2 c1
++  cookie         0e d2 29 5f 93 ff 06 2d 51 c5 dd 0e 40 ef db 33
+   key exchange: 10 names
+     mlkem768x25519-sha256, sntrup761x25519-sha512,
+     sntrup761x25519-sha512@openssh.com, curve25519-sha256,
+@@ -62,7 +62,7 @@ conch's KEXINIT: 161 bytes on the wire, payload 156
+   first_kex_packet_follows 0, reserved 0
+ 
+ -> type 20 (KEXINIT), 161 bytes (length 157, padding 0, payload 156, MAC 0)
+-   Nikhil saw: 127.0.0.1:53017 to 127.0.0.1:2222, 161 bytes, type 20 (KEXINIT), at +22 ms
++   Nikhil saw: 127.0.0.1:51624 to 127.0.0.1:2222, 161 bytes, type 20 (KEXINIT), at +5 ms
+ 
+ Agreed (the first name on conch's list that the server has):
+   key exchange   curve25519-sha256
+@@ -71,5 +71,5 @@ Agreed (the first name on conch's list that the server has):
+   MAC            none chosen: the cipher checks its own packets
+   compression    none, both ways
+ 
+-conch: error: the server closed the connection 1 ms after our KEXINIT, sending 0 bytes
++conch: error: the server closed the connection 0 ms after our KEXINIT, sending 0 bytes
+ (exit status 1)
+diff --git a/results/raw/ch02-sshd-agree.txt b/results/raw/ch02-sshd-agree.txt
+index caa2cce..1da755c 100644
+--- a/results/raw/ch02-sshd-agree.txt
++++ b/results/raw/ch02-sshd-agree.txt
+@@ -1,8 +1,8 @@
+ # grep -E 'kex:|expecting|Connection closed' code/lab/sshd/sshd.log (the lines of that connection)
+-# macOS 27.2.1, Apple M4 Pro, rustc 1.100.1 (20ddd0171 2026-11-25), OpenSSH_10.5p1, LibreSSL 3.3.6, 2026-12-14
++# Ubuntu 26.04 LTS, aarch64, rustc 1.100.1 (20ddd0171 2026-11-25), OpenSSH_10.2p1 Ubuntu-2ubuntu3.8, OpenSSL 3.5.5 27 Jan 2026, 2026-12-14
+ debug1: kex: algorithm: curve25519-sha256 [preauth]
+ debug1: kex: host key algorithm: ssh-ed25519 [preauth]
+ debug1: kex: client->server cipher: chacha20-poly1305@openssh.com MAC: <implicit> compression: none [preauth]
+ debug1: kex: server->client cipher: chacha20-poly1305@openssh.com MAC: <implicit> compression: none [preauth]
+ debug1: expecting SSH2_MSG_KEX_ECDH_INIT [preauth]
+-Connection closed by 127.0.0.1 port 53010 [preauth]
++Connection closed by 127.0.0.1 port 51620 [preauth]
+diff --git a/results/raw/ch02-sshd-nopadding.txt b/results/raw/ch02-sshd-nopadding.txt
+index a18407a..a56b218 100644
+--- a/results/raw/ch02-sshd-nopadding.txt
++++ b/results/raw/ch02-sshd-nopadding.txt
+@@ -1,4 +1,4 @@
+ # grep -E 'padding|fatal' code/lab/sshd/sshd.log (the lines of that connection)
+-# macOS 27.2.1, Apple M4 Pro, rustc 1.100.1 (20ddd0171 2026-11-25), OpenSSH_10.5p1, LibreSSL 3.3.6, 2026-12-14
++# Ubuntu 26.04 LTS, aarch64, rustc 1.100.1 (20ddd0171 2026-11-25), OpenSSH_10.2p1 Ubuntu-2ubuntu3.8, OpenSSL 3.5.5 27 Jan 2026, 2026-12-14
+ padding error: need 153 block 8 mod 1 [preauth]
+-ssh_dispatch_run_fatal: Connection from 127.0.0.1 port 53017: message authentication code incorrect [preauth]
++ssh_dispatch_run_fatal: Connection from 127.0.0.1 port 51624: message authentication code incorrect [preauth]
+diff --git a/results/raw/ch02-tap.txt b/results/raw/ch02-tap.txt
+index a6b6d06..e5ff3cd 100644
+--- a/results/raw/ch02-tap.txt
++++ b/results/raw/ch02-tap.txt
+@@ -1,26 +1,26 @@
+ # cargo run -q --release -- tap 2230 2222 (and, in a second terminal, README step 4's ssh)
+-# macOS 27.2.1, Apple M4 Pro, rustc 1.100.1 (20ddd0171 2026-11-25), OpenSSH_10.5p1, LibreSSL 3.3.6, 2026-12-14
++# Ubuntu 26.04 LTS, aarch64, rustc 1.100.1 (20ddd0171 2026-11-25), OpenSSH_10.2p1 Ubuntu-2ubuntu3.8, OpenSSL 3.5.5 27 Jan 2026, 2026-12-14
+ tap: 127.0.0.1:2230 to 127.0.0.1:2222, one connection
+-Nikhil saw: packet 1, +0 ms, K to L, 22 bytes, version line SSH-2.0-OpenSSH_10.5
+-Nikhil saw: packet 2, +18 ms, L to K, 22 bytes, version line SSH-2.0-OpenSSH_10.5
+-Nikhil saw: packet 3, +18 ms, L to K, 1040 bytes, type 20 (KEXINIT)
+-Nikhil saw: packet 4, +19 ms, K to L, 1672 bytes, type 20 (KEXINIT)
+-Nikhil saw: packet 5, +20 ms, K to L, 1232 bytes, type 30
+-Nikhil saw: packet 6, +22 ms, L to K, 1280 bytes, type 31
+-Nikhil saw: packet 7, +22 ms, L to K, 16 bytes, type 21
+-Nikhil saw: packet 8, +24 ms, K to L, 16 bytes, type 21
++Nikhil saw: packet 1, +0 ms, K to L, 42 bytes, version line SSH-2.0-OpenSSH_10.2p1 Ubuntu-2ubuntu3.8
++Nikhil saw: packet 2, +3 ms, L to K, 42 bytes, version line SSH-2.0-OpenSSH_10.2p1 Ubuntu-2ubuntu3.8
++Nikhil saw: packet 3, +4 ms, K to L, 1568 bytes, type 20 (KEXINIT)
++Nikhil saw: packet 4, +6 ms, L to K, 1040 bytes, type 20 (KEXINIT)
++Nikhil saw: packet 5, +7 ms, K to L, 1232 bytes, type 30
++Nikhil saw: packet 6, +9 ms, L to K, 1280 bytes, type 31
++Nikhil saw: packet 7, +9 ms, L to K, 16 bytes, type 21
++Nikhil saw: packet 8, +11 ms, K to L, 16 bytes, type 21
+ 
+ The login table
+  row  time      dir     bytes  what
+-   1  +0 ms    K to L     22  version line SSH-2.0-OpenSSH_10.5
+-   2  +18 ms   L to K     22  version line SSH-2.0-OpenSSH_10.5
+-   3  +18 ms   L to K   1040  type 20 (KEXINIT)
+-   4  +19 ms   K to L   1672  type 20 (KEXINIT)
+-   5  +20 ms   K to L   1232  type 30
+-   6  +22 ms   L to K   1280  type 31
+-   7  +22 ms   L to K     16  type 21
+-   8  +24 ms   K to L     16  type 21
+-   9  +24 ms   K to L   1012  sealed (packet borders unseen)
+-  10  +22 ms   L to K   3920  sealed (packet borders unseen)
+-K to L: rows add up to 3954, the tap counted 3954: match
+-L to K: rows add up to 6278, the tap counted 6278: match
++   1  +0 ms    K to L     42  version line SSH-2.0-OpenSSH_10.2p1 Ubuntu-2ubuntu3.8
++   2  +3 ms    L to K     42  version line SSH-2.0-OpenSSH_10.2p1 Ubuntu-2ubuntu3.8
++   3  +4 ms    K to L   1568  type 20 (KEXINIT)
++   4  +6 ms    L to K   1040  type 20 (KEXINIT)
++   5  +7 ms    K to L   1232  type 30
++   6  +9 ms    L to K   1280  type 31
++   7  +9 ms    L to K     16  type 21
++   8  +11 ms   K to L     16  type 21
++   9  +11 ms   K to L    996  sealed (packet borders unseen)
++  10  +9 ms    L to K   3792  sealed (packet borders unseen)
++K to L: rows add up to 3854, the tap counted 3854: match
++L to K: rows add up to 6170, the tap counted 6170: match
+diff --git a/results/raw/ch02-version.txt b/results/raw/ch02-version.txt
+index 78e3fc5..8d548f6 100644
+--- a/results/raw/ch02-version.txt
++++ b/results/raw/ch02-version.txt
+@@ -1,3 +1,3 @@
+ # cargo run -q --release -- --version
+-# macOS 27.2.1, Apple M4 Pro, rustc 1.100.1 (20ddd0171 2026-11-25), OpenSSH_10.5p1, LibreSSL 3.3.6, 2026-12-14
++# Ubuntu 26.04 LTS, aarch64, rustc 1.100.1 (20ddd0171 2026-11-25), OpenSSH_10.2p1 Ubuntu-2ubuntu3.8, OpenSSL 3.5.5 27 Jan 2026, 2026-12-14
+ conch 0.2.0

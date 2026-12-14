@@ -1,0 +1,389 @@
+# Linux, chapter 1 at tag ch01 (17cbe02), 2026-12-14: the lab VM conch-lab, made fresh on 2026-12-14 (Lima 2.2.0, vz, 2 CPUs, 2 GiB): Ubuntu 26.04 LTS aarch64, kernel 7.0.0-28-generic, Rust 1.100.1, Python 3.14.4, OpenSSH_10.2p1 Ubuntu-2ubuntu3.8 with OpenSSL 3.5.5, git 2.53.0
+# A clone from a git bundle on the VM's own disk: sh code/tools/conch-check.sh, byhand.py with and without
+# --answers, then the chapter's run.sh in full.
+
+=== ch01 13:21:53
+tag 17cbe02 verify: Linux fixes from the fresh lab VM (side commit for the tag ch01)
+--- conch-check
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+conch: builds clean, no dependency the book does not allow (rustc 1.100.1 (20ddd0171 2026-11-25))
+conch-check exit 0 (3 s); tests: 83
+--- byhand
+byhand python3 3.14.4: identical
+byhand without --answers: no answers (29 lines)
+--- run.sh
+ch01: all runs match the book (results/raw/ch01-*.txt)
+run.sh exit 0 (10 s)
+--- after
+no listener on 2200-2299 but the PAM sshd's 2250
+lab-sshd: not running (its port: 2222)
+results files changed: 21; untracked: 0
+VM disk free after ch01: 2.9G
+=== ch01 done 13:22:06
+
+# run.sh, its last lines:
+ch01: all runs match the book (results/raw/ch01-*.txt)
+
+# results/raw files run.sh rewrote, against the tag's copies (git diff; header lines, timings,
+# values the system picks, and what Ubuntu's OpenSSH 10.2p1 and Linux print differently):
+diff --git a/results/raw/ch01-byhand.txt b/results/raw/ch01-byhand.txt
+index 29521bf..a0b0bc2 100644
+--- a/results/raw/ch01-byhand.txt
++++ b/results/raw/ch01-byhand.txt
+@@ -1,5 +1,5 @@
+-# python3 ch01-what-nikhil-sees/byhand.py --answers (Python 3.15.2)
+-# macOS 27.2.1, Apple M4 Pro, rustc 1.100.1 (20ddd0171 2026-11-25), OpenSSH_10.5p1, LibreSSL 3.3.6, 2026-12-14
++# python3 ch01-what-nikhil-sees/byhand.py --answers (Python 3.14.4)
++# Ubuntu 26.04 LTS, aarch64, rustc 1.100.1 (20ddd0171 2026-11-25), OpenSSH_10.2p1 Ubuntu-2ubuntu3.8, OpenSSL 3.5.5 27 Jan 2026, 2026-12-14
+ §1.1 farmers in the ledger: 41
+ §1.1 Ramkali Choudhary: rate 5.9 × 9.00 = 53.10
+ §1.1 Ramkali Choudhary: 7.3 × 53.10 = 387.630, to the paisa 387.63
+diff --git a/results/raw/ch01-change-box.txt b/results/raw/ch01-change-box.txt
+index f0c6284..915581c 100644
+--- a/results/raw/ch01-change-box.txt
++++ b/results/raw/ch01-change-box.txt
+@@ -1,4 +1,4 @@
+ # cargo run -q --release -- plain serve --password doodh-2026
+-# macOS 27.2.1, Apple M4 Pro, rustc 1.100.1 (20ddd0171 2026-11-25), OpenSSH_10.5p1, LibreSSL 3.3.6, 2026-12-14
++# Ubuntu 26.04 LTS, aarch64, rustc 1.100.1 (20ddd0171 2026-11-25), OpenSSH_10.2p1 Ubuntu-2ubuntu3.8, OpenSSL 3.5.5 27 Jan 2026, 2026-12-14
+ plain: the Sanwer box, listening on 127.0.0.1:2201, folder ch01-what-nikhil-sees/sanwer, one account: kavya
+-plain: call from 127.0.0.1:52394: kavya logged in, ran `cat ledger-2026-12-14.csv`, sent 1832 bytes
++plain: call from 127.0.0.1:58034: kavya logged in, ran `cat ledger-2026-12-14.csv`, sent 1832 bytes
+diff --git a/results/raw/ch01-change-kavya.txt b/results/raw/ch01-change-kavya.txt
+index 8e276f9..2c1980f 100644
+--- a/results/raw/ch01-change-kavya.txt
++++ b/results/raw/ch01-change-kavya.txt
+@@ -1,5 +1,5 @@
+ # cargo run -q --release -- plain run --port 2230 --user kavya --password doodh-2026 cat ledger-2026-12-14.csv
+-# macOS 27.2.1, Apple M4 Pro, rustc 1.100.1 (20ddd0171 2026-11-25), OpenSSH_10.5p1, LibreSSL 3.3.6, 2026-12-14
++# Ubuntu 26.04 LTS, aarch64, rustc 1.100.1 (20ddd0171 2026-11-25), OpenSSH_10.2p1 Ubuntu-2ubuntu3.8, OpenSSL 3.5.5 27 Jan 2026, 2026-12-14
+ # Sanwer collection centre, morning milk, Monday 2026-12-14
+ slip,farmer,litres,fat %,rate (Rs/litre),amount (Rs)
+ 1,Ramkali Choudhary,7.3,5.9,53.10,187.63
+diff --git a/results/raw/ch01-change-tap.txt b/results/raw/ch01-change-tap.txt
+index 36cbb49..341e929 100644
+--- a/results/raw/ch01-change-tap.txt
++++ b/results/raw/ch01-change-tap.txt
+@@ -1,23 +1,23 @@
+ # cargo run -q --release -- plain tap --change 387.63=187.63 --change 16573.32=16373.32
+-# macOS 27.2.1, Apple M4 Pro, rustc 1.100.1 (20ddd0171 2026-11-25), OpenSSH_10.5p1, LibreSSL 3.3.6, 2026-12-14
++# Ubuntu 26.04 LTS, aarch64, rustc 1.100.1 (20ddd0171 2026-11-25), OpenSSH_10.2p1 Ubuntu-2ubuntu3.8, OpenSSL 3.5.5 27 Jan 2026, 2026-12-14
+ tap: Nikhil's shop, listening on 127.0.0.1:2230, passing calls on to 127.0.0.1:2201
+-Nikhil saw: a call from 127.0.0.1:52393 to 127.0.0.1:2230, passed on to 127.0.0.1:2201
++Nikhil saw: a call from 127.0.0.1:54910 to 127.0.0.1:2230, passed on to 127.0.0.1:2201
+ Nikhil saw: L to K, 32 bytes, at 0.1 ms
+     Sanwer collection centre\n
+     login: 
+-Nikhil saw: K to L, 6 bytes, at 0.2 ms
++Nikhil saw: K to L, 6 bytes, at 0.1 ms
+     kavya\n
+-Nikhil saw: L to K, 10 bytes, at 0.3 ms
++Nikhil saw: L to K, 10 bytes, at 0.2 ms
+     password: 
+-Nikhil saw: K to L, 11 bytes, at 0.4 ms
++Nikhil saw: K to L, 11 bytes, at 0.2 ms
+     doodh-2026\n
+-Nikhil saw: L to K, 2 bytes, at 0.5 ms
++Nikhil saw: L to K, 2 bytes, at 0.2 ms
+     $ 
+-Nikhil saw: K to L, 26 bytes, at 0.6 ms
++Nikhil saw: K to L, 26 bytes, at 0.3 ms
+     cat ledger-2026-12-14.csv\n
+ Nikhil changed: 387.63 to 187.63
+ Nikhil changed: 16573.32 to 16373.32
+-Nikhil saw: L to K, 1832 bytes, at 13.3 ms
++Nikhil saw: L to K, 1832 bytes, at 1.5 ms
+     # Sanwer collection centre, morning milk, Monday 2026-12-14\n
+     slip,farmer,litres,fat %,rate (Rs/litre),amount (Rs)\n
+     1,Ramkali Choudhary,7.3,5.9,53.10,187.63\n
+@@ -62,4 +62,4 @@ Nikhil saw: L to K, 1832 bytes, at 13.3 ms
+     40,Chhaganlal Chouhan,6.1,4.1,36.90,225.09\n
+     41,Savitri bai Panwar,8.4,6.0,54.00,453.60\n
+     total,41 farmers,356.1,,,16373.32\n
+-Nikhil saw: the call ended after 13.5 ms: K to L 43 bytes in 3 pieces, L to K 1876 bytes in 4 pieces
++Nikhil saw: the call ended after 1.7 ms: K to L 43 bytes in 3 pieces, L to K 1876 bytes in 4 pieces
+diff --git a/results/raw/ch01-direct-box.txt b/results/raw/ch01-direct-box.txt
+index 233f246..bc7690d 100644
+--- a/results/raw/ch01-direct-box.txt
++++ b/results/raw/ch01-direct-box.txt
+@@ -1,4 +1,4 @@
+ # cargo run -q --release -- plain serve --password doodh-2026
+-# macOS 27.2.1, Apple M4 Pro, rustc 1.100.1 (20ddd0171 2026-11-25), OpenSSH_10.5p1, LibreSSL 3.3.6, 2026-12-14
++# Ubuntu 26.04 LTS, aarch64, rustc 1.100.1 (20ddd0171 2026-11-25), OpenSSH_10.2p1 Ubuntu-2ubuntu3.8, OpenSSL 3.5.5 27 Jan 2026, 2026-12-14
+ plain: the Sanwer box, listening on 127.0.0.1:2201, folder ch01-what-nikhil-sees/sanwer, one account: kavya
+-plain: call from 127.0.0.1:52386: kavya logged in, ran `cat ledger-2026-12-14.csv`, sent 1832 bytes
++plain: call from 127.0.0.1:58008: kavya logged in, ran `cat ledger-2026-12-14.csv`, sent 1832 bytes
+diff --git a/results/raw/ch01-direct-kavya.txt b/results/raw/ch01-direct-kavya.txt
+index c29269f..c481e5e 100644
+--- a/results/raw/ch01-direct-kavya.txt
++++ b/results/raw/ch01-direct-kavya.txt
+@@ -1,5 +1,5 @@
+ # cargo run -q --release -- plain run --user kavya --password doodh-2026 cat ledger-2026-12-14.csv
+-# macOS 27.2.1, Apple M4 Pro, rustc 1.100.1 (20ddd0171 2026-11-25), OpenSSH_10.5p1, LibreSSL 3.3.6, 2026-12-14
++# Ubuntu 26.04 LTS, aarch64, rustc 1.100.1 (20ddd0171 2026-11-25), OpenSSH_10.2p1 Ubuntu-2ubuntu3.8, OpenSSL 3.5.5 27 Jan 2026, 2026-12-14
+ # Sanwer collection centre, morning milk, Monday 2026-12-14
+ slip,farmer,litres,fat %,rate (Rs/litre),amount (Rs)
+ 1,Ramkali Choudhary,7.3,5.9,53.10,387.63
+diff --git a/results/raw/ch01-monday-box.txt b/results/raw/ch01-monday-box.txt
+index 3541aa5..50cb050 100644
+--- a/results/raw/ch01-monday-box.txt
++++ b/results/raw/ch01-monday-box.txt
+@@ -1,4 +1,4 @@
+ # cargo run -q --release -- plain serve --password doodh-2026
+-# macOS 27.2.1, Apple M4 Pro, rustc 1.100.1 (20ddd0171 2026-11-25), OpenSSH_10.5p1, LibreSSL 3.3.6, 2026-12-14
++# Ubuntu 26.04 LTS, aarch64, rustc 1.100.1 (20ddd0171 2026-11-25), OpenSSH_10.2p1 Ubuntu-2ubuntu3.8, OpenSSL 3.5.5 27 Jan 2026, 2026-12-14
+ plain: the Sanwer box, listening on 127.0.0.1:2201, folder ch01-what-nikhil-sees/sanwer, one account: kavya
+-plain: call from 127.0.0.1:52388: kavya logged in, ran `cat ledger-2026-12-14.csv`, sent 1832 bytes
++plain: call from 127.0.0.1:58014: kavya logged in, ran `cat ledger-2026-12-14.csv`, sent 1832 bytes
+diff --git a/results/raw/ch01-monday-kavya.txt b/results/raw/ch01-monday-kavya.txt
+index 1372afc..a962522 100644
+--- a/results/raw/ch01-monday-kavya.txt
++++ b/results/raw/ch01-monday-kavya.txt
+@@ -1,5 +1,5 @@
+ # cargo run -q --release -- plain run --port 2230 --user kavya --password doodh-2026 cat ledger-2026-12-14.csv
+-# macOS 27.2.1, Apple M4 Pro, rustc 1.100.1 (20ddd0171 2026-11-25), OpenSSH_10.5p1, LibreSSL 3.3.6, 2026-12-14
++# Ubuntu 26.04 LTS, aarch64, rustc 1.100.1 (20ddd0171 2026-11-25), OpenSSH_10.2p1 Ubuntu-2ubuntu3.8, OpenSSL 3.5.5 27 Jan 2026, 2026-12-14
+ # Sanwer collection centre, morning milk, Monday 2026-12-14
+ slip,farmer,litres,fat %,rate (Rs/litre),amount (Rs)
+ 1,Ramkali Choudhary,7.3,5.9,53.10,387.63
+diff --git a/results/raw/ch01-monday-tap.txt b/results/raw/ch01-monday-tap.txt
+index e7fcf2b..160d755 100644
+--- a/results/raw/ch01-monday-tap.txt
++++ b/results/raw/ch01-monday-tap.txt
+@@ -1,21 +1,21 @@
+ # cargo run -q --release -- plain tap
+-# macOS 27.2.1, Apple M4 Pro, rustc 1.100.1 (20ddd0171 2026-11-25), OpenSSH_10.5p1, LibreSSL 3.3.6, 2026-12-14
++# Ubuntu 26.04 LTS, aarch64, rustc 1.100.1 (20ddd0171 2026-11-25), OpenSSH_10.2p1 Ubuntu-2ubuntu3.8, OpenSSL 3.5.5 27 Jan 2026, 2026-12-14
+ tap: Nikhil's shop, listening on 127.0.0.1:2230, passing calls on to 127.0.0.1:2201
+-Nikhil saw: a call from 127.0.0.1:52387 to 127.0.0.1:2230, passed on to 127.0.0.1:2201
+-Nikhil saw: L to K, 32 bytes, at 0.2 ms
++Nikhil saw: a call from 127.0.0.1:54884 to 127.0.0.1:2230, passed on to 127.0.0.1:2201
++Nikhil saw: L to K, 32 bytes, at 0.1 ms
+     Sanwer collection centre\n
+     login: 
+-Nikhil saw: K to L, 6 bytes, at 0.3 ms
++Nikhil saw: K to L, 6 bytes, at 0.1 ms
+     kavya\n
+-Nikhil saw: L to K, 10 bytes, at 0.5 ms
++Nikhil saw: L to K, 10 bytes, at 0.2 ms
+     password: 
+-Nikhil saw: K to L, 11 bytes, at 0.6 ms
++Nikhil saw: K to L, 11 bytes, at 0.2 ms
+     doodh-2026\n
+-Nikhil saw: L to K, 2 bytes, at 0.7 ms
++Nikhil saw: L to K, 2 bytes, at 0.2 ms
+     $ 
+-Nikhil saw: K to L, 26 bytes, at 0.8 ms
++Nikhil saw: K to L, 26 bytes, at 0.3 ms
+     cat ledger-2026-12-14.csv\n
+-Nikhil saw: L to K, 1832 bytes, at 13.0 ms
++Nikhil saw: L to K, 1832 bytes, at 2.0 ms
+     # Sanwer collection centre, morning milk, Monday 2026-12-14\n
+     slip,farmer,litres,fat %,rate (Rs/litre),amount (Rs)\n
+     1,Ramkali Choudhary,7.3,5.9,53.10,387.63\n
+@@ -60,4 +60,4 @@ Nikhil saw: L to K, 1832 bytes, at 13.0 ms
+     40,Chhaganlal Chouhan,6.1,4.1,36.90,225.09\n
+     41,Savitri bai Panwar,8.4,6.0,54.00,453.60\n
+     total,41 farmers,356.1,,,16573.32\n
+-Nikhil saw: the call ended after 13.2 ms: K to L 43 bytes in 3 pieces, L to K 1876 bytes in 4 pieces
++Nikhil saw: the call ended after 2.1 ms: K to L 43 bytes in 3 pieces, L to K 1876 bytes in 4 pieces
+diff --git a/results/raw/ch01-nc-binary.txt b/results/raw/ch01-nc-binary.txt
+index 1849ca0..0bd5726 100644
+--- a/results/raw/ch01-nc-binary.txt
++++ b/results/raw/ch01-nc-binary.txt
+@@ -1,5 +1,5 @@
+ # printf 'SSH-2.0-conch_0.1\r\n' | nc -w 2 127.0.0.1 2222 | xxd | head -n 3
+-# macOS 27.2.1, Apple M4 Pro, rustc 1.100.1 (20ddd0171 2026-11-25), OpenSSH_10.5p1, LibreSSL 3.3.6, 2026-12-14
++# Ubuntu 26.04 LTS, aarch64, rustc 1.100.1 (20ddd0171 2026-11-25), OpenSSH_10.2p1 Ubuntu-2ubuntu3.8, OpenSSL 3.5.5 27 Jan 2026, 2026-12-14
+ 00000000: 5353 482d 322e 302d 4f70 656e 5353 485f  SSH-2.0-OpenSSH_
+-00000010: 3130 2e35 0d0a 0000 040c 0914 809b 1165  10.5...........e
+-00000020: 3161 7949 5464 d790 e9b3 7dc7 0000 00df  1ayITd....}.....
++00000010: 3130 2e32 7031 2055 6275 6e74 752d 3275  10.2p1 Ubuntu-2u
++00000020: 6275 6e74 7533 2e38 0d0a 0000 040c 0914  buntu3.8........
+diff --git a/results/raw/ch01-nc-count.txt b/results/raw/ch01-nc-count.txt
+index 6cbcaf6..9732798 100644
+--- a/results/raw/ch01-nc-count.txt
++++ b/results/raw/ch01-nc-count.txt
+@@ -1,3 +1,3 @@
+ # printf 'SSH-2.0-conch_0.1\r\n' | nc -w 2 127.0.0.1 2222 | wc -c
+-# macOS 27.2.1, Apple M4 Pro, rustc 1.100.1 (20ddd0171 2026-11-25), OpenSSH_10.5p1, LibreSSL 3.3.6, 2026-12-14
+-1062
++# Ubuntu 26.04 LTS, aarch64, rustc 1.100.1 (20ddd0171 2026-11-25), OpenSSH_10.2p1 Ubuntu-2ubuntu3.8, OpenSSL 3.5.5 27 Jan 2026, 2026-12-14
++1082
+diff --git a/results/raw/ch01-nc-version.txt b/results/raw/ch01-nc-version.txt
+index c48d815..91c9156 100644
+--- a/results/raw/ch01-nc-version.txt
++++ b/results/raw/ch01-nc-version.txt
+@@ -1,4 +1,5 @@
+ # nc -w 2 127.0.0.1 2222 </dev/null | xxd
+-# macOS 27.2.1, Apple M4 Pro, rustc 1.100.1 (20ddd0171 2026-11-25), OpenSSH_10.5p1, LibreSSL 3.3.6, 2026-12-14
++# Ubuntu 26.04 LTS, aarch64, rustc 1.100.1 (20ddd0171 2026-11-25), OpenSSH_10.2p1 Ubuntu-2ubuntu3.8, OpenSSL 3.5.5 27 Jan 2026, 2026-12-14
+ 00000000: 5353 482d 322e 302d 4f70 656e 5353 485f  SSH-2.0-OpenSSH_
+-00000010: 3130 2e35 0d0a                           10.5..
++00000010: 3130 2e32 7031 2055 6275 6e74 752d 3275  10.2p1 Ubuntu-2u
++00000020: 6275 6e74 7533 2e38 0d0a                 buntu3.8..
+diff --git a/results/raw/ch01-refused-box.txt b/results/raw/ch01-refused-box.txt
+index 2c670a1..500a101 100644
+--- a/results/raw/ch01-refused-box.txt
++++ b/results/raw/ch01-refused-box.txt
+@@ -1,4 +1,4 @@
+ # cargo run -q --release -- plain serve --password doodh-1512
+-# macOS 27.2.1, Apple M4 Pro, rustc 1.100.1 (20ddd0171 2026-11-25), OpenSSH_10.5p1, LibreSSL 3.3.6, 2026-12-14
++# Ubuntu 26.04 LTS, aarch64, rustc 1.100.1 (20ddd0171 2026-11-25), OpenSSH_10.2p1 Ubuntu-2ubuntu3.8, OpenSSL 3.5.5 27 Jan 2026, 2026-12-14
+ plain: the Sanwer box, listening on 127.0.0.1:2201, folder ch01-what-nikhil-sees/sanwer, one account: kavya
+-plain: call from 127.0.0.1:52392: login incorrect for "kavya"
++plain: call from 127.0.0.1:58032: login incorrect for "kavya"
+diff --git a/results/raw/ch01-refused-kavya.txt b/results/raw/ch01-refused-kavya.txt
+index 9cdbe7a..adbd66e 100644
+--- a/results/raw/ch01-refused-kavya.txt
++++ b/results/raw/ch01-refused-kavya.txt
+@@ -1,3 +1,3 @@
+ # cargo run -q --release -- plain run --port 2230 --user kavya --password doodh-2026 cat ledger-2026-12-14.csv
+-# macOS 27.2.1, Apple M4 Pro, rustc 1.100.1 (20ddd0171 2026-11-25), OpenSSH_10.5p1, LibreSSL 3.3.6, 2026-12-14
++# Ubuntu 26.04 LTS, aarch64, rustc 1.100.1 (20ddd0171 2026-11-25), OpenSSH_10.2p1 Ubuntu-2ubuntu3.8, OpenSSL 3.5.5 27 Jan 2026, 2026-12-14
+ conch: error: 127.0.0.1:2230: the box said: login incorrect
+diff --git a/results/raw/ch01-refused-tap.txt b/results/raw/ch01-refused-tap.txt
+index a1035ea..231b4e0 100644
+--- a/results/raw/ch01-refused-tap.txt
++++ b/results/raw/ch01-refused-tap.txt
+@@ -1,16 +1,16 @@
+ # cargo run -q --release -- plain tap
+-# macOS 27.2.1, Apple M4 Pro, rustc 1.100.1 (20ddd0171 2026-11-25), OpenSSH_10.5p1, LibreSSL 3.3.6, 2026-12-14
++# Ubuntu 26.04 LTS, aarch64, rustc 1.100.1 (20ddd0171 2026-11-25), OpenSSH_10.2p1 Ubuntu-2ubuntu3.8, OpenSSL 3.5.5 27 Jan 2026, 2026-12-14
+ tap: Nikhil's shop, listening on 127.0.0.1:2230, passing calls on to 127.0.0.1:2201
+-Nikhil saw: a call from 127.0.0.1:52391 to 127.0.0.1:2230, passed on to 127.0.0.1:2201
+-Nikhil saw: L to K, 32 bytes, at 0.2 ms
++Nikhil saw: a call from 127.0.0.1:54902 to 127.0.0.1:2230, passed on to 127.0.0.1:2201
++Nikhil saw: L to K, 32 bytes, at 0.1 ms
+     Sanwer collection centre\n
+     login: 
+-Nikhil saw: K to L, 6 bytes, at 0.3 ms
++Nikhil saw: K to L, 6 bytes, at 0.1 ms
+     kavya\n
+-Nikhil saw: L to K, 10 bytes, at 0.4 ms
++Nikhil saw: L to K, 10 bytes, at 0.1 ms
+     password: 
+-Nikhil saw: K to L, 11 bytes, at 0.5 ms
++Nikhil saw: K to L, 11 bytes, at 0.2 ms
+     doodh-2026\n
+-Nikhil saw: L to K, 16 bytes, at 0.6 ms
++Nikhil saw: L to K, 16 bytes, at 0.2 ms
+     login incorrect\n
+-Nikhil saw: the call ended after 0.7 ms: K to L 17 bytes in 2 pieces, L to K 58 bytes in 3 pieces
++Nikhil saw: the call ended after 0.4 ms: K to L 17 bytes in 2 pieces, L to K 58 bytes in 3 pieces
+diff --git a/results/raw/ch01-sshd-log.txt b/results/raw/ch01-sshd-log.txt
+index 8a045ab..df2a09b 100644
+--- a/results/raw/ch01-sshd-log.txt
++++ b/results/raw/ch01-sshd-log.txt
+@@ -1,13 +1,13 @@
+ # the lab sshd's log for the three calls above (code/lab/sshd/sshd.log)
+-# macOS 27.2.1, Apple M4 Pro, rustc 1.100.1 (20ddd0171 2026-11-25), OpenSSH_10.5p1, LibreSSL 3.3.6, 2026-12-14
+-Connection from 127.0.0.1 port 52396 on 127.0.0.1 port 2222
+-kex_exchange_identification: Connection closed by remote host [preauth]
+-Connection closed by 127.0.0.1 port 52396 [preauth]
+-Connection from 127.0.0.1 port 52397 on 127.0.0.1 port 2222
+-debug1: Remote protocol version 2.0, remote software version conch_0.1 [preauth]
+-debug1: compat_banner: no match: conch_0.1 [preauth]
+-Connection closed by 127.0.0.1 port 52397 [preauth]
+-Connection from 127.0.0.1 port 52399 on 127.0.0.1 port 2222
+-debug1: Remote protocol version 2.0, remote software version conch_0.1 [preauth]
+-debug1: compat_banner: no match: conch_0.1 [preauth]
+-Connection closed by 127.0.0.1 port 52399 [preauth]
++# Ubuntu 26.04 LTS, aarch64, rustc 1.100.1 (20ddd0171 2026-11-25), OpenSSH_10.2p1 Ubuntu-2ubuntu3.8, OpenSSL 3.5.5 27 Jan 2026, 2026-12-14
++Connection from 127.0.0.1 port 58168 on 127.0.0.1 port 2222 rdomain ""
++kex_exchange_identification: Connection closed by remote host
++Connection closed by 127.0.0.1 port 58168
++Connection from 127.0.0.1 port 58182 on 127.0.0.1 port 2222 rdomain ""
++debug1: Remote protocol version 2.0, remote software version conch_0.1
++debug1: compat_banner: no match: conch_0.1
++Connection closed by 127.0.0.1 port 58182 [preauth]
++Connection from 127.0.0.1 port 58192 on 127.0.0.1 port 2222 rdomain ""
++debug1: Remote protocol version 2.0, remote software version conch_0.1
++debug1: compat_banner: no match: conch_0.1
++Connection closed by 127.0.0.1 port 58192 [preauth]
+diff --git a/results/raw/ch01-test.txt b/results/raw/ch01-test.txt
+index 7d857a3..664c553 100644
+--- a/results/raw/ch01-test.txt
++++ b/results/raw/ch01-test.txt
+@@ -1,7 +1,7 @@
+ # cargo test -q -p conch
+-# macOS 27.2.1, Apple M4 Pro, rustc 1.100.1 (20ddd0171 2026-11-25), OpenSSH_10.5p1, LibreSSL 3.3.6, 2026-12-14
++# Ubuntu 26.04 LTS, aarch64, rustc 1.100.1 (20ddd0171 2026-11-25), OpenSSH_10.2p1 Ubuntu-2ubuntu3.8, OpenSSL 3.5.5 27 Jan 2026, 2026-12-14
+ running 26 tests
+-test result: ok. 25 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 1.37s
++test result: ok. 25 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 1.49s
+ running 0 tests
+ test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+ running 0 tests
+diff --git a/results/raw/ch01-tuesday-box.txt b/results/raw/ch01-tuesday-box.txt
+index f38de75..4cbb28c 100644
+--- a/results/raw/ch01-tuesday-box.txt
++++ b/results/raw/ch01-tuesday-box.txt
+@@ -1,4 +1,4 @@
+ # cargo run -q --release -- plain serve --password doodh-1512
+-# macOS 27.2.1, Apple M4 Pro, rustc 1.100.1 (20ddd0171 2026-11-25), OpenSSH_10.5p1, LibreSSL 3.3.6, 2026-12-14
++# Ubuntu 26.04 LTS, aarch64, rustc 1.100.1 (20ddd0171 2026-11-25), OpenSSH_10.2p1 Ubuntu-2ubuntu3.8, OpenSSL 3.5.5 27 Jan 2026, 2026-12-14
+ plain: the Sanwer box, listening on 127.0.0.1:2201, folder ch01-what-nikhil-sees/sanwer, one account: kavya
+-plain: call from 127.0.0.1:52390: kavya logged in, ran `cat ledger-2026-12-14.csv`, sent 1832 bytes
++plain: call from 127.0.0.1:58020: kavya logged in, ran `cat ledger-2026-12-14.csv`, sent 1832 bytes
+diff --git a/results/raw/ch01-tuesday-kavya.txt b/results/raw/ch01-tuesday-kavya.txt
+index dc2f1d5..6c47e14 100644
+--- a/results/raw/ch01-tuesday-kavya.txt
++++ b/results/raw/ch01-tuesday-kavya.txt
+@@ -1,5 +1,5 @@
+ # cargo run -q --release -- plain run --port 2230 --user kavya --password doodh-1512 cat ledger-2026-12-14.csv
+-# macOS 27.2.1, Apple M4 Pro, rustc 1.100.1 (20ddd0171 2026-11-25), OpenSSH_10.5p1, LibreSSL 3.3.6, 2026-12-14
++# Ubuntu 26.04 LTS, aarch64, rustc 1.100.1 (20ddd0171 2026-11-25), OpenSSH_10.2p1 Ubuntu-2ubuntu3.8, OpenSSL 3.5.5 27 Jan 2026, 2026-12-14
+ # Sanwer collection centre, morning milk, Monday 2026-12-14
+ slip,farmer,litres,fat %,rate (Rs/litre),amount (Rs)
+ 1,Ramkali Choudhary,7.3,5.9,53.10,387.63
+diff --git a/results/raw/ch01-tuesday-tap.txt b/results/raw/ch01-tuesday-tap.txt
+index 0f96819..4182ffa 100644
+--- a/results/raw/ch01-tuesday-tap.txt
++++ b/results/raw/ch01-tuesday-tap.txt
+@@ -1,21 +1,21 @@
+ # cargo run -q --release -- plain tap
+-# macOS 27.2.1, Apple M4 Pro, rustc 1.100.1 (20ddd0171 2026-11-25), OpenSSH_10.5p1, LibreSSL 3.3.6, 2026-12-14
++# Ubuntu 26.04 LTS, aarch64, rustc 1.100.1 (20ddd0171 2026-11-25), OpenSSH_10.2p1 Ubuntu-2ubuntu3.8, OpenSSL 3.5.5 27 Jan 2026, 2026-12-14
+ tap: Nikhil's shop, listening on 127.0.0.1:2230, passing calls on to 127.0.0.1:2201
+-Nikhil saw: a call from 127.0.0.1:52389 to 127.0.0.1:2230, passed on to 127.0.0.1:2201
++Nikhil saw: a call from 127.0.0.1:54898 to 127.0.0.1:2230, passed on to 127.0.0.1:2201
+ Nikhil saw: L to K, 32 bytes, at 0.1 ms
+     Sanwer collection centre\n
+     login: 
+-Nikhil saw: K to L, 6 bytes, at 0.2 ms
++Nikhil saw: K to L, 6 bytes, at 0.1 ms
+     kavya\n
+-Nikhil saw: L to K, 10 bytes, at 0.3 ms
++Nikhil saw: L to K, 10 bytes, at 0.1 ms
+     password: 
+-Nikhil saw: K to L, 11 bytes, at 0.4 ms
++Nikhil saw: K to L, 11 bytes, at 0.2 ms
+     doodh-1512\n
+-Nikhil saw: L to K, 2 bytes, at 0.5 ms
++Nikhil saw: L to K, 2 bytes, at 0.2 ms
+     $ 
+-Nikhil saw: K to L, 26 bytes, at 0.6 ms
++Nikhil saw: K to L, 26 bytes, at 0.3 ms
+     cat ledger-2026-12-14.csv\n
+-Nikhil saw: L to K, 1832 bytes, at 15.1 ms
++Nikhil saw: L to K, 1832 bytes, at 1.6 ms
+     # Sanwer collection centre, morning milk, Monday 2026-12-14\n
+     slip,farmer,litres,fat %,rate (Rs/litre),amount (Rs)\n
+     1,Ramkali Choudhary,7.3,5.9,53.10,387.63\n
+@@ -60,4 +60,4 @@ Nikhil saw: L to K, 1832 bytes, at 15.1 ms
+     40,Chhaganlal Chouhan,6.1,4.1,36.90,225.09\n
+     41,Savitri bai Panwar,8.4,6.0,54.00,453.60\n
+     total,41 farmers,356.1,,,16573.32\n
+-Nikhil saw: the call ended after 15.2 ms: K to L 43 bytes in 3 pieces, L to K 1876 bytes in 4 pieces
++Nikhil saw: the call ended after 1.8 ms: K to L 43 bytes in 3 pieces, L to K 1876 bytes in 4 pieces
+diff --git a/results/raw/ch01-version.txt b/results/raw/ch01-version.txt
+index d5745a9..38e8373 100644
+--- a/results/raw/ch01-version.txt
++++ b/results/raw/ch01-version.txt
+@@ -1,3 +1,3 @@
+ # cargo run -q --release -- --version
+-# macOS 27.2.1, Apple M4 Pro, rustc 1.100.1 (20ddd0171 2026-11-25), OpenSSH_10.5p1, LibreSSL 3.3.6, 2026-12-14
++# Ubuntu 26.04 LTS, aarch64, rustc 1.100.1 (20ddd0171 2026-11-25), OpenSSH_10.2p1 Ubuntu-2ubuntu3.8, OpenSSL 3.5.5 27 Jan 2026, 2026-12-14
+ conch 0.1.0

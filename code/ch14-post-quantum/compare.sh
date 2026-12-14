@@ -18,8 +18,8 @@
 # The build is chapter 3's: if code/lab/out/ch03/ already holds it, this
 # script uses it; otherwise it downloads openssh-10.5p1.tar.gz (2.3 MB)
 # into code/lab/cache/, checks its SHA-256 against the release notes and
-# builds sshd, sshd-session and sshd-auth in code/lab/out/ch14/ (about a
-# minute with two jobs; it needs a C compiler, which Rust's linker
+# builds sshd, sshd-session and sshd-auth in code/lab/out/ch14/ (about one
+# to two minutes with two jobs; it needs a C compiler, which Rust's linker
 # already uses). Nothing is installed; nothing touches ~/.ssh. The sshd's
 # host key is a TEST key made here.
 set -e
@@ -56,7 +56,7 @@ print(base64.b64encode(hashlib.sha256(open(sys.argv[1],"rb").read()).digest()).d
     echo "compare: $VERSION.tar.gz has SHA-256 $GOT, not $SUM" >&2
     exit 1
   fi
-  echo "compare: building $VERSION with DEBUG_KEX and DEBUG_KEXECDH (about a minute)"
+  echo "compare: building $VERSION with DEBUG_KEX and DEBUG_KEXECDH (about one to two minutes)"
   rm -rf "$SRC"
   tar -xzf "$CACHE_DIR/$VERSION.tar.gz" -C "$W"
   (cd "$SRC" &&

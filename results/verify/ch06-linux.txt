@@ -1,0 +1,52 @@
+# Linux, chapter 6 at tag ch06 (f32de53), 2026-12-14: the lab VM conch-lab, made fresh on 2026-12-14 (Lima 2.2.0, vz, 2 CPUs, 2 GiB): Ubuntu 26.04 LTS aarch64, kernel 7.0.0-28-generic, Rust 1.100.1, Python 3.14.4, OpenSSH_10.2p1 Ubuntu-2ubuntu3.8 with OpenSSL 3.5.5, git 2.53.0
+# A clone from a git bundle on the VM's own disk: sh code/tools/conch-check.sh, byhand.py with and without
+# --answers, then the chapter's run.sh in full.
+# run.sh is the Mac's, against this VM (results/verify/ch06-mac.txt); here, README steps 3 to 10 typed in
+# the VM itself, against its own PAM sshd on 2250 and the lab sshd.
+
+=== ch06 13:23:36
+tag f32de53 verify: Linux fixes from the fresh lab VM (side commit for the tag ch06)
+--- conch-check
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+conch: builds clean, no dependency the book does not allow (rustc 1.100.1 (20ddd0171 2026-11-25))
+conch-check exit 0 (4 s); tests: 154
+--- byhand
+byhand python3 3.14.4: identical
+byhand without --answers: no answers (54 lines)
+--- ch06 README steps on Linux
+lab-sshd: running on 127.0.0.1:2222 (pid 121330), OpenSSH_10.2p1 Ubuntu-2ubuntu3.8, OpenSSL 3.5.5 27 Jan 2026
+lab-sshd: try: ssh -F code/lab/sshd/ssh_config lab uname -a
+# step 3
+   opened: type 7 (EXT_INFO), 3 extensions
+   opened: type 6 (SERVICE_ACCEPT), service "ssh-userauth"
+   opened: the box takes publickey, password, keyboard-interactive; partial success no
+   on the wire      92 bytes: 76 sealed + 16 of tag
+   opened: type 52 (USERAUTH_SUCCESS)
+Logged in as "lakhan" at +133 ms.
+# step 4
+Logged in as "lakhan" at +126 ms.
+Logged in as "lakhan" at +132 ms.
+# step 5
+Accepted password for lakhan from 127.0.0.1 port N ssh2
+Accepted password for lakhan from 127.0.0.1 port N ssh2
+Accepted password for lakhan from 127.0.0.1 port N ssh2
+# step 6
+00000000: 6f70 656e 7373 682d 6b65 792d 7631 0000  openssh-key-v1..
+# step 7
+conch: error: lab/out/ch06/locked_ed25519: the key is locked with a passphrase (bcrypt, 24 rounds, then aes256-ctr); conch opens only keys made with -N ''
+# step 8
+Logged in as "<you>" at +104 ms.
+# step 9
+conch: error: the box said no (type 51); methods that can continue: publickey
+# step 10
+Accepted publickey for <you> from 127.0.0.1 port N ssh2: ED25519 SHA256:7eZ7seqJ8NfA6J4S+Xzj5n1nL4q0vczrXRVOPDBQ+qA
+Failed publickey for <you> from 127.0.0.1 port N ssh2: ED25519 SHA256:7eZ7seqJ8NfA6J4S+Xzj5n1nL4q0vczrXRVOPDBQ+qA
+lab-sshd: stopped
+ch06 README steps exit 0
+--- after
+no listener on 2200-2299 but the PAM sshd's 2250
+lab-sshd: not running (its port: 2222)
+results files changed: 0; untracked: 0
+VM disk free after ch06: 2.9G
+=== ch06 done 13:23:44

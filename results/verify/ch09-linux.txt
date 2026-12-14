@@ -1,0 +1,696 @@
+# Linux, chapter 9 at tag ch09 (54c6312), 2026-12-14: the lab VM conch-lab, made fresh on 2026-12-14 (Lima 2.2.0, vz, 2 CPUs, 2 GiB): Ubuntu 26.04 LTS aarch64, kernel 7.0.0-28-generic, Rust 1.100.1, Python 3.14.4, OpenSSH_10.2p1 Ubuntu-2ubuntu3.8 with OpenSSL 3.5.5, git 2.53.0
+# A clone from a git bundle on the VM's own disk: sh code/tools/conch-check.sh, byhand.py with and without
+# --answers, then the chapter's run.sh in full.
+
+=== ch09 13:24:32
+tag 54c6312 verify: Linux fixes from the fresh lab VM (side commit for the tag ch09)
+--- conch-check
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+conch: builds clean, no dependency the book does not allow (rustc 1.100.1 (20ddd0171 2026-11-25))
+conch-check exit 0 (5 s); tests: 170
+--- byhand
+byhand python3 3.14.4: identical
+byhand without --answers: no answers (54 lines)
+--- run.sh
+ch09: all runs match the book (results/raw/ch09-*.txt)
+run.sh exit 0 (14 s)
+--- after
+no listener on 2200-2299 but the PAM sshd's 2250
+lab-sshd: not running (its port: 2222)
+results files changed: 13; untracked: 0
+VM disk free after ch09: 2.9G
+=== ch09 done 13:24:51
+
+# run.sh, its last lines:
+ch09: all runs match the book (results/raw/ch09-*.txt)
+
+# results/raw files run.sh rewrote, against the tag's copies (git diff; header lines, timings,
+# values the system picks, and what Ubuntu's OpenSSH 10.2p1 and Linux print differently):
+diff --git a/results/raw/ch09-byhand.txt b/results/raw/ch09-byhand.txt
+index 4b63ff3..88ee145 100644
+--- a/results/raw/ch09-byhand.txt
++++ b/results/raw/ch09-byhand.txt
+@@ -1,5 +1,5 @@
+-# python3 code/ch09-server/byhand.py --answers (Python 3.15.2)
+-# macOS 27.2.1, Apple M4 Pro, rustc 1.100.1 (20ddd0171 2026-11-25), OpenSSH_10.5p1, LibreSSL 3.3.6, 2026-12-14
++# python3 code/ch09-server/byhand.py --answers (Python 3.14.4)
++# Ubuntu 26.04 LTS, aarch64, rustc 1.100.1 (20ddd0171 2026-11-25), OpenSSH_10.2p1 Ubuntu-2ubuntu3.8, OpenSSL 3.5.5 27 Jan 2026, 2026-12-14
+ §9.2 version line: 17 letters + CR LF = 19 bytes
+ §9.2 the box's KEXINIT is chapter 2's: 168 bytes; Kavya's has ",ext-info-c" (11 bytes) more: 176
+ §9.2 in clear from the box before the reply: 19 + 168 = 187 bytes
+diff --git a/results/raw/ch09-conch-server.txt b/results/raw/ch09-conch-server.txt
+index 5cdd62d..5e76e38 100644
+--- a/results/raw/ch09-conch-server.txt
++++ b/results/raw/ch09-conch-server.txt
+@@ -1,7 +1,7 @@
+ # the log conch-server wrote in that run (server.log)
+-# macOS 27.2.1, Apple M4 Pro, rustc 1.100.1 (20ddd0171 2026-11-25), OpenSSH_10.5p1, LibreSSL 3.3.6, 2026-12-14
+-conch-server 0.9.0: the Sanwer box, listening on 127.0.0.1:..., as <you> (uid 501, shell /bin/zsh)
+-host key SHA256:y4kr/RGF3ah59EW/OTTrIxFnpxtVGbd9RIJBhNx2YLo (lab/out/ch09/host_ed25519)
++# Ubuntu 26.04 LTS, aarch64, rustc 1.100.1 (20ddd0171 2026-11-25), OpenSSH_10.2p1 Ubuntu-2ubuntu3.8, OpenSSL 3.5.5 27 Jan 2026, 2026-12-14
++conch-server 0.9.0: the Sanwer box, listening on 127.0.0.1:..., as <you> (uid 501, shell /bin/bash)
++host key SHA256:0g91FRYGU5AG1OSM7BIlZCvVEq64tFQpBpMmc4R2eO8 (lab/out/ch09/host_ed25519)
+ authorized_keys: 2 key(s) for <you> (lab/out/ch09/authorized_keys)
+ Connection from 127.0.0.1 port ... on 127.0.0.1 port ...
+ (-> the box sends, <- the box receives)
+@@ -11,37 +11,37 @@ Connection from 127.0.0.1 port ... on 127.0.0.1 port ...
+   <- #0   176 bytes  type 20 (KEXINIT)
+   agreed: curve25519-sha256, ssh-ed25519, chacha20-poly1305@openssh.com
+   <- #1    48 bytes  type 30 (KEX_ECDH_INIT)
+-  K, first byte 84, hashed as 37 bytes (an mpint); H ad 47 b5 52 23 a0 a4 10...
+-  H signed with the host key SHA256:y4kr/RGF3ah59EW/OTTrIxFnpxtVGbd9RIJBhNx2YLo
++  K, first byte 97, hashed as 37 bytes (an mpint); H 86 33 2f ac 9f ee 8e 04...
++  H signed with the host key SHA256:0g91FRYGU5AG1OSM7BIlZCvVEq64tFQpBpMmc4R2eO8
+   -> #1   192 bytes  type 31 (KEX_ECDH_REPLY)
+   -> #2    16 bytes  type 21 (NEWKEYS)
+   <- #2    16 bytes  type 21 (NEWKEYS)
+   <- #3    44 bytes  type 5 (SERVICE_REQUEST) "ssh-userauth"
+   -> #3    44 bytes  type 6 (SERVICE_ACCEPT)
+   <- #4   228 bytes  type 50 (USERAUTH_REQUEST): "<you>", "publickey", signed
+-Accepted publickey for <you> from 127.0.0.1 port ... ssh-ed25519 SHA256:awT8F3nMh9qUIHSfw/77yZcniAaUCaiTagxfIUe2CoE
++Accepted publickey for <you> from 127.0.0.1 port ... ssh-ed25519 SHA256:7eZ7seqJ8NfA6J4S+Xzj5n1nL4q0vczrXRVOPDBQ+qA
+   -> #4    28 bytes  type 52 (USERAUTH_SUCCESS)
+ <- type 90 (CHANNEL_OPEN): "session", Kavya's channel 0, window 2097152, max packet 32768
+-   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 52 bytes, sealed, packet 5, at +2 ms
++   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 52 bytes, sealed, packet 5, at +43 ms
+ -> type 91 (CHANNEL_OPEN_CONFIRMATION): Kavya's channel 0 is the box's channel 0, window 2097152, max packet 32768
+-   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 44 bytes, sealed, packet 5, at +2 ms
++   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 44 bytes, sealed, packet 5, at +43 ms
+ <- type 98 (CHANNEL_REQUEST): the box's channel 0, "exec", want reply yes, "cat <code folder>/ch01-what-nikhil-sees/sanwer/ledger-2026-12-14.csv"
+-   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 140 bytes, sealed, packet 6, at +2 ms
++   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 132 bytes, sealed, packet 6, at +43 ms
+ Starting session: command "cat <code folder>/ch01-what-nikhil-sees/sanwer/ledger-2026-12-14.csv" for <you>
+ -> type 99 (CHANNEL_SUCCESS): Kavya's channel 0: yes
+-   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 36 bytes, sealed, packet 6, at +3 ms
++   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 36 bytes, sealed, packet 6, at +44 ms
+ <- type 96 (CHANNEL_EOF): the box's channel 0
+-   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 36 bytes, sealed, packet 7, at +3 ms
++   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 36 bytes, sealed, packet 7, at +44 ms
+ -> type 94 (CHANNEL_DATA): Kavya's channel 0, 1832 bytes
+-   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 1868 bytes, sealed, packet 7, at +9 ms
++   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 1868 bytes, sealed, packet 7, at +45 ms
+ -> type 96 (CHANNEL_EOF): Kavya's channel 0
+-   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 36 bytes, sealed, packet 8, at +9 ms
++   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 36 bytes, sealed, packet 8, at +45 ms
+ -> type 98 (CHANNEL_REQUEST): Kavya's channel 0, "exit-status", want reply no, status 0
+-   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 52 bytes, sealed, packet 9, at +9 ms
++   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 52 bytes, sealed, packet 9, at +45 ms
+ -> type 97 (CHANNEL_CLOSE): Kavya's channel 0
+-   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 36 bytes, sealed, packet 10, at +9 ms
++   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 36 bytes, sealed, packet 10, at +45 ms
+ <- type 97 (CHANNEL_CLOSE): the box's channel 0
+-   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 36 bytes, sealed, packet 8, at +9 ms
++   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 36 bytes, sealed, packet 8, at +88 ms
+ <- type 1 (DISCONNECT): reason 11, "done"
+-   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 44 bytes, sealed, packet 9, at +9 ms
+-the box closes the connection at +10 ms
++   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 44 bytes, sealed, packet 9, at +88 ms
++the box closes the connection at +88 ms
+diff --git a/results/raw/ch09-conch.txt b/results/raw/ch09-conch.txt
+index c00ced1..f350cbf 100644
+--- a/results/raw/ch09-conch.txt
++++ b/results/raw/ch09-conch.txt
+@@ -1,5 +1,5 @@
+ # CONCH_SEED=20261214 cargo run -q --release -- exec --log --known-hosts lab/out/ch09/known_hosts -i lab/sshd/kavya_ed25519 -p 2223 127.0.0.1 cat $PWD/ch01-what-nikhil-sees/sanwer/ledger-2026-12-14.csv >ledger.csv 2>conch.log; cmp ledger.csv ch01-what-nikhil-sees/sanwer/ledger-2026-12-14.csv && echo same
+-# macOS 27.2.1, Apple M4 Pro, rustc 1.100.1 (20ddd0171 2026-11-25), OpenSSH_10.5p1, LibreSSL 3.3.6, 2026-12-14
++# Ubuntu 26.04 LTS, aarch64, rustc 1.100.1 (20ddd0171 2026-11-25), OpenSSH_10.2p1 Ubuntu-2ubuntu3.8, OpenSSL 3.5.5 27 Jan 2026, 2026-12-14
+ same
+ # cat conch.log
+ conch 0.9.0 exec: 127.0.0.1:... to 127.0.0.1:... (random bytes from CONCH_SEED)
+@@ -16,31 +16,31 @@ The login (chapters 1 to 6), one line a packet:
+   <- #3    44 bytes  type 6 (SERVICE_ACCEPT)
+   -> #4   228 bytes  type 50 (USERAUTH_REQUEST)
+   <- #4    28 bytes  type 52 (USERAUTH_SUCCESS)
+-Logged in as "<you>" at +2 ms.
++Logged in as "<you>" at +43 ms.
+ 
+ The channels (RFC 4254):
+ -> type 90 (CHANNEL_OPEN): "session", Kavya's channel 0, window 2097152, max packet 32768
+-   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 52 bytes, sealed, packet 5, at +2 ms
++   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 52 bytes, sealed, packet 5, at +43 ms
+ <- type 91 (CHANNEL_OPEN_CONFIRMATION): Kavya's channel 0 is the box's channel 0, window 2097152, max packet 32768
+-   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 44 bytes, sealed, packet 5, at +2 ms
++   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 44 bytes, sealed, packet 5, at +43 ms
+ -> type 98 (CHANNEL_REQUEST): the box's channel 0, "exec", want reply yes, "cat <code folder>/ch01-what-nikhil-sees/sanwer/ledger-2026-12-14.csv"
+-   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 140 bytes, sealed, packet 6, at +2 ms
++   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 132 bytes, sealed, packet 6, at +43 ms
+ <- type 99 (CHANNEL_SUCCESS): Kavya's channel 0: the command runs
+-   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 36 bytes, sealed, packet 6, at +3 ms
++   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 36 bytes, sealed, packet 6, at +44 ms
+ -> type 96 (CHANNEL_EOF): the box's channel 0
+-   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 36 bytes, sealed, packet 7, at +3 ms
++   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 36 bytes, sealed, packet 7, at +44 ms
+ <- type 94 (CHANNEL_DATA): Kavya's channel 0, 1832 bytes of standard output
+-   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 1868 bytes, sealed, packet 7, at +9 ms
++   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 1868 bytes, sealed, packet 7, at +45 ms
+    window left for the box to fill: 2095320
+ <- type 96 (CHANNEL_EOF): Kavya's channel 0
+-   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 36 bytes, sealed, packet 8, at +9 ms
++   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 36 bytes, sealed, packet 8, at +87 ms
+ <- type 98 (CHANNEL_REQUEST): Kavya's channel 0, "exit-status", want reply no, status 0
+-   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 52 bytes, sealed, packet 9, at +9 ms
++   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 52 bytes, sealed, packet 9, at +87 ms
+ <- type 97 (CHANNEL_CLOSE): Kavya's channel 0
+-   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 36 bytes, sealed, packet 10, at +9 ms
++   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 36 bytes, sealed, packet 10, at +87 ms
+ -> type 97 (CHANNEL_CLOSE): the box's channel 0
+-   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 36 bytes, sealed, packet 8, at +10 ms
++   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 36 bytes, sealed, packet 8, at +88 ms
+ -> type 1 (DISCONNECT), reason 11
+-   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 44 bytes, sealed, packet 9, at +10 ms
++   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 44 bytes, sealed, packet 9, at +88 ms
+ 
+-conch hangs up at +10 ms.
++conch hangs up at +88 ms.
+diff --git a/results/raw/ch09-debian.txt b/results/raw/ch09-debian.txt
+index 16ad265..67b6b76 100644
+--- a/results/raw/ch09-debian.txt
++++ b/results/raw/ch09-debian.txt
+@@ -1,15 +1,15 @@
+ # cargo run -q --release -- keygen -f lab/out/ch09/dhruv_host --weak-pid 23517 -C sanwer-box
+-# macOS 27.2.1, Apple M4 Pro, rustc 1.100.1 (20ddd0171 2026-11-25), OpenSSH_10.5p1, LibreSSL 3.3.6, 2026-12-14
++# Ubuntu 26.04 LTS, aarch64, rustc 1.100.1 (20ddd0171 2026-11-25), OpenSSH_10.2p1 Ubuntu-2ubuntu3.8, OpenSSL 3.5.5 27 Jan 2026, 2026-12-14
+ seed: Dhruv's way: 32 bytes from a generator started at process id 23517
+ private key: lab/out/ch09/dhruv_host (399 bytes, only you can read it)
+ public key:  lab/out/ch09/dhruv_host.pub (92 bytes)
+ The key fingerprint is SHA256:7TXLE9rwqho13jhKe7Xuf533G4ayOtr2eBvY39SZEFk
+ # cargo run -q --release -- keysearch lab/out/ch09/dhruv_host.pub --save lab/out/ch09/found
+ looking for SHA256:7TXLE9rwqho13jhKe7Xuf533G4ayOtr2eBvY39SZEFk
+-found it: process id 23517, after 23517 keys, in 2359 ms
++found it: process id 23517, after 23517 keys, in 2379 ms
+ its private key's seed: cd 5c ae 28 23 4c 27 d8...
+ the private key, rebuilt: lab/out/ch09/found (and lab/out/ch09/found.pub)
+-keys tried per second: 9969
++keys tried per second: 9885
+ # ssh-keygen -y -f lab/out/ch09/found; cut -d ' ' -f 2 lab/out/ch09/dhruv_host.pub
+ ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIFQfq3RomX+7IbKa+WOW1BAyy5SI+U3qXhVBchNPAjWH found by Nikhil
+ AAAAC3NzaC1lZDI1NTE5AAAAIFQfq3RomX+7IbKa+WOW1BAyy5SI+U3qXhVBchNPAjWH
+diff --git a/results/raw/ch09-exec-server.txt b/results/raw/ch09-exec-server.txt
+index ff387ec..d770ec6 100644
+--- a/results/raw/ch09-exec-server.txt
++++ b/results/raw/ch09-exec-server.txt
+@@ -1,51 +1,51 @@
+ # cargo run -q --release -- server --log --host-key lab/out/ch09/host_ed25519 --authorized-keys lab/out/ch09/authorized_keys 2>server.log (the log of that login)
+-# macOS 27.2.1, Apple M4 Pro, rustc 1.100.1 (20ddd0171 2026-11-25), OpenSSH_10.5p1, LibreSSL 3.3.6, 2026-12-14
+-conch-server 0.9.0: the Sanwer box, listening on 127.0.0.1:..., as <you> (uid 501, shell /bin/zsh)
+-host key SHA256:y4kr/RGF3ah59EW/OTTrIxFnpxtVGbd9RIJBhNx2YLo (lab/out/ch09/host_ed25519)
++# Ubuntu 26.04 LTS, aarch64, rustc 1.100.1 (20ddd0171 2026-11-25), OpenSSH_10.2p1 Ubuntu-2ubuntu3.8, OpenSSL 3.5.5 27 Jan 2026, 2026-12-14
++conch-server 0.9.0: the Sanwer box, listening on 127.0.0.1:..., as <you> (uid 501, shell /bin/bash)
++host key SHA256:0g91FRYGU5AG1OSM7BIlZCvVEq64tFQpBpMmc4R2eO8 (lab/out/ch09/host_ed25519)
+ authorized_keys: 2 key(s) for <you> (lab/out/ch09/authorized_keys)
+ Connection from 127.0.0.1 port ... on 127.0.0.1 port ...
+ (-> the box sends, <- the box receives)
+   ->       19 bytes  version line SSH-2.0-conch_0.9
+-  <-       22 bytes  version line SSH-2.0-OpenSSH_10.5
++  <-       42 bytes  version line SSH-2.0-OpenSSH_10.2p1 Ubuntu-2ubuntu3.8
+   -> #0   168 bytes  type 20 (KEXINIT)
+-  <- #0  1672 bytes  type 20 (KEXINIT)
++  <- #0  1568 bytes  type 20 (KEXINIT)
+   agreed: curve25519-sha256, ssh-ed25519, chacha20-poly1305@openssh.com
+   <- #1    48 bytes  type 30 (KEX_ECDH_INIT)
+-  K, first byte 2e, hashed as 36 bytes (an mpint); H 7c 70 9f 99 af 74 ce 2a...
+-  H signed with the host key SHA256:y4kr/RGF3ah59EW/OTTrIxFnpxtVGbd9RIJBhNx2YLo
++  K, first byte 8e, hashed as 37 bytes (an mpint); H aa 4a 82 6f 5b 16 70 d1...
++  H signed with the host key SHA256:0g91FRYGU5AG1OSM7BIlZCvVEq64tFQpBpMmc4R2eO8
+   -> #1   192 bytes  type 31 (KEX_ECDH_REPLY)
+   -> #2    16 bytes  type 21 (NEWKEYS)
+   <- #2    16 bytes  type 21 (NEWKEYS)
+   <- #3    44 bytes  type 5 (SERVICE_REQUEST) "ssh-userauth"
+   -> #3    44 bytes  type 6 (SERVICE_ACCEPT)
+-  <- #4    68 bytes  type 50 (USERAUTH_REQUEST): "<you>", "none"
++  <- #4    60 bytes  type 50 (USERAUTH_REQUEST): "<you>", "none"
+   -> #4    44 bytes  type 51 (USERAUTH_FAILURE): publickey (the only method here)
+   <- #5   140 bytes  type 50 (USERAUTH_REQUEST): "<you>", "publickey", no signature: may this key log in?
+   -> #5   100 bytes  type 60 (USERAUTH_PK_OK): yes, line 1 of authorized_keys
+   <- #6   228 bytes  type 50 (USERAUTH_REQUEST): "<you>", "publickey", signed
+-Accepted publickey for <you> from 127.0.0.1 port ... ssh-ed25519 SHA256:we4bEKUrS3ozTc6Fco9Zkh2HMJXZo8aSnFN2jYTTMZA
++Accepted publickey for <you> from 127.0.0.1 port ... ssh-ed25519 SHA256:5oPghjPK1+CC3m5dCZNasT9aUJ3GRq0Dn9EmKgO/ecU
+   -> #6    28 bytes  type 52 (USERAUTH_SUCCESS)
+ <- type 90 (CHANNEL_OPEN): "session", Kavya's channel 0, window 2097152, max packet 32768
+-   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 52 bytes, sealed, packet 7, at +5 ms
++   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 52 bytes, sealed, packet 7, at +49 ms
+ -> type 91 (CHANNEL_OPEN_CONFIRMATION): Kavya's channel 0 is the box's channel 0, window 2097152, max packet 32768
+-   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 44 bytes, sealed, packet 7, at +5 ms
++   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 44 bytes, sealed, packet 7, at +49 ms
+ <- type 98 (CHANNEL_REQUEST): the box's channel 0, "exec", want reply yes, "uname -sm"
+-   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 52 bytes, sealed, packet 8, at +5 ms
++   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 52 bytes, sealed, packet 8, at +49 ms
+ Starting session: command "uname -sm" for <you>
+ -> type 99 (CHANNEL_SUCCESS): Kavya's channel 0: yes
+-   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 36 bytes, sealed, packet 8, at +6 ms
++   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 36 bytes, sealed, packet 8, at +49 ms
+ <- type 96 (CHANNEL_EOF): the box's channel 0
+-   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 36 bytes, sealed, packet 9, at +6 ms
+--> type 94 (CHANNEL_DATA): Kavya's channel 0, 13 bytes
+-   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 52 bytes, sealed, packet 9, at +12 ms
++   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 36 bytes, sealed, packet 9, at +49 ms
++-> type 94 (CHANNEL_DATA): Kavya's channel 0, 14 bytes
++   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 52 bytes, sealed, packet 9, at +51 ms
+ -> type 96 (CHANNEL_EOF): Kavya's channel 0
+-   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 36 bytes, sealed, packet 10, at +12 ms
++   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 36 bytes, sealed, packet 10, at +51 ms
+ -> type 98 (CHANNEL_REQUEST): Kavya's channel 0, "exit-status", want reply no, status 0
+-   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 52 bytes, sealed, packet 11, at +12 ms
++   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 52 bytes, sealed, packet 11, at +51 ms
+ -> type 97 (CHANNEL_CLOSE): Kavya's channel 0
+-   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 36 bytes, sealed, packet 12, at +12 ms
++   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 36 bytes, sealed, packet 12, at +51 ms
+ <- type 97 (CHANNEL_CLOSE): the box's channel 0
+-   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 36 bytes, sealed, packet 10, at +12 ms
++   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 36 bytes, sealed, packet 10, at +91 ms
+ <- type 1 (DISCONNECT): reason 11, "disconnected by user"
+-   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 60 bytes, sealed, packet 11, at +12 ms
+-the box closes the connection at +12 ms
++   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 60 bytes, sealed, packet 11, at +91 ms
++the box closes the connection at +91 ms
+diff --git a/results/raw/ch09-exec.txt b/results/raw/ch09-exec.txt
+index ca5211c..3d32705 100644
+--- a/results/raw/ch09-exec.txt
++++ b/results/raw/ch09-exec.txt
+@@ -1,13 +1,13 @@
+ # ssh -v -F lab/sshd/ssh_config -o UserKnownHostsFile=lab/out/ch09/known_hosts -p 2223 lab uname -sm 2>ssh-v.txt
+-# macOS 27.2.1, Apple M4 Pro, rustc 1.100.1 (20ddd0171 2026-11-25), OpenSSH_10.5p1, LibreSSL 3.3.6, 2026-12-14
+-Darwin arm64
++# Ubuntu 26.04 LTS, aarch64, rustc 1.100.1 (20ddd0171 2026-11-25), OpenSSH_10.2p1 Ubuntu-2ubuntu3.8, OpenSSL 3.5.5 27 Jan 2026, 2026-12-14
++Linux aarch64
+ # grep -E 'remote software|kex: |Server host key|is known|WARNING|Authenticated|Exit status' ssh-v.txt
+ debug1: Remote protocol version 2.0, remote software version conch_0.9
+ debug1: kex: algorithm: curve25519-sha256
+ debug1: kex: host key algorithm: ssh-ed25519
+ debug1: kex: server->client cipher: chacha20-poly1305@openssh.com MAC: <implicit> compression: none
+ debug1: kex: client->server cipher: chacha20-poly1305@openssh.com MAC: <implicit> compression: none
+-debug1: Server host key: ssh-ed25519 SHA256:y4kr/RGF3ah59EW/OTTrIxFnpxtVGbd9RIJBhNx2YLo
++debug1: Server host key: ssh-ed25519 SHA256:0g91FRYGU5AG1OSM7BIlZCvVEq64tFQpBpMmc4R2eO8
+ debug1: Host '[127.0.0.1]:2223' is known and matches the ED25519 host key.
+ ** WARNING: connection is not using a post-quantum key exchange algorithm.
+ Authenticated to 127.0.0.1 ([127.0.0.1]:2223) using "publickey".
+diff --git a/results/raw/ch09-impostor.txt b/results/raw/ch09-impostor.txt
+index 100e4b0..e629607 100644
+--- a/results/raw/ch09-impostor.txt
++++ b/results/raw/ch09-impostor.txt
+@@ -1,6 +1,6 @@
+ # ssh -v -F lab/sshd/ssh_config -o UserKnownHostsFile=lab/out/ch09/known_hosts_dhruv -p 2223 lab uname -sm (conch-server started with --host-key lab/out/ch09/found)
+-# macOS 27.2.1, Apple M4 Pro, rustc 1.100.1 (20ddd0171 2026-11-25), OpenSSH_10.5p1, LibreSSL 3.3.6, 2026-12-14
+-Darwin arm64
++# Ubuntu 26.04 LTS, aarch64, rustc 1.100.1 (20ddd0171 2026-11-25), OpenSSH_10.2p1 Ubuntu-2ubuntu3.8, OpenSSL 3.5.5 27 Jan 2026, 2026-12-14
++Linux aarch64
+ # ssh -v said (grep):
+ debug1: Server host key: ssh-ed25519 SHA256:7TXLE9rwqho13jhKe7Xuf533G4ayOtr2eBvY39SZEFk
+ debug1: Host '[127.0.0.1]:2223' is known and matches the ED25519 host key.
+diff --git a/results/raw/ch09-keygen.txt b/results/raw/ch09-keygen.txt
+index dbf7c8a..64efa00 100644
+--- a/results/raw/ch09-keygen.txt
++++ b/results/raw/ch09-keygen.txt
+@@ -1,14 +1,14 @@
+ # cargo run -q --release -- keygen -f lab/out/ch09/host_ed25519 -C sanwer-box && ssh-keygen -lf lab/out/ch09/host_ed25519.pub
+-# macOS 27.2.1, Apple M4 Pro, rustc 1.100.1 (20ddd0171 2026-11-25), OpenSSH_10.5p1, LibreSSL 3.3.6, 2026-12-14
++# Ubuntu 26.04 LTS, aarch64, rustc 1.100.1 (20ddd0171 2026-11-25), OpenSSH_10.2p1 Ubuntu-2ubuntu3.8, OpenSSL 3.5.5 27 Jan 2026, 2026-12-14
+ seed: 32 bytes from the operating system (/dev/urandom)
+ private key: lab/out/ch09/host_ed25519 (399 bytes, only you can read it)
+ public key:  lab/out/ch09/host_ed25519.pub (92 bytes)
+-The key fingerprint is SHA256:y4kr/RGF3ah59EW/OTTrIxFnpxtVGbd9RIJBhNx2YLo
+-256 SHA256:y4kr/RGF3ah59EW/OTTrIxFnpxtVGbd9RIJBhNx2YLo sanwer-box (ED25519)
++The key fingerprint is SHA256:0g91FRYGU5AG1OSM7BIlZCvVEq64tFQpBpMmc4R2eO8
++256 SHA256:0g91FRYGU5AG1OSM7BIlZCvVEq64tFQpBpMmc4R2eO8 sanwer-box (ED25519)
+ # ssh-keygen -y -f lab/out/ch09/host_ed25519 (the public key, from the private file)
+-ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIBFiWDzVuS6qniB2U2UdYV93oWV344mrjpkelKL0tISa sanwer-box
++ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIIvawtkdqoryUd3snFVXll3QrUmzzBezvAX5jABMj2Wl sanwer-box
+ # cat lab/out/ch09/host_ed25519.pub
+-ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIBFiWDzVuS6qniB2U2UdYV93oWV344mrjpkelKL0tISa sanwer-box
++ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIIvawtkdqoryUd3snFVXll3QrUmzzBezvAX5jABMj2Wl sanwer-box
+ # wc -c lab/out/ch09/host_ed25519 lab/out/ch09/host_ed25519.pub
+ 399 lab/out/ch09/host_ed25519
+ 92 lab/out/ch09/host_ed25519.pub
+diff --git a/results/raw/ch09-kstring.txt b/results/raw/ch09-kstring.txt
+index 3d31fbd..f29d31c 100644
+--- a/results/raw/ch09-kstring.txt
++++ b/results/raw/ch09-kstring.txt
+@@ -1,43 +1,43 @@
+ # 20 × ssh -F lab/sshd/ssh_config -o UserKnownHostsFile=lab/out/ch09/known_hosts -p 2223 lab true (conch-server started with --k-as-string)
+-# macOS 27.2.1, Apple M4 Pro, rustc 1.100.1 (20ddd0171 2026-11-25), OpenSSH_10.5p1, LibreSSL 3.3.6, 2026-12-14
++# Ubuntu 26.04 LTS, aarch64, rustc 1.100.1 (20ddd0171 2026-11-25), OpenSSH_10.2p1 Ubuntu-2ubuntu3.8, OpenSSL 3.5.5 27 Jan 2026, 2026-12-14
+ login 1: ok
+ login 2: ssh_dispatch_run_fatal: Connection to 127.0.0.1 port ...: incorrect signature
+ login 3: ok
+ login 4: ssh_dispatch_run_fatal: Connection to 127.0.0.1 port ...: incorrect signature
+ login 5: ok
+ login 6: ok
+-login 7: ok
++login 7: ssh_dispatch_run_fatal: Connection to 127.0.0.1 port ...: incorrect signature
+ login 8: ssh_dispatch_run_fatal: Connection to 127.0.0.1 port ...: incorrect signature
+ login 9: ssh_dispatch_run_fatal: Connection to 127.0.0.1 port ...: incorrect signature
+ login 10: ok
+ login 11: ok
+-login 12: ssh_dispatch_run_fatal: Connection to 127.0.0.1 port ...: incorrect signature
+-login 13: ok
+-login 14: ssh_dispatch_run_fatal: Connection to 127.0.0.1 port ...: incorrect signature
++login 12: ok
++login 13: ssh_dispatch_run_fatal: Connection to 127.0.0.1 port ...: incorrect signature
++login 14: ok
+ login 15: ssh_dispatch_run_fatal: Connection to 127.0.0.1 port ...: incorrect signature
+ login 16: ssh_dispatch_run_fatal: Connection to 127.0.0.1 port ...: incorrect signature
+-login 17: ssh_dispatch_run_fatal: Connection to 127.0.0.1 port ...: incorrect signature
+-login 18: ssh_dispatch_run_fatal: Connection to 127.0.0.1 port ...: incorrect signature
+-login 19: ssh_dispatch_run_fatal: Connection to 127.0.0.1 port ...: incorrect signature
++login 17: ok
++login 18: ok
++login 19: ok
+ login 20: ssh_dispatch_run_fatal: Connection to 127.0.0.1 port ...: incorrect signature
+ # grep 'K, first byte' server.log
+-  K, first byte 3d, hashed as 36 bytes (a string: Dhruv's way); H 8b e0 ff 19 5c ca f9 84...
+-  K, first byte e4, hashed as 36 bytes (a string: Dhruv's way); H 92 ed 83 64 33 5b 4d 25...
+-  K, first byte 71, hashed as 36 bytes (a string: Dhruv's way); H 02 10 1c 65 cc ea 7f 50...
+-  K, first byte 89, hashed as 36 bytes (a string: Dhruv's way); H aa 2d 93 52 56 15 37 1e...
+-  K, first byte 26, hashed as 36 bytes (a string: Dhruv's way); H 1c 78 2b a3 85 60 3d dd...
+-  K, first byte 7c, hashed as 36 bytes (a string: Dhruv's way); H 6a f7 08 d1 58 dd 58 a6...
+-  K, first byte 1a, hashed as 36 bytes (a string: Dhruv's way); H 95 47 39 66 1c 1b fc bc...
+-  K, first byte bb, hashed as 36 bytes (a string: Dhruv's way); H 75 30 54 61 3e ac e5 83...
+-  K, first byte d8, hashed as 36 bytes (a string: Dhruv's way); H d5 bb d3 26 47 8d f4 a4...
+-  K, first byte 43, hashed as 36 bytes (a string: Dhruv's way); H 41 85 74 af c9 52 18 21...
+-  K, first byte 2f, hashed as 36 bytes (a string: Dhruv's way); H 2b 78 b7 9e a6 21 35 8c...
+-  K, first byte a3, hashed as 36 bytes (a string: Dhruv's way); H 17 ee 9a 73 2c 7d b0 74...
+-  K, first byte 40, hashed as 36 bytes (a string: Dhruv's way); H ea b4 8e ad a6 0d a0 26...
+-  K, first byte 9c, hashed as 36 bytes (a string: Dhruv's way); H b3 7f b4 f7 0a 8c aa 34...
+-  K, first byte ba, hashed as 36 bytes (a string: Dhruv's way); H 7a 2f dc 5c 9a ff 3a 6d...
+-  K, first byte 89, hashed as 36 bytes (a string: Dhruv's way); H ec 0f 6d e5 cc 85 3f 46...
+-  K, first byte c1, hashed as 36 bytes (a string: Dhruv's way); H 51 59 2b b8 00 60 ff ae...
+-  K, first byte 99, hashed as 36 bytes (a string: Dhruv's way); H e0 0b bb 2a 79 47 e0 61...
+-  K, first byte a6, hashed as 36 bytes (a string: Dhruv's way); H b1 8c 08 5d aa 59 0c a6...
+-  K, first byte b6, hashed as 36 bytes (a string: Dhruv's way); H f7 87 8c 66 d7 dd 3a 69...
++  K, first byte 51, hashed as 36 bytes (a string: Dhruv's way); H e9 5d 99 b2 84 9d 57 a5...
++  K, first byte bd, hashed as 36 bytes (a string: Dhruv's way); H 33 17 16 5c 7c 07 55 00...
++  K, first byte 12, hashed as 36 bytes (a string: Dhruv's way); H 51 7d 3d 02 26 77 ce dc...
++  K, first byte 89, hashed as 36 bytes (a string: Dhruv's way); H 39 0d 0f d3 31 91 42 21...
++  K, first byte 43, hashed as 36 bytes (a string: Dhruv's way); H 45 b6 d0 c5 9e 15 83 1c...
++  K, first byte 11, hashed as 36 bytes (a string: Dhruv's way); H 1c 4b 8c 51 73 51 40 65...
++  K, first byte d3, hashed as 36 bytes (a string: Dhruv's way); H 5e 88 2d 00 af e9 26 67...
++  K, first byte 81, hashed as 36 bytes (a string: Dhruv's way); H ee 89 75 27 a2 23 3f 4a...
++  K, first byte ad, hashed as 36 bytes (a string: Dhruv's way); H f0 f6 43 49 72 b0 ba 4d...
++  K, first byte 2b, hashed as 36 bytes (a string: Dhruv's way); H f5 55 71 74 d9 a8 be be...
++  K, first byte 2e, hashed as 36 bytes (a string: Dhruv's way); H 88 12 fb 64 16 df 30 6e...
++  K, first byte 18, hashed as 36 bytes (a string: Dhruv's way); H 02 31 bf 0d c0 f4 f8 a4...
++  K, first byte dc, hashed as 36 bytes (a string: Dhruv's way); H fd 2f dc 73 f4 2a db 25...
++  K, first byte 3a, hashed as 36 bytes (a string: Dhruv's way); H 80 5b a9 10 18 d9 08 ea...
++  K, first byte 90, hashed as 36 bytes (a string: Dhruv's way); H aa 3a 0c 7e 0b 67 a1 d8...
++  K, first byte a5, hashed as 36 bytes (a string: Dhruv's way); H 39 40 f6 7f 64 c7 93 43...
++  K, first byte 65, hashed as 36 bytes (a string: Dhruv's way); H fa d3 da ac ad 21 9d c6...
++  K, first byte 59, hashed as 36 bytes (a string: Dhruv's way); H 9b 3b 7f 37 7b 71 dd ca...
++  K, first byte 6f, hashed as 36 bytes (a string: Dhruv's way); H cb 88 59 74 4d dd 0a 6a...
++  K, first byte a3, hashed as 36 bytes (a string: Dhruv's way); H f0 a4 5d cf ca 6d 13 20...
+diff --git a/results/raw/ch09-shell-server.txt b/results/raw/ch09-shell-server.txt
+index 07f569b..0639cb3 100644
+--- a/results/raw/ch09-shell-server.txt
++++ b/results/raw/ch09-shell-server.txt
+@@ -1,165 +1,109 @@
+ # the log conch-server wrote in that run (server.log)
+-# macOS 27.2.1, Apple M4 Pro, rustc 1.100.1 (20ddd0171 2026-11-25), OpenSSH_10.5p1, LibreSSL 3.3.6, 2026-12-14
+-conch-server 0.9.0: the Sanwer box, listening on 127.0.0.1:..., as <you> (uid 501, shell /bin/zsh)
+-host key SHA256:y4kr/RGF3ah59EW/OTTrIxFnpxtVGbd9RIJBhNx2YLo (lab/out/ch09/host_ed25519)
++# Ubuntu 26.04 LTS, aarch64, rustc 1.100.1 (20ddd0171 2026-11-25), OpenSSH_10.2p1 Ubuntu-2ubuntu3.8, OpenSSL 3.5.5 27 Jan 2026, 2026-12-14
++conch-server 0.9.0: the Sanwer box, listening on 127.0.0.1:..., as <you> (uid 501, shell /bin/bash)
++host key SHA256:0g91FRYGU5AG1OSM7BIlZCvVEq64tFQpBpMmc4R2eO8 (lab/out/ch09/host_ed25519)
+ authorized_keys: 2 key(s) for <you> (lab/out/ch09/authorized_keys)
+ Connection from 127.0.0.1 port ... on 127.0.0.1 port ...
+ (-> the box sends, <- the box receives)
+   ->       19 bytes  version line SSH-2.0-conch_0.9
+-  <-       22 bytes  version line SSH-2.0-OpenSSH_10.5
++  <-       42 bytes  version line SSH-2.0-OpenSSH_10.2p1 Ubuntu-2ubuntu3.8
+   -> #0   168 bytes  type 20 (KEXINIT)
+-  <- #0  1672 bytes  type 20 (KEXINIT)
++  <- #0  1568 bytes  type 20 (KEXINIT)
+   agreed: curve25519-sha256, ssh-ed25519, chacha20-poly1305@openssh.com
+   <- #1    48 bytes  type 30 (KEX_ECDH_INIT)
+-  K, first byte fe, hashed as 37 bytes (an mpint); H 93 8d 0f 45 9d bf d7 36...
+-  H signed with the host key SHA256:y4kr/RGF3ah59EW/OTTrIxFnpxtVGbd9RIJBhNx2YLo
++  K, first byte 54, hashed as 36 bytes (an mpint); H 15 3e 28 57 05 6b 15 c1...
++  H signed with the host key SHA256:0g91FRYGU5AG1OSM7BIlZCvVEq64tFQpBpMmc4R2eO8
+   -> #1   192 bytes  type 31 (KEX_ECDH_REPLY)
+   -> #2    16 bytes  type 21 (NEWKEYS)
+   <- #2    16 bytes  type 21 (NEWKEYS)
+   <- #3    44 bytes  type 5 (SERVICE_REQUEST) "ssh-userauth"
+   -> #3    44 bytes  type 6 (SERVICE_ACCEPT)
+-  <- #4    68 bytes  type 50 (USERAUTH_REQUEST): "<you>", "none"
++  <- #4    60 bytes  type 50 (USERAUTH_REQUEST): "<you>", "none"
+   -> #4    44 bytes  type 51 (USERAUTH_FAILURE): publickey (the only method here)
+   <- #5   140 bytes  type 50 (USERAUTH_REQUEST): "<you>", "publickey", no signature: may this key log in?
+   -> #5   100 bytes  type 60 (USERAUTH_PK_OK): yes, line 1 of authorized_keys
+   <- #6   228 bytes  type 50 (USERAUTH_REQUEST): "<you>", "publickey", signed
+-Accepted publickey for <you> from 127.0.0.1 port ... ssh-ed25519 SHA256:we4bEKUrS3ozTc6Fco9Zkh2HMJXZo8aSnFN2jYTTMZA
++Accepted publickey for <you> from 127.0.0.1 port ... ssh-ed25519 SHA256:5oPghjPK1+CC3m5dCZNasT9aUJ3GRq0Dn9EmKgO/ecU
+   -> #6    28 bytes  type 52 (USERAUTH_SUCCESS)
+ <- type 90 (CHANNEL_OPEN): "session", Kavya's channel 0, window 1048576, max packet 16384
+-   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 52 bytes, sealed, packet 7, at +4 ms
++   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 52 bytes, sealed, packet 7, at +45 ms
+ -> type 91 (CHANNEL_OPEN_CONFIRMATION): Kavya's channel 0 is the box's channel 0, window 2097152, max packet 32768
+-   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 44 bytes, sealed, packet 7, at +4 ms
+-<- type 98 (CHANNEL_REQUEST): the box's channel 0, "pty-req", want reply yes, TERM xterm-256color, 64 × 12, 51 modes in 256 bytes
+-   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 340 bytes, sealed, packet 8, at +5 ms
++   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 44 bytes, sealed, packet 7, at +45 ms
++<- type 98 (CHANNEL_REQUEST): the box's channel 0, "pty-req", want reply yes, TERM xterm-256color, 64 × 12, 52 modes in 261 bytes
++   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 348 bytes, sealed, packet 8, at +45 ms
+ -> type 99 (CHANNEL_SUCCESS): Kavya's channel 0: yes
+-   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 36 bytes, sealed, packet 8, at +5 ms
++   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 36 bytes, sealed, packet 8, at +45 ms
+ <- type 98 (CHANNEL_REQUEST): the box's channel 0, "shell", want reply yes
+-   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 44 bytes, sealed, packet 9, at +5 ms
+-Starting session: -zsh on /dev/ttys016 for <you>
++   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 44 bytes, sealed, packet 9, at +45 ms
++Starting session: -bash on /dev/pts/1 for <you>
+ -> type 99 (CHANNEL_SUCCESS): Kavya's channel 0: yes
+-   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 36 bytes, sealed, packet 9, at +6 ms
+--> type 94 (CHANNEL_DATA): Kavya's channel 0, 88 bytes
+-   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 124 bytes, sealed, packet 10, at +733 ms
+--> type 94 (CHANNEL_DATA): Kavya's channel 0, 44 bytes
+-   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 84 bytes, sealed, packet 11, at +734 ms
+--> type 94 (CHANNEL_DATA): Kavya's channel 0, 8 bytes
+-   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 44 bytes, sealed, packet 12, at +734 ms
++   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 36 bytes, sealed, packet 9, at +46 ms
++-> type 94 (CHANNEL_DATA): Kavya's channel 0, 229 bytes
++   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 268 bytes, sealed, packet 10, at +73 ms
++-> type 94 (CHANNEL_DATA): Kavya's channel 0, 84 bytes
++   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 124 bytes, sealed, packet 11, at +73 ms
+ <- type 94 (CHANNEL_DATA): the box's channel 0, 15 bytes
+-   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 52 bytes, sealed, packet 10, at +1493 ms
+--> type 94 (CHANNEL_DATA): Kavya's channel 0, 1 bytes
+-   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 36 bytes, sealed, packet 13, at +1494 ms
+--> type 94 (CHANNEL_DATA): Kavya's channel 0, 3 bytes
+-   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 44 bytes, sealed, packet 14, at +1494 ms
+--> type 94 (CHANNEL_DATA): Kavya's channel 0, 2 bytes
+-   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 36 bytes, sealed, packet 15, at +1494 ms
+--> type 94 (CHANNEL_DATA): Kavya's channel 0, 1 bytes
+-   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 36 bytes, sealed, packet 16, at +1494 ms
+--> type 94 (CHANNEL_DATA): Kavya's channel 0, 1 bytes
+-   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 36 bytes, sealed, packet 17, at +1494 ms
+--> type 94 (CHANNEL_DATA): Kavya's channel 0, 2 bytes
+-   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 36 bytes, sealed, packet 18, at +1494 ms
+--> type 94 (CHANNEL_DATA): Kavya's channel 0, 2 bytes
+-   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 36 bytes, sealed, packet 19, at +1494 ms
+--> type 94 (CHANNEL_DATA): Kavya's channel 0, 2 bytes
+-   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 36 bytes, sealed, packet 20, at +1494 ms
+--> type 94 (CHANNEL_DATA): Kavya's channel 0, 2 bytes
+-   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 36 bytes, sealed, packet 21, at +1494 ms
+--> type 94 (CHANNEL_DATA): Kavya's channel 0, 11 bytes
+-   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 52 bytes, sealed, packet 22, at +1494 ms
+--> type 94 (CHANNEL_DATA): Kavya's channel 0, 88 bytes
+-   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 124 bytes, sealed, packet 23, at +1494 ms
+--> type 94 (CHANNEL_DATA): Kavya's channel 0, 29 bytes
+-   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 68 bytes, sealed, packet 24, at +1494 ms
+--> type 94 (CHANNEL_DATA): Kavya's channel 0, 8 bytes
+-   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 44 bytes, sealed, packet 25, at +1495 ms
+-<- type 94 (CHANNEL_DATA): the box's channel 0, 37 bytes
+-   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 76 bytes, sealed, packet 11, at +1519 ms
+--> type 94 (CHANNEL_DATA): Kavya's channel 0, 1 bytes
+-   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 36 bytes, sealed, packet 26, at +1519 ms
+--> type 94 (CHANNEL_DATA): Kavya's channel 0, 3 bytes
+-   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 44 bytes, sealed, packet 27, at +1519 ms
+--> type 94 (CHANNEL_DATA): Kavya's channel 0, 1 bytes
+-   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 36 bytes, sealed, packet 28, at +1519 ms
+--> type 94 (CHANNEL_DATA): Kavya's channel 0, 1 bytes
+-   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 36 bytes, sealed, packet 29, at +1519 ms
+--> type 94 (CHANNEL_DATA): Kavya's channel 0, 9 bytes
+-   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 44 bytes, sealed, packet 30, at +1519 ms
+--> type 94 (CHANNEL_DATA): Kavya's channel 0, 3 bytes
+-   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 44 bytes, sealed, packet 31, at +1519 ms
++   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 52 bytes, sealed, packet 10, at +1499 ms
++-> type 94 (CHANNEL_DATA): Kavya's channel 0, 25 bytes
++   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 60 bytes, sealed, packet 12, at +1499 ms
++-> type 94 (CHANNEL_DATA): Kavya's channel 0, 231 bytes
++   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 268 bytes, sealed, packet 13, at +1502 ms
++-> type 94 (CHANNEL_DATA): Kavya's channel 0, 62 bytes
++   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 100 bytes, sealed, packet 14, at +1502 ms
++-> type 94 (CHANNEL_DATA): Kavya's channel 0, 229 bytes
++   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 268 bytes, sealed, packet 15, at +1504 ms
++-> type 94 (CHANNEL_DATA): Kavya's channel 0, 16 bytes
++   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 52 bytes, sealed, packet 16, at +1504 ms
++<- type 94 (CHANNEL_DATA): the box's channel 0, 6 bytes
++   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 44 bytes, sealed, packet 11, at +1518 ms
++<- type 94 (CHANNEL_DATA): the box's channel 0, 31 bytes
++   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 68 bytes, sealed, packet 12, at +1518 ms
++-> type 94 (CHANNEL_DATA): Kavya's channel 0, 16 bytes
++   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 52 bytes, sealed, packet 17, at +1518 ms
++-> type 94 (CHANNEL_DATA): Kavya's channel 0, 231 bytes
++   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 268 bytes, sealed, packet 18, at +1521 ms
+ -> type 94 (CHANNEL_DATA): Kavya's channel 0, 11 bytes
+-   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 52 bytes, sealed, packet 32, at +1525 ms
+--> type 94 (CHANNEL_DATA): Kavya's channel 0, 88 bytes
+-   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 124 bytes, sealed, packet 33, at +1525 ms
+--> type 94 (CHANNEL_DATA): Kavya's channel 0, 29 bytes
+-   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 68 bytes, sealed, packet 34, at +1525 ms
+--> type 94 (CHANNEL_DATA): Kavya's channel 0, 8 bytes
+-   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 44 bytes, sealed, packet 35, at +1525 ms
+--> type 94 (CHANNEL_DATA): Kavya's channel 0, 1 bytes
+-   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 36 bytes, sealed, packet 36, at +1526 ms
+--> type 94 (CHANNEL_DATA): Kavya's channel 0, 3 bytes
+-   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 44 bytes, sealed, packet 37, at +1526 ms
+--> type 94 (CHANNEL_DATA): Kavya's channel 0, 6 bytes
+-   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 44 bytes, sealed, packet 38, at +1526 ms
+--> type 94 (CHANNEL_DATA): Kavya's channel 0, 3 bytes
+-   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 44 bytes, sealed, packet 39, at +1526 ms
+--> type 94 (CHANNEL_DATA): Kavya's channel 0, 1 bytes
+-   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 36 bytes, sealed, packet 40, at +1526 ms
+--> type 94 (CHANNEL_DATA): Kavya's channel 0, 4 bytes
+-   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 44 bytes, sealed, packet 41, at +1526 ms
+--> type 94 (CHANNEL_DATA): Kavya's channel 0, 2 bytes
+-   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 36 bytes, sealed, packet 42, at +1526 ms
+--> type 94 (CHANNEL_DATA): Kavya's channel 0, 2 bytes
+-   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 36 bytes, sealed, packet 43, at +1526 ms
+--> type 94 (CHANNEL_DATA): Kavya's channel 0, 2 bytes
+-   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 36 bytes, sealed, packet 44, at +1526 ms
+--> type 94 (CHANNEL_DATA): Kavya's channel 0, 2 bytes
+-   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 36 bytes, sealed, packet 45, at +1526 ms
+--> type 94 (CHANNEL_DATA): Kavya's channel 0, 1 bytes
+-   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 36 bytes, sealed, packet 46, at +1526 ms
+--> type 94 (CHANNEL_DATA): Kavya's channel 0, 1 bytes
+-   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 36 bytes, sealed, packet 47, at +1526 ms
+--> type 94 (CHANNEL_DATA): Kavya's channel 0, 1 bytes
+-   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 36 bytes, sealed, packet 48, at +1527 ms
+--> type 94 (CHANNEL_DATA): Kavya's channel 0, 1 bytes
+-   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 36 bytes, sealed, packet 49, at +1527 ms
+--> type 94 (CHANNEL_DATA): Kavya's channel 0, 2 bytes
+-   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 36 bytes, sealed, packet 50, at +1527 ms
+--> type 94 (CHANNEL_DATA): Kavya's channel 0, 8 bytes
+-   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 44 bytes, sealed, packet 51, at +1527 ms
+--> type 94 (CHANNEL_DATA): Kavya's channel 0, 3 bytes
+-   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 44 bytes, sealed, packet 52, at +1527 ms
+--> type 94 (CHANNEL_DATA): Kavya's channel 0, 6 bytes
+-   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 44 bytes, sealed, packet 53, at +1527 ms
+--> type 94 (CHANNEL_DATA): Kavya's channel 0, 14 bytes
+-   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 52 bytes, sealed, packet 54, at +1530 ms
++   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 52 bytes, sealed, packet 19, at +1521 ms
++-> type 94 (CHANNEL_DATA): Kavya's channel 0, 62 bytes
++   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 100 bytes, sealed, packet 20, at +1522 ms
++-> type 94 (CHANNEL_DATA): Kavya's channel 0, 229 bytes
++   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 268 bytes, sealed, packet 21, at +1523 ms
++-> type 94 (CHANNEL_DATA): Kavya's channel 0, 16 bytes
++   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 52 bytes, sealed, packet 22, at +1523 ms
++-> type 94 (CHANNEL_DATA): Kavya's channel 0, 41 bytes
++   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 76 bytes, sealed, packet 23, at +1523 ms
++-> type 94 (CHANNEL_DATA): Kavya's channel 0, 231 bytes
++   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 268 bytes, sealed, packet 24, at +1525 ms
++-> type 94 (CHANNEL_DATA): Kavya's channel 0, 7 bytes
++   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 44 bytes, sealed, packet 25, at +1525 ms
++-> type 94 (CHANNEL_DATA): Kavya's channel 0, 10 bytes
++   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 44 bytes, sealed, packet 26, at +1527 ms
+ -> type 94 (CHANNEL_DATA): Kavya's channel 0, 7 bytes
+-   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 44 bytes, sealed, packet 55, at +1533 ms
++   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 44 bytes, sealed, packet 27, at +1528 ms
+ -> type 94 (CHANNEL_DATA): Kavya's channel 0, 5 bytes
+-   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 44 bytes, sealed, packet 56, at +1536 ms
+--> type 94 (CHANNEL_DATA): Kavya's channel 0, 88 bytes
+-   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 124 bytes, sealed, packet 57, at +1537 ms
+--> type 94 (CHANNEL_DATA): Kavya's channel 0, 29 bytes
+-   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 68 bytes, sealed, packet 58, at +1537 ms
++   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 44 bytes, sealed, packet 28, at +1529 ms
++-> type 94 (CHANNEL_DATA): Kavya's channel 0, 62 bytes
++   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 100 bytes, sealed, packet 29, at +1530 ms
++-> type 94 (CHANNEL_DATA): Kavya's channel 0, 229 bytes
++   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 268 bytes, sealed, packet 30, at +1531 ms
+ -> type 94 (CHANNEL_DATA): Kavya's channel 0, 8 bytes
+-   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 44 bytes, sealed, packet 59, at +1537 ms
++   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 44 bytes, sealed, packet 31, at +1531 ms
++-> type 94 (CHANNEL_DATA): Kavya's channel 0, 8 bytes
++   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 44 bytes, sealed, packet 32, at +1531 ms
+ <- type 94 (CHANNEL_DATA): the box's channel 0, 5 bytes
+-   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 44 bytes, sealed, packet 12, at +2396 ms
+--> type 94 (CHANNEL_DATA): Kavya's channel 0, 1 bytes
+-   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 36 bytes, sealed, packet 60, at +2396 ms
+--> type 94 (CHANNEL_DATA): Kavya's channel 0, 3 bytes
+-   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 44 bytes, sealed, packet 61, at +2396 ms
+--> type 94 (CHANNEL_DATA): Kavya's channel 0, 2 bytes
+-   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 36 bytes, sealed, packet 62, at +2396 ms
+--> type 94 (CHANNEL_DATA): Kavya's channel 0, 11 bytes
+-   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 52 bytes, sealed, packet 63, at +2396 ms
++   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 44 bytes, sealed, packet 13, at +2410 ms
++-> type 94 (CHANNEL_DATA): Kavya's channel 0, 15 bytes
++   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 52 bytes, sealed, packet 33, at +2410 ms
++-> type 94 (CHANNEL_DATA): Kavya's channel 0, 239 bytes
++   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 276 bytes, sealed, packet 34, at +2413 ms
+ -> type 96 (CHANNEL_EOF): Kavya's channel 0
+-   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 36 bytes, sealed, packet 64, at +2407 ms
++   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 36 bytes, sealed, packet 35, at +2414 ms
+ -> type 98 (CHANNEL_REQUEST): Kavya's channel 0, "exit-status", want reply no, status 0
+-   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 52 bytes, sealed, packet 65, at +2407 ms
++   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 52 bytes, sealed, packet 36, at +2414 ms
+ -> type 97 (CHANNEL_CLOSE): Kavya's channel 0
+-   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 36 bytes, sealed, packet 66, at +2407 ms
++   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 36 bytes, sealed, packet 37, at +2414 ms
+ <- type 97 (CHANNEL_CLOSE): the box's channel 0
+-   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 36 bytes, sealed, packet 13, at +2408 ms
++   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 36 bytes, sealed, packet 14, at +2414 ms
+ <- type 1 (DISCONNECT): reason 11, "disconnected by user"
+-   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 60 bytes, sealed, packet 14, at +2408 ms
+-the box closes the connection at +2408 ms
++   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 60 bytes, sealed, packet 15, at +2414 ms
++the box closes the connection at +2414 ms
+diff --git a/results/raw/ch09-shell.txt b/results/raw/ch09-shell.txt
+index 54e69ae..1603de7 100644
+--- a/results/raw/ch09-shell.txt
++++ b/results/raw/ch09-shell.txt
+@@ -1,5 +1,5 @@
+ # cargo run -q --release -- drive --size 64x12 --keys ch09-server/keys/shell.keys --stderr ssh-tt.txt -- ssh -tt -F lab/sshd/ssh_config -o UserKnownHostsFile=lab/out/ch09/known_hosts -p 2223 lab
+-# macOS 27.2.1, Apple M4 Pro, rustc 1.100.1 (20ddd0171 2026-11-25), OpenSSH_10.5p1, LibreSSL 3.3.6, 2026-12-14
++# Ubuntu 26.04 LTS, aarch64, rustc 1.100.1 (20ddd0171 2026-11-25), OpenSSH_10.2p1 Ubuntu-2ubuntu3.8, OpenSSL 3.5.5 27 Jan 2026, 2026-12-14
+ drive: ssh -tt -F lab/sshd/ssh_config -o UserKnownHostsFile=lab/out/ch09/known_hosts -p 2223 lab in a 64 × 12 terminal, TERM=xterm-256color
+ > type "PS1='sanwer$ '\r" (15 bytes: 50 53 31 3d 27 73 61 6e 77 65 72 24 20 27 0d)
+ > type "clear\r" (6 bytes: 63 6c 65 61 72 0d)
+@@ -7,9 +7,8 @@ drive: ssh -tt -F lab/sshd/ssh_config -o UserKnownHostsFile=lab/out/ch09/known_h
+ screen "the box's shell, from inside", 64 × 12:
+ +----------------------------------------------------------------+
+ |sanwer$ echo $0; tty; stty size; id -u                          |
+-|-zsh                                                            |
+-|/dev/ttys016                                                    |
+-|12 64                                                           |
++|-bash                                                           |
++|/dev/pts/112 64                                                 |
+ |501                                                             |
+ |sanwer$                                                         |
+ |                                                                |
+@@ -18,6 +17,7 @@ screen "the box's shell, from inside", 64 × 12:
+ |                                                                |
+ |                                                                |
+ |                                                                |
++|                                                                |
+ +----------------------------------------------------------------+
+ > type "exit\r" (5 bytes: 65 78 69 74 0d)
+ the program ended: exit status 0
+diff --git a/results/raw/ch09-test.txt b/results/raw/ch09-test.txt
+index 623e820..30a037a 100644
+--- a/results/raw/ch09-test.txt
++++ b/results/raw/ch09-test.txt
+@@ -1,5 +1,5 @@
+ # cargo test -q --release -p conch -- keygen authorized keyfile
+-# macOS 27.2.1, Apple M4 Pro, rustc 1.100.1 (20ddd0171 2026-11-25), OpenSSH_10.5p1, LibreSSL 3.3.6, 2026-12-14
++# Ubuntu 26.04 LTS, aarch64, rustc 1.100.1 (20ddd0171 2026-11-25), OpenSSH_10.2p1 Ubuntu-2ubuntu3.8, OpenSSL 3.5.5 27 Jan 2026, 2026-12-14
+ running 9 tests
+ test authorized::tests::authorized_lines ... ok
+ test keyfile::tests::one_changed_byte_refused ... ok
+diff --git a/results/raw/ch09-version.txt b/results/raw/ch09-version.txt
+index 5dcb66e..b96b4ce 100644
+--- a/results/raw/ch09-version.txt
++++ b/results/raw/ch09-version.txt
+@@ -1,3 +1,3 @@
+ # cargo run -q --release -- --version
+-# macOS 27.2.1, Apple M4 Pro, rustc 1.100.1 (20ddd0171 2026-11-25), OpenSSH_10.5p1, LibreSSL 3.3.6, 2026-12-14
++# Ubuntu 26.04 LTS, aarch64, rustc 1.100.1 (20ddd0171 2026-11-25), OpenSSH_10.2p1 Ubuntu-2ubuntu3.8, OpenSSL 3.5.5 27 Jan 2026, 2026-12-14
+ conch 0.9.0

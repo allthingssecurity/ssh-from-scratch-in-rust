@@ -1,0 +1,322 @@
+# Mac, chapter 3 at tag ch03 (9724a4b), 2026-12-14: macOS 27.2.1, Apple M4 Pro, Darwin 27.2.0 arm64, Rust 1.100.1, python3 3.15.2 and /usr/bin/python3 3.9.6, OpenSSH_10.5p1 with LibreSSL 3.3.6, git 2.54.0
+# A fresh clone (shared CARGO_TARGET_DIR, -j 2, niced): sh code/tools/conch-check.sh, byhand.py with and
+# without --answers (python3 3.15.2 and 3.9.6), then the chapter's run.sh in full.
+
+=== ch03 13:20:55
+tag 9724a4b verify: Linux fixes from the fresh lab VM (side commit for the tag ch03)
+--- conch-check
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+conch: builds clean, no dependency the book does not allow (rustc 1.100.1 (20ddd0171 2026-11-25))
+conch-check exit 0 (5 s); tests: 111
+--- byhand
+byhand python3 3.15.2: identical
+byhand python3 3.9: identical
+byhand without --answers: no answers, rest identical (      70 lines)
+--- run.sh
+ch03: all runs match the book (results/raw/ch03-*.txt)
+run.sh exit 0 (81 s)
+--- after
+listening on 2200-2299: only limactl's forward of 127.0.0.1:2250 to the lab VM's PAM sshd
+lab-sshd: not running (its port: 2222)
+results files changed:        6; untracked: 0
+free after ch03: 7.3Gi
+=== ch03 done 13:22:22
+
+# run.sh, its last lines:
+ch03: all runs match the book (results/raw/ch03-*.txt)
+
+# results/raw files run.sh rewrote, against the tag's copies (git diff; header lines, timings and
+# values the system picks):
+diff --git a/results/raw/ch03-client.txt b/results/raw/ch03-client.txt
+index d253ee2..95ff8f1 100644
+--- a/results/raw/ch03-client.txt
++++ b/results/raw/ch03-client.txt
+@@ -1,15 +1,15 @@
+-# CONCH_SEED=20261214 cargo run -q --release -- client --log 127.0.0.1:2224
++# CONCH_SEED=20261214 cargo run -q --release -- client --log 127.0.0.1:2222
+ # macOS 27.2.1, Apple M4 Pro, rustc 1.100.1 (20ddd0171 2026-11-25), OpenSSH_10.5p1, LibreSSL 3.3.6, 2026-12-14
+-conch 0.3.0 client: 127.0.0.1:54905 to 127.0.0.1:2224 (random bytes from CONCH_SEED)
++conch 0.3.0 client: 127.0.0.1:49645 to 127.0.0.1:2222 (random bytes from CONCH_SEED)
+ -> version line SSH-2.0-conch_0.3, 19 bytes
+-   Nikhil saw: 127.0.0.1:54905 to 127.0.0.1:2224, 19 bytes, version line SSH-2.0-conch_0.3, at +0 ms
++   Nikhil saw: 127.0.0.1:49645 to 127.0.0.1:2222, 19 bytes, version line SSH-2.0-conch_0.3, at +0 ms
+ <- version line SSH-2.0-OpenSSH_10.5, 22 bytes
+-   Nikhil saw: 127.0.0.1:2224 to 127.0.0.1:54905, 22 bytes, version line SSH-2.0-OpenSSH_10.5, at +13 ms
++   Nikhil saw: 127.0.0.1:2222 to 127.0.0.1:49645, 22 bytes, version line SSH-2.0-OpenSSH_10.5, at +21 ms
+ <- type 20 (KEXINIT), 1040 bytes (length 1036, padding 9, payload 1026, MAC 0)
+-   Nikhil saw: 127.0.0.1:2224 to 127.0.0.1:54905, 1040 bytes, type 20 (KEXINIT), at +13 ms
++   Nikhil saw: 127.0.0.1:2222 to 127.0.0.1:49645, 1040 bytes, type 20 (KEXINIT), at +21 ms
+ 
+ The server's KEXINIT: 1040 bytes on the wire, payload 1026
+-  cookie         d0 22 e3 e1 28 6d 60 dc e6 23 1e e7 5f 52 51 05
++  cookie         1c 25 38 ae ef 58 31 f2 87 41 f8 25 1d 29 a2 f4
+   key exchange: 10 names
+     mlkem768x25519-sha256, sntrup761x25519-sha512,
+     sntrup761x25519-sha512@openssh.com, curve25519-sha256,
+@@ -62,7 +62,7 @@ conch's KEXINIT: 168 bytes on the wire, payload 156
+   first_kex_packet_follows 0, reserved 0
+ 
+ -> type 20 (KEXINIT), 168 bytes (length 164, padding 7, payload 156, MAC 0)
+-   Nikhil saw: 127.0.0.1:54905 to 127.0.0.1:2224, 168 bytes, type 20 (KEXINIT), at +13 ms
++   Nikhil saw: 127.0.0.1:49645 to 127.0.0.1:2222, 168 bytes, type 20 (KEXINIT), at +21 ms
+ 
+ Agreed (the first name on conch's list that the server has):
+   key exchange   curve25519-sha256
+@@ -72,41 +72,41 @@ Agreed (the first name on conch's list that the server has):
+   compression    none, both ways
+ 
+ -> type 30 (KEX_ECDH_INIT), 48 bytes (length 44, padding 6, payload 37, MAC 0)
+-   Nikhil saw: 127.0.0.1:54905 to 127.0.0.1:2224, 48 bytes, type 30 (KEX_ECDH_INIT), at +13 ms
++   Nikhil saw: 127.0.0.1:49645 to 127.0.0.1:2222, 48 bytes, type 30 (KEX_ECDH_INIT), at +21 ms
+    Q_C, conch's public key    93 ef 13 53 fa ca 3a 8a 29 d3 40 9f b2 f2 2b 1a
+                               35 30 9b 12 15 f8 7c 53 4a d4 08 ec e7 ef c2 60
+ <- type 31 (KEX_ECDH_REPLY), 192 bytes (length 188, padding 8, payload 179, MAC 0)
+-   Nikhil saw: 127.0.0.1:2224 to 127.0.0.1:54905, 192 bytes, type 31 (KEX_ECDH_REPLY), at +15 ms
++   Nikhil saw: 127.0.0.1:2222 to 127.0.0.1:49645, 192 bytes, type 31 (KEX_ECDH_REPLY), at +24 ms
+ 
+ The server's reply, payload 179 = 1 + (4 + 51) + (4 + 32) + (4 + 83)
+   K_S, host key   51 bytes: ssh-ed25519, then 32
+-                  ad c7 e3 92 43 61 90 19 59 68 1b c4 77 12 60 67
+-                  93 3a 5e a0 68 da 2b aa 42 55 c8 8c cb 58 ea 1e
++                  d9 15 c2 b3 b7 b5 24 9a 01 25 b1 a6 8b 60 1b 4b
++                  60 e0 9c db 1c e6 4f d5 81 cf 02 bf a9 f2 56 93
+   Q_S, public key 32 bytes
+-                  d5 57 7c 19 4b 2c bb 33 75 8b 99 9e 4a 41 f7 3f
+-                  f8 3e 0b e8 7b 39 81 94 e4 6f a2 a2 e3 ad 66 71
++                  fc 67 68 37 b6 3e a8 71 5f 17 85 07 84 c9 f6 64
++                  3f 85 fe 34 31 45 75 85 38 b6 4d b5 b8 6a aa 04
+   signature       83 bytes: ssh-ed25519, then 64
+-                  d3 07 59 79 d5 ba ac a0 d6 1d 7c e1 84 5b 3c e6
+-                  e9 54 1c 1d 85 e4 34 1b 8c 0c 00 9c 74 7f 20 40
+-                  2a 9a 5f 7d 2f b3 01 4c 9a 22 bc 61 0f 31 7d 73
+-                  aa c1 8a 10 32 c5 09 77 58 87 c7 e1 8a ff a0 0d
++                  d3 b8 e3 f3 78 99 d1 f1 b4 dd 7a dd cb e6 3c 3f
++                  8c ca 9c 7b 3a 3a 4e 30 6b 94 08 27 64 cd 6f 8e
++                  43 cc 19 96 11 cc b7 a5 0c e4 5c 4c ed b8 b0 48
++                  80 1b 4e 80 9a ed 7f 7d 47 46 bb 89 f9 7b d6 06
+   NOT CHECKED: conch has no way yet to check this signature.
+ 
+ The shared secret, worked out on Kavya's side alone:
+-  X25519(private key, Q_S)  32 bytes, first byte 7a
+-  K as an mpint (RFC 8731): 36 bytes on its way into H
++  X25519(private key, Q_S)  32 bytes, first byte c7
++  K as an mpint (RFC 8731): 37 bytes on its way into H
+ 
+-The exchange hash H: SHA-256 of 1398 bytes (4 + 17) + (4 + 20) + (4 + 156) + (4 + 1026) + (4 + 51) + (4 + 32) + (4 + 32) + 36
+-  H           d3 27 f1 66 ad cc e8 c4 6f 99 75 5b bd e6 a3 00
+-              6a 69 20 c5 58 62 6b c4 d5 2d e4 63 c3 ad 43 cd
++The exchange hash H: SHA-256 of 1399 bytes (4 + 17) + (4 + 20) + (4 + 156) + (4 + 1026) + (4 + 51) + (4 + 32) + (4 + 32) + 37
++  H           b7 d5 49 f2 26 1f 4a 53 2e f9 ca 7a 6f f8 cc fa
++              3d 79 b7 eb aa a9 77 de ca f8 99 7e 28 30 31 b7
+   session id  = H, kept for the whole connection
+ 
+ The six keys (RFC 4253 7.2), 64 bytes each:
+-  A  IV, client to server          0f 9c e4 be 81 47 72 46 ...
+-  B  IV, server to client          29 ad d0 e2 40 aa b1 d5 ...
+-  C  cipher key, client to server  45 fd a8 9d 74 ed bd cb ...
+-  D  cipher key, server to client  31 e3 88 c6 c0 ed b3 7c ...
+-  E  MAC key, client to server     fa 39 fb 2e d2 d4 11 98 ...
+-  F  MAC key, server to client     c4 73 a2 a2 47 8a 39 de ...
++  A  IV, client to server          3c 01 57 41 f1 67 55 53 ...
++  B  IV, server to client          67 c7 fa 3e e3 82 f1 21 ...
++  C  cipher key, client to server  57 38 82 9e 3a de 07 0e ...
++  D  cipher key, server to client  8f b4 46 7a 7c 26 71 d4 ...
++  E  MAC key, client to server     1b d9 15 13 f4 26 83 e9 ...
++  F  MAC key, server to client     f9 e8 74 48 60 5e f6 5b ...
+ 
+-conch hangs up at +16 ms: it cannot yet tell whose key signed H.
++conch hangs up at +24 ms: it cannot yet tell whose key signed H.
+diff --git a/results/raw/ch03-compare-20.txt b/results/raw/ch03-compare-20.txt
+index 3e627fb..1b256ba 100644
+--- a/results/raw/ch03-compare-20.txt
++++ b/results/raw/ch03-compare-20.txt
+@@ -1,23 +1,23 @@
+ # sh ch03-shared-secret/compare.sh 20
+ # macOS 27.2.1, Apple M4 Pro, rustc 1.100.1 (20ddd0171 2026-11-25), OpenSSH_10.5p1, LibreSSL 3.3.6, 2026-12-14
+-login  1: X25519 result starts e9, K 37 bytes into H: H and keys A to F the same
+-login  2: X25519 result starts 46, K 36 bytes into H: H and keys A to F the same
+-login  3: X25519 result starts 1e, K 36 bytes into H: H and keys A to F the same
+-login  4: X25519 result starts c3, K 37 bytes into H: H and keys A to F the same
+-login  5: X25519 result starts 8d, K 37 bytes into H: H and keys A to F the same
+-login  6: X25519 result starts 3b, K 36 bytes into H: H and keys A to F the same
+-login  7: X25519 result starts 4d, K 36 bytes into H: H and keys A to F the same
+-login  8: X25519 result starts 85, K 37 bytes into H: H and keys A to F the same
+-login  9: X25519 result starts 30, K 36 bytes into H: H and keys A to F the same
+-login 10: X25519 result starts 59, K 36 bytes into H: H and keys A to F the same
+-login 11: X25519 result starts 34, K 36 bytes into H: H and keys A to F the same
+-login 12: X25519 result starts dd, K 37 bytes into H: H and keys A to F the same
+-login 13: X25519 result starts 03, K 36 bytes into H: H and keys A to F the same
+-login 14: X25519 result starts f2, K 37 bytes into H: H and keys A to F the same
+-login 15: X25519 result starts fd, K 37 bytes into H: H and keys A to F the same
+-login 16: X25519 result starts 05, K 36 bytes into H: H and keys A to F the same
+-login 17: X25519 result starts 67, K 36 bytes into H: H and keys A to F the same
+-login 18: X25519 result starts 49, K 36 bytes into H: H and keys A to F the same
+-login 19: X25519 result starts 6c, K 36 bytes into H: H and keys A to F the same
+-login 20: X25519 result starts 22, K 36 bytes into H: H and keys A to F the same
++login  1: X25519 result starts b0, K 37 bytes into H: H and keys A to F the same
++login  2: X25519 result starts 5f, K 36 bytes into H: H and keys A to F the same
++login  3: X25519 result starts 7a, K 36 bytes into H: H and keys A to F the same
++login  4: X25519 result starts dd, K 37 bytes into H: H and keys A to F the same
++login  5: X25519 result starts 7d, K 36 bytes into H: H and keys A to F the same
++login  6: X25519 result starts 45, K 36 bytes into H: H and keys A to F the same
++login  7: X25519 result starts 83, K 37 bytes into H: H and keys A to F the same
++login  8: X25519 result starts 3f, K 36 bytes into H: H and keys A to F the same
++login  9: X25519 result starts b3, K 37 bytes into H: H and keys A to F the same
++login 10: X25519 result starts 63, K 36 bytes into H: H and keys A to F the same
++login 11: X25519 result starts 9c, K 37 bytes into H: H and keys A to F the same
++login 12: X25519 result starts c5, K 37 bytes into H: H and keys A to F the same
++login 13: X25519 result starts 2e, K 36 bytes into H: H and keys A to F the same
++login 14: X25519 result starts b8, K 37 bytes into H: H and keys A to F the same
++login 15: X25519 result starts 2e, K 36 bytes into H: H and keys A to F the same
++login 16: X25519 result starts cf, K 37 bytes into H: H and keys A to F the same
++login 17: X25519 result starts 47, K 36 bytes into H: H and keys A to F the same
++login 18: X25519 result starts 7c, K 36 bytes into H: H and keys A to F the same
++login 19: X25519 result starts 5c, K 36 bytes into H: H and keys A to F the same
++login 20: X25519 result starts 48, K 36 bytes into H: H and keys A to F the same
+ 20 of 20 logins: conch's H and keys the same as OpenSSH's
+diff --git a/results/raw/ch03-compare.txt b/results/raw/ch03-compare.txt
+index 8f79490..017dbd6 100644
+--- a/results/raw/ch03-compare.txt
++++ b/results/raw/ch03-compare.txt
+@@ -2,17 +2,17 @@
+ # macOS 27.2.1, Apple M4 Pro, rustc 1.100.1 (20ddd0171 2026-11-25), OpenSSH_10.5p1, LibreSSL 3.3.6, 2026-12-14
+ field                         bytes  first bytes conch and OpenSSH
+ Q_C, conch's public key          32  93ef1353    the same
+-Q_S, the server's public key     32  9b8a588f    the same
+-X25519 result, 32 bytes          32  24889acd    the same
++Q_S, the server's public key     32  c5f031cb    the same
++X25519 result, 32 bytes          32  082080e3    the same
+ K as it goes into H              36  00000020    the same
+ everything hashed into H       1203  00000011    the same
+-H, the exchange hash             32  b3fcad63    the same
+-key A                            64  7a19ff05    the same
+-key B                            64  5373973b    the same
+-key C                            64  7fc94830    the same
+-key D                            64  36ec87f5    the same
+-key E                            64  e61b3cd0    the same
+-key F                            64  2a89cd92    the same
++H, the exchange hash             32  5ae0937e    the same
++key A                            64  f16eb4fd    the same
++key B                            64  2cfd3c9b    the same
++key C                            64  408b0cee    the same
++key D                            64  10685780    the same
++key E                            64  9f7c01c9    the same
++key F                            64  6cc48a8b    the same
+ 12 of 12 fields the same
+-login  1: X25519 result starts 24, K 36 bytes into H: H and keys A to F the same
++login  1: X25519 result starts 08, K 36 bytes into H: H and keys A to F the same
+ 1 of 1 logins: conch's H and keys the same as OpenSSH's
+diff --git a/results/raw/ch03-dhruv-20.txt b/results/raw/ch03-dhruv-20.txt
+index 171876a..eb4c422 100644
+--- a/results/raw/ch03-dhruv-20.txt
++++ b/results/raw/ch03-dhruv-20.txt
+@@ -1,23 +1,23 @@
+ # sh ch03-shared-secret/compare.sh 20 --k-as-string
+ # macOS 27.2.1, Apple M4 Pro, rustc 1.100.1 (20ddd0171 2026-11-25), OpenSSH_10.5p1, LibreSSL 3.3.6, 2026-12-14
+-login  1: X25519 result starts f4, K 36 bytes into H: H DIFFERENT
+-login  2: X25519 result starts 58, K 36 bytes into H: H and keys A to F the same
+-login  3: X25519 result starts c3, K 36 bytes into H: H DIFFERENT
+-login  4: X25519 result starts 41, K 36 bytes into H: H and keys A to F the same
+-login  5: X25519 result starts 10, K 36 bytes into H: H and keys A to F the same
+-login  6: X25519 result starts 47, K 36 bytes into H: H and keys A to F the same
+-login  7: X25519 result starts 49, K 36 bytes into H: H and keys A to F the same
+-login  8: X25519 result starts e2, K 36 bytes into H: H DIFFERENT
+-login  9: X25519 result starts 86, K 36 bytes into H: H DIFFERENT
+-login 10: X25519 result starts ac, K 36 bytes into H: H DIFFERENT
+-login 11: X25519 result starts 69, K 36 bytes into H: H and keys A to F the same
+-login 12: X25519 result starts f4, K 36 bytes into H: H DIFFERENT
+-login 13: X25519 result starts 9b, K 36 bytes into H: H DIFFERENT
+-login 14: X25519 result starts fe, K 36 bytes into H: H DIFFERENT
+-login 15: X25519 result starts 6d, K 36 bytes into H: H and keys A to F the same
+-login 16: X25519 result starts 3a, K 36 bytes into H: H and keys A to F the same
+-login 17: X25519 result starts fa, K 36 bytes into H: H DIFFERENT
+-login 18: X25519 result starts ea, K 36 bytes into H: H DIFFERENT
+-login 19: X25519 result starts 8a, K 36 bytes into H: H DIFFERENT
+-login 20: X25519 result starts a4, K 36 bytes into H: H DIFFERENT
+-8 of 20 logins: conch's H and keys the same as OpenSSH's
++login  1: X25519 result starts f8, K 36 bytes into H: H DIFFERENT
++login  2: X25519 result starts e6, K 36 bytes into H: H DIFFERENT
++login  3: X25519 result starts c2, K 36 bytes into H: H DIFFERENT
++login  4: X25519 result starts 42, K 36 bytes into H: H and keys A to F the same
++login  5: X25519 result starts d0, K 36 bytes into H: H DIFFERENT
++login  6: X25519 result starts f9, K 36 bytes into H: H DIFFERENT
++login  7: X25519 result starts e6, K 36 bytes into H: H DIFFERENT
++login  8: X25519 result starts 90, K 36 bytes into H: H DIFFERENT
++login  9: X25519 result starts 65, K 36 bytes into H: H and keys A to F the same
++login 10: X25519 result starts 48, K 36 bytes into H: H and keys A to F the same
++login 11: X25519 result starts d5, K 36 bytes into H: H DIFFERENT
++login 12: X25519 result starts a6, K 36 bytes into H: H DIFFERENT
++login 13: X25519 result starts 06, K 36 bytes into H: H and keys A to F the same
++login 14: X25519 result starts 5c, K 36 bytes into H: H and keys A to F the same
++login 15: X25519 result starts 7a, K 36 bytes into H: H and keys A to F the same
++login 16: X25519 result starts 43, K 36 bytes into H: H and keys A to F the same
++login 17: X25519 result starts e0, K 36 bytes into H: H DIFFERENT
++login 18: X25519 result starts cf, K 36 bytes into H: H DIFFERENT
++login 19: X25519 result starts 61, K 36 bytes into H: H and keys A to F the same
++login 20: X25519 result starts 56, K 36 bytes into H: H and keys A to F the same
++9 of 20 logins: conch's H and keys the same as OpenSSH's
+diff --git a/results/raw/ch03-sshd-debug3.txt b/results/raw/ch03-sshd-debug3.txt
+index 443fc69..c006ef8 100644
+--- a/results/raw/ch03-sshd-debug3.txt
++++ b/results/raw/ch03-sshd-debug3.txt
+@@ -20,6 +20,6 @@ debug3: mm_answer_sign: ssh-ed25519 KEX signature len=83
+ debug3: mm_sshkey_sign: ssh-ed25519 signature len=83 [preauth]
+ debug1: SSH2_MSG_NEWKEYS sent [preauth]
+ debug1: expecting SSH2_MSG_NEWKEYS [preauth]
+-Connection closed by 127.0.0.1 port 54905 [preauth]
++Connection closed by 127.0.0.1 port 49645 [preauth]
+ --- run.sh: the connection's lines at DEBUG3: 107
+---- run.sh: lines holding H's first 4 bytes (d3 27 f1 66): 0
++--- run.sh: lines holding H's first 4 bytes (b7 d5 49 f2): 0
+diff --git a/results/raw/ch03-tap.txt b/results/raw/ch03-tap.txt
+index b13fe94..76df38f 100644
+--- a/results/raw/ch03-tap.txt
++++ b/results/raw/ch03-tap.txt
+@@ -1,26 +1,26 @@
+-# cargo run -q --release -- tap 2236 2226 (and README step 6's ssh -o KexAlgorithms=curve25519-sha256)
++# cargo run -q --release -- tap 2230 2222 (and README step 6's ssh -o KexAlgorithms=curve25519-sha256)
+ # macOS 27.2.1, Apple M4 Pro, rustc 1.100.1 (20ddd0171 2026-11-25), OpenSSH_10.5p1, LibreSSL 3.3.6, 2026-12-14
+-tap: 127.0.0.1:2236 to 127.0.0.1:2226, one connection
++tap: 127.0.0.1:2230 to 127.0.0.1:2222, one connection
+ Nikhil saw: packet 1, +0 ms, K to L, 22 bytes, version line SSH-2.0-OpenSSH_10.5
+-Nikhil saw: packet 2, +20 ms, L to K, 22 bytes, version line SSH-2.0-OpenSSH_10.5
+-Nikhil saw: packet 3, +21 ms, L to K, 1040 bytes, type 20 (KEXINIT)
+-Nikhil saw: packet 4, +21 ms, K to L, 1376 bytes, type 20 (KEXINIT)
+-Nikhil saw: packet 5, +22 ms, K to L, 48 bytes, type 30 (KEX_ECDH_INIT)
+-Nikhil saw: packet 6, +24 ms, L to K, 192 bytes, type 31 (KEX_ECDH_REPLY)
+-Nikhil saw: packet 7, +24 ms, L to K, 16 bytes, type 21
+-Nikhil saw: packet 8, +26 ms, K to L, 16 bytes, type 21
++Nikhil saw: packet 2, +14 ms, L to K, 22 bytes, version line SSH-2.0-OpenSSH_10.5
++Nikhil saw: packet 3, +14 ms, L to K, 1040 bytes, type 20 (KEXINIT)
++Nikhil saw: packet 4, +14 ms, K to L, 1376 bytes, type 20 (KEXINIT)
++Nikhil saw: packet 5, +15 ms, K to L, 48 bytes, type 30 (KEX_ECDH_INIT)
++Nikhil saw: packet 6, +17 ms, L to K, 192 bytes, type 31 (KEX_ECDH_REPLY)
++Nikhil saw: packet 7, +17 ms, L to K, 16 bytes, type 21
++Nikhil saw: packet 8, +19 ms, K to L, 16 bytes, type 21
+ 
+ The login table
+  row  time      dir     bytes  what
+    1  +0 ms    K to L     22  version line SSH-2.0-OpenSSH_10.5
+-   2  +20 ms   L to K     22  version line SSH-2.0-OpenSSH_10.5
+-   3  +21 ms   L to K   1040  type 20 (KEXINIT)
+-   4  +21 ms   K to L   1376  type 20 (KEXINIT)
+-   5  +22 ms   K to L     48  type 30 (KEX_ECDH_INIT)
+-   6  +24 ms   L to K    192  type 31 (KEX_ECDH_REPLY)
+-   7  +24 ms   L to K     16  type 21
+-   8  +26 ms   K to L     16  type 21
+-   9  +26 ms   K to L   1012  sealed (packet borders unseen)
+-  10  +24 ms   L to K   3920  sealed (packet borders unseen)
+-K to L: rows add up to 2474, the tap counted 2474: match
+-L to K: rows add up to 5190, the tap counted 5190: match
++   2  +14 ms   L to K     22  version line SSH-2.0-OpenSSH_10.5
++   3  +14 ms   L to K   1040  type 20 (KEXINIT)
++   4  +14 ms   K to L   1376  type 20 (KEXINIT)
++   5  +15 ms   K to L     48  type 30 (KEX_ECDH_INIT)
++   6  +17 ms   L to K    192  type 31 (KEX_ECDH_REPLY)
++   7  +17 ms   L to K     16  type 21
++   8  +19 ms   K to L     16  type 21
++   9  +19 ms   K to L   1004  sealed (packet borders unseen)
++  10  +17 ms   L to K   3904  sealed (packet borders unseen)
++K to L: rows add up to 2466, the tap counted 2466: match
++L to K: rows add up to 5174, the tap counted 5174: match

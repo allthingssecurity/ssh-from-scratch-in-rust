@@ -1,0 +1,217 @@
+# Mac, chapter 11 at tag ch11 (37c99f0), 2026-12-14: macOS 27.2.1, Apple M4 Pro, Darwin 27.2.0 arm64, Rust 1.100.1, python3 3.15.2 and /usr/bin/python3 3.9.6, OpenSSH_10.5p1 with LibreSSL 3.3.6, git 2.54.0
+# A fresh clone (shared CARGO_TARGET_DIR, -j 2, niced): sh code/tools/conch-check.sh, byhand.py with and
+# without --answers (python3 3.15.2 and 3.9.6), then the chapter's run.sh in full.
+
+=== ch11 13:28:38
+tag 37c99f0 verify: Linux fixes from the fresh lab VM (side commit for the tag ch11)
+--- conch-check
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+conch: builds clean, no dependency the book does not allow (rustc 1.100.1 (20ddd0171 2026-11-25))
+conch-check exit 0 (7 s); tests: 184
+--- byhand
+byhand python3 3.15.2: identical
+byhand python3 3.9: identical
+byhand without --answers: no answers, rest identical (      71 lines)
+--- run.sh
+ch11: all runs match the book (results/raw/ch11-*.txt)
+run.sh exit 0 (98 s)
+--- after
+listening on 2200-2299: only limactl's forward of 127.0.0.1:2250 to the lab VM's PAM sshd
+lab-sshd: not running (its port: 2222)
+results files changed:        7; untracked: 0
+free after ch11: 18Gi
+=== ch11 done 13:30:25
+
+# run.sh, its last lines:
+ch11: all runs match the book (results/raw/ch11-*.txt)
+
+# results/raw files run.sh rewrote, against the tag's copies (git diff; header lines, timings and
+# values the system picks):
+diff --git a/results/raw/ch11-dhruv.txt b/results/raw/ch11-dhruv.txt
+index 6dd1cc1..ef6ea89 100644
+--- a/results/raw/ch11-dhruv.txt
++++ b/results/raw/ch11-dhruv.txt
+@@ -19,11 +19,11 @@ exit 1
+ # ... sftp ... --resume get year.csv lab/out/ch11/head-office/year.back.csv
+ resuming year.csv at byte 33554432 of 67108864
+ got year.csv: 33554432 bytes in 1024 READ requests of up to 32768 bytes, at most 64 in flight (--requests 64), ... ms, ... MiB/s
+-on the wire after the login: 1063 packets, 71140 bytes from Kavya; 1264 packets, 33613696 bytes from the box
++on the wire after the login: 1063 packets, 71140 bytes from Kavya; 1312 packets, 33615424 bytes from the box
+ efec60ab09d7f9527fa341a86cf4ab706cd7fea123ab900d0f768192a7b2226b  lab/out/ch11/sanwer/year.csv
+ efec60ab09d7f9527fa341a86cf4ab706cd7fea123ab900d0f768192a7b2226b  lab/out/ch11/head-office/year.back.csv
+ # ... exec ... 'cat >$PWD/lab/out/ch11/sanwer/by-cat.csv' <lab/out/ch11/head-office/ledger-2026-12-14.csv
+ # ... sftp ... ls /
+--rw-r--r--       1832 2026-12-14 04:31 by-cat.csv
++-rw-r--r--       1832 2026-12-14 07:59 by-cat.csv
+ -rw-------       1832 2026-12-14 00:40 ledger-2026-12-14.checked.csv
+ -rw-------       1832 2026-12-14 00:40 ledger-2026-12-14.csv
+diff --git a/results/raw/ch11-escape.txt b/results/raw/ch11-escape.txt
+index 6e42bff..85a2c5b 100644
+--- a/results/raw/ch11-escape.txt
++++ b/results/raw/ch11-escape.txt
+@@ -8,7 +8,7 @@ on the wire after the login: 5 packets, 260 bytes from Kavya; 5 packets, 268 byt
+ conch: error: etc-link/passwd: the box said 3 (PERMISSION_DENIED) "etc-link/passwd: leads outside the served folder"
+ exit 1
+ # ... ls /
+-lrwxr-xr-x          4 2026-12-14 04:31 etc-link
++lrwxr-xr-x          4 2026-12-14 07:59 etc-link
+ -rw-------       1832 2026-12-14 00:40 ledger-2026-12-14.checked.csv
+ -rw-------       1832 2026-12-14 00:40 ledger-2026-12-14.csv
+ # ls lab/out/ch11/passwd
+diff --git a/results/raw/ch11-lab-get.txt b/results/raw/ch11-lab-get.txt
+index 6506bfa..a95d38f 100644
+--- a/results/raw/ch11-lab-get.txt
++++ b/results/raw/ch11-lab-get.txt
+@@ -15,17 +15,17 @@ The login (chapters 1 to 6), one line a packet:
+   <- #4    44 bytes  type 6 (SERVICE_ACCEPT)
+   -> #4   228 bytes  type 50 (USERAUTH_REQUEST)
+   <- #5    28 bytes  type 52 (USERAUTH_SUCCESS)
+-Logged in as "<you>" at +34 ms.
++Logged in as "<you>" at +33 ms.
+ -> type 90 (CHANNEL_OPEN): "session"
+-   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 52 bytes, sealed, packet 5, at +34 ms
++   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 52 bytes, sealed, packet 5, at +33 ms
+ <- type 80 (GLOBAL_REQUEST)
+-   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 628 bytes, sealed, packet 6, at +37 ms
++   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 628 bytes, sealed, packet 6, at +36 ms
+ <- type 4 (DEBUG)
+-   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 180 bytes, sealed, packet 7, at +37 ms
++   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 172 bytes, sealed, packet 7, at +36 ms
+ <- type 91 (CHANNEL_OPEN_CONFIRMATION)
+-   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 44 bytes, sealed, packet 8, at +37 ms
++   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 44 bytes, sealed, packet 8, at +36 ms
+ -> type 98 (CHANNEL_REQUEST): the box's channel 0, "subsystem", want reply yes, "sftp"
+-   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 52 bytes, sealed, packet 6, at +37 ms
++   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 52 bytes, sealed, packet 6, at +36 ms
+ <- type 93 (CHANNEL_WINDOW_ADJUST): add 2097152
+    Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 36 bytes, sealed, packet 9, at +37 ms
+ <- type 99 (CHANNEL_SUCCESS)
+@@ -34,39 +34,39 @@ Logged in as "<you>" at +34 ms.
+ -> type 94 (CHANNEL_DATA): the box's channel 0, 9 bytes
+    Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 44 bytes, sealed, packet 7, at +37 ms
+ <- type 94 (CHANNEL_DATA): Kavya's channel 0, 322 bytes
+-   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 356 bytes, sealed, packet 11, at +47 ms
++   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 356 bytes, sealed, packet 11, at +58 ms
+ <- VERSION, version 3, posix-rename@openssh.com, statvfs@openssh.com, fstatvfs@openssh.com, hardlink@openssh.com, fsync@openssh.com, lsetstat@openssh.com, limits@openssh.com, expand-path@openssh.com, copy-data, home-directory, users-groups-by-id@openssh.com (322 bytes)
+--> id 1 OPEN "<code folder>/ch01-what-nikhil-sees/sanwer/ledger-2026-12-14.csv" READ (114 bytes)
+--> type 94 (CHANNEL_DATA): the box's channel 0, 114 bytes
+-   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 148 bytes, sealed, packet 8, at +47 ms
++-> id 1 OPEN "<code folder>/ch01-what-nikhil-sees/sanwer/ledger-2026-12-14.csv" READ (106 bytes)
++-> type 94 (CHANNEL_DATA): the box's channel 0, 106 bytes
++   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 140 bytes, sealed, packet 8, at +58 ms
+ <- type 94 (CHANNEL_DATA): Kavya's channel 0, 17 bytes
+-   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 52 bytes, sealed, packet 12, at +47 ms
++   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 52 bytes, sealed, packet 12, at +58 ms
+ <- id 1 HANDLE of 4 bytes (17 bytes)
+ -> id 2 FSTAT handle of 4 bytes (17 bytes)
+ -> type 94 (CHANNEL_DATA): the box's channel 0, 17 bytes
+-   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 52 bytes, sealed, packet 9, at +47 ms
++   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 52 bytes, sealed, packet 9, at +58 ms
+ <- type 94 (CHANNEL_DATA): Kavya's channel 0, 41 bytes
+-   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 76 bytes, sealed, packet 13, at +48 ms
+-<- id 2 ATTRS flags 0000000f: size 1832, uid 501, gid 20, mode 100644 (-rw-r--r--), mtime 2026-12-14 03:52 UTC (41 bytes)
++   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 76 bytes, sealed, packet 13, at +58 ms
++<- id 2 ATTRS flags 0000000f: size 1832, uid 501, gid 20, mode 100644 (-rw-r--r--), mtime 2026-12-14 07:08 UTC (41 bytes)
+ -> id 3 READ handle of 4 bytes, at 0, 1832 bytes (29 bytes)
+ -> type 94 (CHANNEL_DATA): the box's channel 0, 29 bytes
+-   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 68 bytes, sealed, packet 10, at +48 ms
++   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 68 bytes, sealed, packet 10, at +58 ms
+ <- type 94 (CHANNEL_DATA): Kavya's channel 0, 1845 bytes
+-   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 1884 bytes, sealed, packet 14, at +48 ms
++   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 1884 bytes, sealed, packet 14, at +58 ms
+ <- id 3 DATA 1832 bytes (1845 bytes)
+ -> id 4 CLOSE handle of 4 bytes (17 bytes)
+ -> type 94 (CHANNEL_DATA): the box's channel 0, 17 bytes
+-   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 52 bytes, sealed, packet 11, at +48 ms
++   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 52 bytes, sealed, packet 11, at +58 ms
+ <- type 94 (CHANNEL_DATA): Kavya's channel 0, 28 bytes
+-   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 68 bytes, sealed, packet 15, at +48 ms
++   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 68 bytes, sealed, packet 15, at +58 ms
+ <- id 4 STATUS 0 (OK) "Success" (28 bytes)
+-got <code folder>/ch01-what-nikhil-sees/sanwer/ledger-2026-12-14.csv: 1832 bytes in 1 READ request of up to 32768 bytes, at most 1 in flight (--requests 64), 0 ms, 4.5 MiB/s
++got <code folder>/ch01-what-nikhil-sees/sanwer/ledger-2026-12-14.csv: 1832 bytes in 1 READ request of up to 32768 bytes, at most 1 in flight (--requests 64), 0 ms, 5.5 MiB/s
+ -> type 97 (CHANNEL_CLOSE): the box's channel 0
+-   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 36 bytes, sealed, packet 12, at +48 ms
++   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 36 bytes, sealed, packet 12, at +59 ms
+ <- type 98 (CHANNEL_REQUEST)
+-   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 52 bytes, sealed, packet 16, at +49 ms
++   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 52 bytes, sealed, packet 16, at +59 ms
+ <- type 97 (CHANNEL_CLOSE)
+-   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 36 bytes, sealed, packet 17, at +49 ms
+-on the wire after the login: 8 packets, 504 bytes from Kavya; 12 packets, 3448 bytes from the box
++   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 36 bytes, sealed, packet 17, at +59 ms
++on the wire after the login: 8 packets, 496 bytes from Kavya; 12 packets, 3440 bytes from the box
+ # cmp lab/out/ch11/head-office/ledger-2026-12-14.csv ch01-what-nikhil-sees/sanwer/ledger-2026-12-14.csv && echo same
+ same
+diff --git a/results/raw/ch11-lag.txt b/results/raw/ch11-lag.txt
+index 132a1c4..7ab3790 100644
+--- a/results/raw/ch11-lag.txt
++++ b/results/raw/ch11-lag.txt
+@@ -1,10 +1,10 @@
+ # 4 MiB through conch lag 2232 2222 20 (20 ms each way), 3 runs each, whole command timed; conch: sftp --requests N --host-key-alias '[127.0.0.1]:...' ... -p 2232 127.0.0.1 get $PWD/lab/out/ch11/month.csv lab/out/ch11/month.down; OpenSSH: sftp -q -B 32768 -R N -o HostKeyAlias='[127.0.0.1]:...' -P ... -b lab/out/ch11/lag.batch -F lab/sshd/ssh_config lab
+ # macOS 27.2.1, Apple M4 Pro, rustc 1.100.1 (20ddd0171 2026-11-25), OpenSSH_10.5p1, LibreSSL 3.3.6, 2026-12-14
+-conch, 1 in flight: median 8066 ms (runs, sorted: 7958 8066 8100 )
+-openssh, 1 in flight: median 8409 ms (runs, sorted: 8375 8409 8447 )
+-conch, 16 in flight: median 1159 ms (runs, sorted: 1146 1159 1177 )
+-openssh, 16 in flight: median 1678 ms (runs, sorted: 1675 1678 1714 )
+-conch, 64 in flight: median 850 ms (runs, sorted: 839 850 853 )
+-openssh, 64 in flight: median 1453 ms (runs, sorted: 1436 1453 1458 )
++conch, 1 in flight: median 6939 ms (runs, sorted: 6872 6939 6978 )
++openssh, 1 in flight: median 7092 ms (runs, sorted: 6848 7092 7215 )
++conch, 16 in flight: median 988 ms (runs, sorted: 972 988 989 )
++openssh, 16 in flight: median 1440 ms (runs, sorted: 1438 1440 1443 )
++conch, 64 in flight: median 737 ms (runs, sorted: 733 737 740 )
++openssh, 64 in flight: median 1251 ms (runs, sorted: 1247 1251 1251 )
+ # conch's own count for one run at 1 in flight (the copy alone, after the login):
+-got <code folder>/lab/out/ch11/month.csv: 4194304 bytes in 128 READ requests of up to 32768 bytes, at most 1 in flight (--requests 1), 7411 ms, 0.5 MiB/s
++got <code folder>/lab/out/ch11/month.csv: 4194304 bytes in 128 READ requests of up to 32768 bytes, at most 1 in flight (--requests 1), 6391 ms, 0.6 MiB/s
+diff --git a/results/raw/ch11-nightly.txt b/results/raw/ch11-nightly.txt
+index 2011541..d45467e 100644
+--- a/results/raw/ch11-nightly.txt
++++ b/results/raw/ch11-nightly.txt
+@@ -10,10 +10,10 @@ put ledger-2026-12-14.checked.csv: 1832 bytes in 1 WRITE request of up to 32768
+ on the wire after the login: 8 packets, 2296 bytes from Kavya; 8 packets, 416 bytes from the box
+ # ... put lab/out/ch11/year.csv year.csv
+ put year.csv: 67108864 bytes in 2048 WRITE requests of up to 32768 bytes, at most 64 in flight (--requests 64), ... ms, ... MiB/s
+-on the wire after the login: 4103 packets, 67322228 bytes from Kavya; 1953 packets, 135940 bytes from the box
++on the wire after the login: 4103 packets, 67322228 bytes from Kavya; 2100 packets, 141232 bytes from the box
+ # ... get year.csv lab/out/ch11/head-office/year.csv
+ got year.csv: 67108864 bytes in 2048 READ requests of up to 32768 bytes, at most 64 in flight (--requests 64), ... ms, ... MiB/s
+-on the wire after the login: 2119 packets, 141924 bytes from Kavya; 2691 packets, 67233548 bytes from the box
++on the wire after the login: 2119 packets, 141924 bytes from Kavya; 2636 packets, 67231456 bytes from the box
+ # shasum -a 256 lab/out/ch11/head-office/* lab/out/ch11/sanwer/*
+ ffa46e476c73cdd1852790a2187ffd07eea9cd6b6f16d857beb3d4391c75d564  lab/out/ch11/head-office/ledger-2026-12-14.csv
+ efec60ab09d7f9527fa341a86cf4ab706cd7fea123ab900d0f768192a7b2226b  lab/out/ch11/head-office/year.csv
+diff --git a/results/raw/ch11-speed.txt b/results/raw/ch11-speed.txt
+index c09ce92..406d1c8 100644
+--- a/results/raw/ch11-speed.txt
++++ b/results/raw/ch11-speed.txt
+@@ -1,10 +1,10 @@
+ # 64 MiB from the lab sshd (OpenSSH's sftp-server), 5 runs each, whole command timed; conch: sftp --requests N --known-hosts lab/sshd/known_hosts -i lab/sshd/kavya_ed25519 -p 2222 127.0.0.1 get $PWD/lab/out/ch11/year.csv lab/out/ch11/year.down; OpenSSH: sftp -q -B 32768 -R N -b lab/out/ch11/speed.batch -F lab/sshd/ssh_config lab
+ # macOS 27.2.1, Apple M4 Pro, rustc 1.100.1 (20ddd0171 2026-11-25), OpenSSH_10.5p1, LibreSSL 3.3.6, 2026-12-14
+-conch, 1 in flight: median 433 ms (runs, sorted: 429 432 433 436 451 )
+-openssh, 1 in flight: median 556 ms (runs, sorted: 551 554 556 565 566 )
+-conch, 16 in flight: median 213 ms (runs, sorted: 201 212 213 220 236 )
+-openssh, 16 in flight: median 337 ms (runs, sorted: 335 337 337 343 351 )
+-conch, 64 in flight: median 205 ms (runs, sorted: 204 204 205 207 208 )
+-openssh, 64 in flight: median 356 ms (runs, sorted: 355 356 356 361 369 )
++conch, 1 in flight: median 404 ms (runs, sorted: 400 400 404 406 421 )
++openssh, 1 in flight: median 560 ms (runs, sorted: 549 551 560 572 574 )
++conch, 16 in flight: median 209 ms (runs, sorted: 208 208 209 210 215 )
++openssh, 16 in flight: median 344 ms (runs, sorted: 335 339 344 349 350 )
++conch, 64 in flight: median 200 ms (runs, sorted: 196 198 200 201 522 )
++openssh, 64 in flight: median 368 ms (runs, sorted: 364 368 368 368 478 )
+ # OpenSSH's default, no -B (it asks the box's limits@openssh.com and reads 261120 bytes at a time):
+-openssh, default (-R 64): median 336 ms (runs, sorted: 327 334 336 337 342 )
++openssh, default (-R 64): median 341 ms (runs, sorted: 335 337 341 342 344 )
+diff --git a/results/raw/ch11-test.txt b/results/raw/ch11-test.txt
+index 62dc71e..8c022f9 100644
+--- a/results/raw/ch11-test.txt
++++ b/results/raw/ch11-test.txt
+@@ -8,4 +8,4 @@ test sftp::tests::sftp_refuses_bad_input ... ok
+ test sftp_server::tests::sftp_server_answers ... ok
+ test sftp_server::tests::sftp_server_clean_names ... ok
+ test sftp_server::tests::sftp_server_jail ... ok
+-test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 120 filtered out; finished in 0.01s
++test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 120 filtered out; finished in 0.00s
