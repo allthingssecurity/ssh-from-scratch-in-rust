@@ -1,0 +1,309 @@
+//! Chapter 7: the whole login of chapters 1 to 6 in one call, for a
+//! command that has work to do after it (`conch exec`, and git through
+//! it). It sends the same packets as `conch client` but prints nothing
+//! on standard output, which belongs to the remote command; with `log`
+//! on, it prints one line a packet on standard error.
+//!
+//! Learning code: not audited, never for real secrets.
+
+use crate::kex::{self, KAs};
+use crate::kexinit::{self, KexInit};
+use crate::keyfile;
+use crate::known_hosts::{self, Verdict};
+use crate::msg;
+use crate::packet;
+use crate::random::Random;
+use crate::transport::{Direction, Received};
+use crate::userauth::{self, Reply};
+use crate::wire::Writer;
+use crate::{hostkey, version, x25519};
+use std::io::{BufReader, Write};
+use std::net::TcpStream;
+use std::time::Instant;
+
+pub struct Options {
+    pub host: String,
+    pub port: u16,
+    pub user: String,
+    /// An OpenSSH private key file with no passphrase (chapter 6).
+    pub identity: String,
+    /// The known_hosts file to check the box's key against (chapter 4).
+    pub known_hosts: String,
+    /// The name to look the key up under, instead of `[host]:port`.
+    pub host_key_alias: Option<String>,
+    /// One line a packet on standard error, with what Nikhil saw.
+    pub log: bool,
+}
+
+/// Where each packet is printed: standard error, so that standard
+/// output carries only the remote command's bytes.
+pub struct Log {
+    pub on: bool,
+    pub start: Instant,
+    pub me: String,
+    pub peer: String,
+}
+
+impl Log {
+    pub fn ms(&self) -> u128 {
+        self.start.elapsed().as_millis()
+    }
+
+    /// One line for a packet of the login: its number, direction, size
+    /// on the wire and type.
+    pub fn short(&self, sent: bool, seq: Option<u32>, n: usize, what: &str) {
+        if self.on {
+            let arrow = if sent { "->" } else { "<-" };
+            let seq = seq.map(|s| format!("#{s}")).unwrap_or_default();
+            eprintln!("  {arrow} {seq:<3} {n:>4} bytes  {what}");
+        }
+    }
+
+    /// A channel packet: what it held, then what Nikhil saw of it.
+    pub fn sealed(&self, sent: bool, seq: u32, bytes: usize, what: &str) {
+        if !self.on {
+            return;
+        }
+        let (arrow, from, to) = if sent {
+            ("->", &self.me, &self.peer)
+        } else {
+            ("<-", &self.peer, &self.me)
+        };
+        eprintln!("{arrow} {what}");
+        eprintln!(
+            "   Nikhil saw: {from} to {to}, {bytes} bytes, sealed, \
+             packet {seq}, at +{} ms",
+            self.ms()
+        );
+    }
+}
+
+/// The sealed connection after the login: Kavya's half (sending) and
+/// the box's half (receiving), which can go to different threads.
+pub struct Connection {
+    pub log: Log,
+    pub up: Sender,
+    pub down: Receiver,
+    pub user: String,
+}
+
+pub struct Sender {
+    pub out: TcpStream,
+    pub dir: Direction,
+    pub rng: Random,
+}
+
+pub struct Receiver {
+    pub inp: BufReader<TcpStream>,
+    pub dir: Direction,
+}
+
+impl Sender {
+    /// Seals and sends one payload; returns its sequence number and
+    /// its size on the wire.
+    pub fn send(&mut self, payload: &[u8]) -> Result<(u32, usize), String> {
+        let s = self
+            .dir
+            .send(&mut self.out, payload, &mut self.rng)
+            .map_err(|e| format!("sending: {e}"))?;
+        Ok((s.seq, s.wire.len()))
+    }
+}
+
+impl Receiver {
+    pub fn read(&mut self) -> Result<Received, String> {
+        self.dir.read(&mut self.inp).map_err(|e| e.to_string())
+    }
+}
+
+/// Chapters 1 to 6, without the printing: the version lines, the
+/// KEXINITs, curve25519-sha256, the host key checked against
+/// known_hosts, NEWKEYS, "ssh-userauth", and Kavya's key.
+pub fn login(opts: &Options) -> Result<Connection, String> {
+    let e = |x: std::io::Error| x.to_string();
+    let user_key = keyfile::load(&opts.identity)?.1;
+    let mut rng = Random::from_env().map_err(e)?;
+    let addr = format!("{}:{}", opts.host, opts.port);
+    let stream = TcpStream::connect(&addr)
+        .map_err(|x| format!("connect to {addr}: {x}"))?;
+    let log = Log {
+        on: opts.log,
+        start: Instant::now(),
+        me: stream
+            .local_addr()
+            .map(|a| a.to_string())
+            .unwrap_or_default(),
+        peer: stream
+            .peer_addr()
+            .map(|a| a.to_string())
+            .unwrap_or_default(),
+    };
+    let mut out = stream.try_clone().map_err(e)?;
+    let mut inp = BufReader::new(stream);
+    if log.on {
+        let source = if rng.is_seeded() {
+            "CONCH_SEED"
+        } else {
+            "the OS"
+        };
+        eprintln!(
+            "conch {} exec: {} to {} (random bytes from {source})",
+            env!("CARGO_PKG_VERSION"),
+            log.me,
+            log.peer
+        );
+        eprintln!("The login (chapters 1 to 6), one line a packet:");
+    }
+
+    // Chapter 1: the version lines.
+    let n = version::send(&mut out).map_err(e)?;
+    log.short(true, None, n, "version line");
+    let (theirs, n) = version::read(&mut inp).map_err(e)?;
+    log.short(false, None, n, "version line");
+
+    // Chapter 2: the two KEXINITs and the names both pick.
+    let p = packet::read(&mut inp, 0).map_err(|x| x.to_string())?;
+    log.short(false, Some(0), p.wire_len(), &msg::label(p.msg_type()));
+    let server = KexInit::decode(&p.payload).map_err(|x| x.to_string())?;
+    let mut cookie = [0u8; 16];
+    rng.fill(&mut cookie).map_err(e)?;
+    let ours = KexInit::conch_client(cookie);
+    let i_c = ours.encode();
+    let wire = packet::build(&i_c, &mut rng).map_err(e)?;
+    out.write_all(&wire).map_err(e)?;
+    log.short(true, Some(0), wire.len(), &msg::label(msg::KEXINIT));
+    let agreed =
+        kexinit::negotiate(&ours, &server).map_err(|x| x.to_string())?;
+    if agreed.kex != kexinit::CONCH_KEX {
+        return Err(format!("the box chose {}", agreed.kex));
+    }
+
+    // Chapter 3: curve25519-sha256.
+    let mut private = [0u8; x25519::LEN];
+    rng.fill(&mut private).map_err(e)?;
+    let q_c = x25519::public_key(&private);
+    let wire = packet::build(&kex::init_payload(&q_c), &mut rng).map_err(e)?;
+    out.write_all(&wire).map_err(e)?;
+    log.short(true, Some(1), wire.len(), &msg::label(msg::KEX_ECDH_INIT));
+    let r = packet::read(&mut inp, 0).map_err(|x| x.to_string())?;
+    log.short(false, Some(1), r.wire_len(), &msg::label(r.msg_type()));
+    let reply = kex::Reply::decode(&r.payload).map_err(|x| x.to_string())?;
+    let x = x25519::shared_secret(&private, &reply.q_s)
+        .map_err(|x| x.to_string())?;
+    let k = kex::encode_k(&x, KAs::Mpint);
+    let v_c = version::line();
+    let h = kex::Exchange {
+        v_c: &v_c,
+        v_s: &theirs,
+        i_c: &i_c,
+        i_s: &p.payload,
+        k_s: &reply.host_key,
+        q_c: &q_c,
+        q_s: &reply.q_s,
+        k: &k,
+    }
+    .hash();
+
+    // Chapter 4: the box's voice, before any key is made.
+    let key = hostkey::verify_h(&reply.host_key, &h, &reply.signature)
+        .map_err(|x| format!("the box's signature over H: {x}"))?;
+    let name = match &opts.host_key_alias {
+        Some(a) => a.clone(),
+        None => known_hosts::host_name(&opts.host, opts.port),
+    };
+    let path = &opts.known_hosts;
+    let text =
+        std::fs::read_to_string(path).map_err(|x| format!("{path}: {x}"))?;
+    match known_hosts::check(&known_hosts::parse(&text).0, &name, &key) {
+        Verdict::Known { .. } => {}
+        Verdict::Changed { line, .. } => {
+            return Err(format!(
+                "the host key for {name} is not the one on line {line} of \
+                 {path}: someone may be in the middle, and conch hangs up"
+            ));
+        }
+        Verdict::Unknown => {
+            return Err(format!(
+                "no key for {name} in {path}; this box is {}",
+                key.fingerprint()
+            ));
+        }
+    }
+    let keys = kex::keys(&k, &h, &h, kex::NEED);
+
+    // Chapter 5: NEWKEYS, then every packet sealed. Each direction has
+    // passed 2 packets: KEXINIT and the key exchange message.
+    let mut up = Sender {
+        out,
+        dir: Direction::new(2),
+        rng,
+    };
+    let mut down = Receiver {
+        inp,
+        dir: Direction::new(2),
+    };
+    let (seq, n) = up.send(&[msg::NEWKEYS])?;
+    log.short(true, Some(seq), n, &msg::label(msg::NEWKEYS));
+    let r = down.read()?;
+    log.short(false, Some(r.seq), r.packet.wire_len(), &label(&r));
+    if r.packet.msg_type() != msg::NEWKEYS {
+        return Err(format!("expected NEWKEYS, got {}", label(&r)));
+    }
+    let key = |i: usize| -> [u8; 64] { keys[i][..].try_into().expect("64") };
+    up.dir.start_sealing(&key(2));
+    down.dir.start_sealing(&key(3));
+    let mut w = Writer::new();
+    w.byte(msg::SERVICE_REQUEST).string(b"ssh-userauth");
+    let (seq, n) = up.send(&w.finish())?;
+    log.short(true, Some(seq), n, &msg::label(msg::SERVICE_REQUEST));
+    // The box's EXT_INFO (chapter 6) comes first, then SERVICE_ACCEPT.
+    loop {
+        let r = down.read()?;
+        log.short(false, Some(r.seq), r.packet.wire_len(), &label(&r));
+        match r.packet.msg_type() {
+            msg::EXT_INFO => {}
+            msg::SERVICE_ACCEPT => break,
+            _ => {
+                return Err(format!(
+                    "expected SERVICE_ACCEPT, got {}",
+                    label(&r)
+                ));
+            }
+        }
+    }
+
+    // Chapter 6: Kavya's key, signed over the session id.
+    let request = userauth::publickey(&opts.user, &user_key, &h);
+    let (seq, n) = up.send(&request)?;
+    log.short(true, Some(seq), n, &msg::label(msg::USERAUTH_REQUEST));
+    loop {
+        let r = down.read()?;
+        log.short(false, Some(r.seq), r.packet.wire_len(), &label(&r));
+        match Reply::decode(&r.packet.payload).map_err(|x| x.to_string())? {
+            Reply::Success => break,
+            Reply::Banner(_) | Reply::ExtInfo(_) => {}
+            Reply::Failure { methods, .. } => {
+                return Err(format!(
+                    "the box said no to {}'s key (type 51); methods that can \
+                     continue: {}",
+                    opts.user,
+                    methods.join(", ")
+                ));
+            }
+            other => return Err(format!("unexpected answer: {other:?}")),
+        }
+    }
+    if log.on {
+        eprintln!("Logged in as \"{}\" at +{} ms.", opts.user, log.ms());
+    }
+    Ok(Connection {
+        log,
+        up,
+        down,
+        user: opts.user.clone(),
+    })
+}
+
+fn label(r: &Received) -> String {
+    msg::label(r.packet.msg_type())
+}

@@ -1,0 +1,31 @@
+# cargo run -q --release -- client github.com:22   (only the server's KEXINIT is kept: anonymous, no key, no account; the run stops at the host key check, as no known_hosts file was given)
+# macOS 27.2.1, Apple M4 Pro, rustc 1.100.1 (20ddd0171 2026-11-25), OpenSSH_10.5p1, LibreSSL 3.3.6, 2026-12-14 03:00 UTC
+The server's KEXINIT: 824 bytes on the wire, payload 808
+  cookie         51 2d d1 d8 07 3c 22 b2 b9 5b a7 54 13 0a f8 16
+  key exchange: 10 names
+    mlkem768x25519-sha256, sntrup761x25519-sha512,
+    sntrup761x25519-sha512@openssh.com, ecdh-sha2-nistp521,
+    ecdh-sha2-nistp384, curve25519-sha256, curve25519-sha256@libssh.org,
+    ecdh-sha2-nistp256, diffie-hellman-group-exchange-sha256,
+    kex-strict-s-v00@openssh.com
+  host key: 5 names
+    rsa-sha2-512, rsa-sha2-256, ssh-ed25519, ecdsa-sha2-nistp256, ssh-rsa
+  cipher, client to server: 6 names
+    chacha20-poly1305@openssh.com, aes256-gcm@openssh.com,
+    aes128-gcm@openssh.com, aes256-ctr, aes192-ctr, aes128-ctr
+  cipher, server to client: 6 names
+    chacha20-poly1305@openssh.com, aes256-gcm@openssh.com,
+    aes128-gcm@openssh.com, aes256-ctr, aes192-ctr, aes128-ctr
+  MAC, client to server: 4 names
+    hmac-sha2-512-etm@openssh.com, hmac-sha2-256-etm@openssh.com,
+    hmac-sha2-512, hmac-sha2-256
+  MAC, server to client: 4 names
+    hmac-sha2-512-etm@openssh.com, hmac-sha2-256-etm@openssh.com,
+    hmac-sha2-512, hmac-sha2-256
+  compression, client to server: 2 names
+    none, zlib@openssh.com
+  compression, server to client: 2 names
+    none, zlib@openssh.com
+  language, client to server: (empty)
+  language, server to client: (empty)
+  first_kex_packet_follows 0, reserved 0

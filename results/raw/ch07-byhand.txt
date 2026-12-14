@@ -1,0 +1,57 @@
+# python3 code/ch07-channels/byhand.py --answers (Python 3.15.2)
+# macOS 27.2.1, Apple M4 Pro, rustc 1.100.1 (20ddd0171 2026-11-25), OpenSSH_10.5p1, LibreSSL 3.3.6, 2026-12-14
+§7.3 32 × 1,024 = 32,768 bytes: the largest data packet
+§7.3 64 × 32,768 = 2,097,152 bytes: the window
+§7.3 2,097,152 in hex: 00200000, as a uint32: 00 20 00 00
+§7.3 32,768 as a uint32: 00 00 80 00
+§7.3 hex 20 = 2 × 16 + 0 = 32; in the second byte, each worth 65,536: 32 × 65,536 = 2,097,152
+§7.3 hex 80 = 8 × 16 + 0 = 128; in the third byte, each worth 256: 128 × 256 = 32,768
+§7.3 CHANNEL_OPEN: 1 + (4 + 7) + 4 + 4 + 4 = 24 bytes of payload
+§7.3 sealed: 1 + 24 = 25, padding 7, packet_length 32; 4 + 32 + 16 = 52 bytes on the wire
+§7.3 OPEN_CONFIRMATION: 1 + 4 + 4 + 4 + 4 = 17 bytes of payload
+§7.3 sealed: 1 + 17 = 18, padding 6, packet_length 24; 4 + 24 + 16 = 44 bytes on the wire
+§7.4 "uname -a" is 8 letters, "exec" is 4
+§7.4 exec request: 1 + 4 + (4 + 4) + 1 + (4 + 8) = 26 bytes of payload
+§7.4 sealed: 1 + 26 = 27, padding 5, packet_length 32; 4 + 32 + 16 = 52 bytes on the wire
+§7.4 WINDOW_ADJUST: 1 + 4 + 4 = 9 bytes of payload
+§7.4 sealed: 1 + 9 = 10, padding 6, packet_length 16; 4 + 16 + 16 = 36 bytes on the wire
+§7.4 CHANNEL_SUCCESS, EOF, CLOSE: 1 + 4 = 5 bytes of payload
+§7.4 sealed: 1 + 5 = 6, padding 10, packet_length 16; 4 + 16 + 16 = 36 bytes on the wire
+§7.4 1 + 5 = 6: the next multiple of 8 is 8, but 8 − 6 = 2 is fewer than 4, so 16, and 16 − 6 = 10 bytes of padding
+§7.4 CHANNEL_DATA with 134 bytes of uname: 1 + 4 + (4 + 134) = 143 bytes of payload
+§7.4 sealed: 1 + 143 = 144, padding 8, packet_length 152; 4 + 152 + 16 = 172 bytes on the wire
+§7.4 1 + 143 = 144 is already a multiple of 8, but 0 bytes of padding is fewer than 4, so 152, and 8 bytes of padding
+§7.4 exit-status: 1 + 4 + (4 + 11) + 1 + 4 = 25 bytes of payload
+§7.4 sealed: 1 + 25 = 26, padding 6, packet_length 32; 4 + 32 + 16 = 52 bytes on the wire
+§7.4 channel part, K to L: 52 + 52 + 36 + 36 + 44 = 220 bytes
+§7.4 in groups: 2 × 52 + 2 × 36 + 44 = 104 + 72 + 44 = 220
+§7.4 channel part, L to K: 628 + 180 + 44 + 36 + 36 + 172 + 36 + 52 + 36 = 1220 bytes
+§7.4 in groups: 628 + 180 = 808; 4 × 36 = 144; 44 + 172 + 52 = 268; 808 + 144 + 268 = 1,220
+§7.5 EXTENDED_DATA with 126 bytes: 1 + 4 + 4 + (4 + 126) = 139 bytes of payload
+§7.5 sealed: 1 + 139 = 140, padding 4, packet_length 144; 4 + 144 + 16 = 164 bytes on the wire
+§7.6 window 1,000, ledger 1,832: first 1,000 bytes, window 1,000 - 1,000 = 0
+§7.6 line busy: 1,832 - 1,000 = 832 bytes wait at the box
+§7.6 WINDOW_ADJUST adds 1,000: window 0 + 1,000 = 1,000
+§7.6 the last 832 bytes: window 1,000 - 832 = 168
+§7.6 168 is no more than half of 1,000 (500): give back 832, window 168 + 832 = 1,000
+§7.6 sealed: 1 + 1009 = 1010, padding 6, packet_length 1016; 4 + 1016 + 16 = 1036 bytes on the wire
+§7.6 the last 832 bytes: 1 + 4 + (4 + 832) = 841 bytes of payload
+§7.6 sealed: 1 + 841 = 842, padding 6, packet_length 848; 4 + 848 + 16 = 868 bytes on the wire
+§7.8 4 MiB = 4 × 1,048,576 = 4,194,304 bytes = 128 × 32,768
+§7.8 a full data packet: 1 + 4 + (4 + 32,768) = 32,777 bytes of payload
+§7.8 sealed: 1 + 32777 = 32778, padding 6, packet_length 32784; 4 + 32784 + 16 = 32804 bytes on the wire
+§7.8 OpenSSH's grace: 2,097,152 / 10 = 209,715.2, in whole bytes 209,715
+§7.8 1 × 32,768 = 32,768: not more than 209,715
+§7.8 2 × 32,768 = 65,536: not more than 209,715
+§7.8 3 × 32,768 = 98,304: not more than 209,715
+§7.8 4 × 32,768 = 131,072: not more than 209,715
+§7.8 5 × 32,768 = 163,840: not more than 209,715
+§7.8 6 × 32,768 = 196,608: not more than 209,715
+§7.8 7 × 32,768 = 229,376: more than 209,715
+§7.8 pipe room: 2 × 32,768 = 65,536
+§7.8 conch's 96 packets: 96 × 32,768 = 3,145,728; 96 − 64 = 32 past the window
+§7.10 hex 1b = 1 × 16 + 11 = 27; od's 033 = 3 × 8 + 3 = 27
+-- answers --
+§7.11 answer 1: 1 + 4 + (4 + 4) + 1 + (4 + 14) = 32 bytes of payload; 60 bytes on the wire
+§7.11 answer 2: data packets 4,000 + 4,000 + 2,000 = 10,000; 2 WINDOW_ADJUSTs
+§7.11 answer 3: 12 × 16,384 = 196,608 is not more than 209,715; 13 × 16,384 = 212,992 is: the 13th packet past the window

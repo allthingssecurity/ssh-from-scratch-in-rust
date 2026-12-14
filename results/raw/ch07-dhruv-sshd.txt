@@ -1,0 +1,10 @@
+# the lab sshd's log for that connection (lab/sshd/sshd.log)
+# macOS 27.2.1, Apple M4 Pro, rustc 1.100.1 (20ddd0171 2026-11-25), OpenSSH_10.5p1, LibreSSL 3.3.6, 2026-12-14
+channel 0: rcvd too much data 32768, win 0/2097152 (excess 32768)
+channel 0: rcvd too much data 32768, win 0/2097152 (excess 65536)
+channel 0: rcvd too much data 32768, win 0/2097152 (excess 98304)
+channel 0: rcvd too much data 32768, win 0/2097152 (excess 131072)
+channel 0: rcvd too much data 32768, win 0/2097152 (excess 163840)
+channel 0: rcvd too much data 32768, win 0/2097152 (excess 196608)
+channel 0: rcvd too much data 32768, win 0/2097152 (excess 229376)
+Disconnecting user <you> 127.0.0.1 port 59601: channel 0: peer ignored channel window

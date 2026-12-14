@@ -8,6 +8,8 @@
 //! packet, and `conch tap` prints the sealed bytes (and can flip one).
 //! Chapter 6 logs in: `conch client --user NAME` with `--identity FILE`
 //! (a key from ssh-keygen) or `--password`.
+//! Chapter 7 adds `conch exec`: commands on the box over channels, with
+//! OpenSSH's `-p`, `-l`, `-i` and `-o`, so git can use it.
 
 use conch::plain::{self, Account};
 use std::net::{SocketAddr, TcpListener};
@@ -27,6 +29,10 @@ const USAGE: &str = "usage:
                [--seq-from-zero] [--user NAME]
                [--identity KEYFILE] [--password]
                [--save-request FILE] [--replay-request FILE] HOST:PORT
+  conch exec --known-hosts FILE -i KEYFILE [-p PORT] [-l USER] [-n]
+             [-o OPTION]... [--log] [--host-key-alias NAME]
+             [--window BYTES] [--slow MS] [--ignore-window]
+             [--parallel] [USER@]HOST COMMAND...
   conch tap LISTEN_PORT TARGET_PORT [--flip N] [--capture FILE]
   conch mitm LISTEN_PORT TARGET_PORT
   conch sha256 [FILE...]";
@@ -38,6 +44,7 @@ fn main() -> ExitCode {
             println!("conch {}", env!("CARGO_PKG_VERSION"));
             Ok(())
         }
+        Some("exec") => return exec(&args[1..]),
         Some("plain") => plain_command(&args[1..]),
         Some("client") => client(&args[1..]),
         Some("tap") => tap(&args[1..]),
@@ -314,4 +321,119 @@ fn mitm(args: &[String]) -> Result<(), String> {
         return Err(USAGE.to_string());
     }
     conch::mitm::run(port(0)?, port(1)?)
+}
+
+/// Chapter 7: `conch exec`. Its flags follow OpenSSH's `ssh` where they
+/// can (`-p`, `-l`, `-i`, `-n`, `-o`), because git calls its SSH program
+/// that way: `-o SendEnv=GIT_PROTOCOL -p PORT HOST COMMAND`.
+fn exec(args: &[String]) -> ExitCode {
+    let fail = |e: String| {
+        eprintln!("conch: error: {e}");
+        ExitCode::from(255)
+    };
+    let (login, opts) = match exec_options(args) {
+        Ok(x) => x,
+        Err(e) => return fail(e),
+    };
+    let conn = match conch::connect::login(&login) {
+        Ok(c) => c,
+        Err(e) => return fail(e),
+    };
+    match conch::exec::run(conn, &opts) {
+        Ok(code) => ExitCode::from(code),
+        Err(e) => fail(e),
+    }
+}
+
+fn exec_options(
+    args: &[String],
+) -> Result<(conch::connect::Options, conch::exec::Options), String> {
+    let mut login = conch::connect::Options {
+        host: String::new(),
+        port: 22,
+        user: std::env::var("USER").unwrap_or_default(),
+        identity: String::new(),
+        known_hosts: String::new(),
+        host_key_alias: None,
+        log: false,
+    };
+    let mut opts = conch::exec::Options {
+        commands: Vec::new(),
+        window: conch::channel::WINDOW,
+        slow: Duration::ZERO,
+        ignore_window: false,
+        stdin: true,
+        collect: false,
+    };
+    let (mut user, mut parallel) = (None, false);
+    let mut i = 0;
+    let value = |i: usize| -> Result<&String, String> {
+        args.get(i + 1).ok_or(format!("{} needs a value", args[i]))
+    };
+    while i < args.len() && args[i].starts_with('-') {
+        match args[i].as_str() {
+            "--log" => login.log = true,
+            "-n" => opts.stdin = false,
+            "--ignore-window" => opts.ignore_window = true,
+            "--parallel" => parallel = true,
+            "-p" | "-l" | "-i" | "-o" | "--known-hosts"
+            | "--host-key-alias" | "--window" | "--slow" => {
+                let v = value(i)?;
+                let number = |what: &str| -> Result<u64, String> {
+                    v.parse()
+                        .map_err(|_| format!("{} {v}: not {what}", args[i]))
+                };
+                match args[i].as_str() {
+                    "-p" => login.port = number("a port")? as u16,
+                    "-l" => user = Some(v.clone()),
+                    "-i" => login.identity = v.clone(),
+                    // OpenSSH options: conch has none of them; git sends
+                    // SendEnv=GIT_PROTOCOL, and git works without it.
+                    "-o" => {}
+                    "--known-hosts" => login.known_hosts = v.clone(),
+                    "--host-key-alias" => {
+                        login.host_key_alias = Some(v.clone())
+                    }
+                    "--window" => opts.window = number("a byte count")? as u32,
+                    _ => {
+                        opts.slow =
+                            Duration::from_millis(number("milliseconds")?)
+                    }
+                }
+                i += 1;
+            }
+            other => return Err(format!("unknown flag {other}\n{USAGE}")),
+        }
+        i += 1;
+    }
+    let target = args.get(i).ok_or(format!("no host\n{USAGE}"))?;
+    let (u, host) = match target.rsplit_once('@') {
+        Some((u, h)) => (Some(u.to_string()), h),
+        None => (None, target.as_str()),
+    };
+    login.host = host.to_string();
+    if let Some(u) = user.or(u) {
+        login.user = u;
+    }
+    let rest = &args[i + 1..];
+    if rest.is_empty() {
+        return Err("no command: conch exec runs a command (a terminal \
+                    for a shell is not built yet)"
+            .into());
+    }
+    if login.identity.is_empty() || login.known_hosts.is_empty() {
+        return Err(format!(
+            "-i KEYFILE and --known-hosts FILE are needed\n{USAGE}"
+        ));
+    }
+    if parallel {
+        // one command per argument, one channel each
+        opts.commands = rest.to_vec();
+        opts.collect = true;
+        opts.stdin = false;
+    } else {
+        // like ssh: the words joined by spaces, run by the box's shell
+        opts.commands = vec![rest.join(" ")];
+    }
+    Ok((login, opts))
 }

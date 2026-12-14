@@ -101,3 +101,14 @@ pub mod keyfile;
 /// Chapter 6: user authentication (RFC 4252): none, password and
 /// publickey, and the server's ext-info (RFC 8308).
 pub mod userauth;
+
+/// Chapter 7: the login of chapters 1 to 6 in one call, quietly, for
+/// commands that run something after it.
+pub mod connect;
+
+/// Chapter 7: channels (RFC 4254): numbered calls on one connection,
+/// each with its own window.
+pub mod channel;
+
+/// Chapter 7: `conch exec`: commands on the box, one channel each.
+pub mod exec;

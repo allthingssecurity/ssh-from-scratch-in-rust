@@ -1,0 +1,14 @@
+# cargo run -q --release -- exec --known-hosts lab/sshd/known_hosts -i lab/sshd/kavya_ed25519 -p 2228 127.0.0.1 cat "$PWD/ch01-what-nikhil-sees/sanwer/ledger-2026-12-13.csv" >out.txt 2>err.txt; echo "exit $?"; wc -c out.txt err.txt
+# macOS 27.2.1, Apple M4 Pro, rustc 1.100.1 (20ddd0171 2026-11-25), OpenSSH_10.5p1, LibreSSL 3.3.6, 2026-12-14
+exit 1
+       0 out.txt
+     126 err.txt
+     126 total
+# cat err.txt
+cat: .../ch01-what-nikhil-sees/sanwer/ledger-2026-12-13.csv: No such file or directory
+# the same with the ledger that is there:
+exit 0
+    1832 out.txt
+       0 err.txt
+    1832 total
+cmp: out.txt and the ledger are the same

@@ -1,0 +1,12 @@
+# GIT_SSH_VARIANT=ssh GIT_SSH_COMMAND="$PWD/../target/release/conch exec --known-hosts $PWD/lab/sshd/known_hosts -i $PWD/lab/sshd/kavya_ed25519" git clone ssh://127.0.0.1:2228$PWD/lab/out/ch07/git/sanwer.git kavya (git 2.54.0)
+# macOS 27.2.1, Apple M4 Pro, rustc 1.100.1 (20ddd0171 2026-11-25), OpenSSH_10.5p1, LibreSSL 3.3.6, 2026-12-14
+Cloning into 'kavya'...
+run-command.c:672       trace: run_command: unset GIT_DIR; GIT_PROTOCOL=version=2 '.../lab/out/ch07/conch exec --known-hosts .../lab/sshd/known_hosts -i .../lab/sshd/kavya_ed25519' -o SendEnv=GIT_PROTOCOL -p 2228 127.0.0.1 'git-upload-pack '\''.../lab/out/ch07/git/sanwer.git'\'''
+run-command.c:764       trace: start_command: /bin/sh -c '.../lab/out/ch07/conch exec --known-hosts .../lab/sshd/known_hosts -i .../lab/sshd/kavya_ed25519 "$@"' '.../lab/out/ch07/conch exec --known-hosts .../lab/sshd/known_hosts -i .../lab/sshd/kavya_ed25519' -o SendEnv=GIT_PROTOCOL -p 2228 127.0.0.1 'git-upload-pack '\''.../lab/out/ch07/git/sanwer.git'\'''
+ledger-2026-12-14.csv
+# echo 'rates,2026-12-14,fat 3.5,34.20' >rates.csv; git add rates.csv; git commit -m 'evening rates'; git push origin main
+To ssh://127.0.0.1:2228.../lab/out/ch07/git/sanwer.git
+   3f4e786..7737de2  main -> main
+# git -C sanwer.git log --format='%s'
+evening rates
+ledger, 14 December

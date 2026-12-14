@@ -1,0 +1,17 @@
+# cargo run -q --release -- exec --known-hosts lab/sshd/known_hosts -i lab/sshd/kavya_ed25519 -p 2228 127.0.0.1 vim </dev/null >vim.out 2>vim.err  (stopped after 5 s)
+# macOS 27.2.1, Apple M4 Pro, rustc 1.100.1 (20ddd0171 2026-11-25), OpenSSH_10.5p1, LibreSSL 3.3.6, 2026-12-14
+    2370 vim.out
+      85 vim.err
+    2455 total
+# cat vim.err
+Vim: Warning: Output is not to a terminal
+Vim: Warning: Input is not from a terminal
+# head -c 60 vim.out | od -c | head -n 4
+0000000  033   [   m 033   [   m 033   [   0   m 033   [   H 033   [   2
+0000020    J 033   [   2   ;   1   H 033   [   1   m 033   [   3   4   m
+0000040    ~                                                            
+0000060                                                                 
+# cargo run -q --release -- exec --known-hosts lab/sshd/known_hosts -i lab/sshd/kavya_ed25519 -p 2228 127.0.0.1 top </dev/null >top.out  (stopped after 3 s)
+lines: 2212
+samples (lines starting "Processes:"): 2
+escape bytes (0x1b): 0

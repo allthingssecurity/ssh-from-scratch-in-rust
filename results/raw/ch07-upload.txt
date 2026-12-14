@@ -1,0 +1,466 @@
+# CONCH_SEED=20261214 cargo run -q --release -- exec --known-hosts lab/sshd/known_hosts -i lab/sshd/kavya_ed25519 -p 2228 --log 127.0.0.1 'sleep 2; wc -c' <update.bin
+# macOS 27.2.1, Apple M4 Pro, rustc 1.100.1 (20ddd0171 2026-11-25), OpenSSH_10.5p1, LibreSSL 3.3.6, 2026-12-14
+conch 0.7.0 exec: 127.0.0.1:59597 to 127.0.0.1:2228 (random bytes from CONCH_SEED)
+The login (chapters 1 to 6), one line a packet:
+  ->       19 bytes  version line
+  <-       22 bytes  version line
+  <- #0  1040 bytes  type 20 (KEXINIT)
+  -> #0   176 bytes  type 20 (KEXINIT)
+  -> #1    48 bytes  type 30 (KEX_ECDH_INIT)
+  <- #1   192 bytes  type 31 (KEX_ECDH_REPLY)
+  -> #2    16 bytes  type 21 (NEWKEYS)
+  <- #2    16 bytes  type 21 (NEWKEYS)
+  -> #3    44 bytes  type 5 (SERVICE_REQUEST)
+  <- #3   348 bytes  type 7 (EXT_INFO)
+  <- #4    44 bytes  type 6 (SERVICE_ACCEPT)
+  -> #4   228 bytes  type 50 (USERAUTH_REQUEST)
+  <- #5    28 bytes  type 52 (USERAUTH_SUCCESS)
+Logged in as "<you>" at +27 ms.
+
+The channels (RFC 4254):
+-> type 90 (CHANNEL_OPEN): "session", Kavya's channel 0, window 2097152, max packet 32768
+   Nikhil saw: 127.0.0.1:59597 to 127.0.0.1:2228, 52 bytes, sealed, packet 5, at +27 ms
+<- type 80 (GLOBAL_REQUEST): "hostkeys-00@openssh.com", want reply no: conch does not offer it
+   Nikhil saw: 127.0.0.1:2228 to 127.0.0.1:59597, 628 bytes, sealed, packet 6, at +31 ms
+<- type 4 (DEBUG): passed over
+   Nikhil saw: 127.0.0.1:2228 to 127.0.0.1:59597, 180 bytes, sealed, packet 7, at +31 ms
+<- type 91 (CHANNEL_OPEN_CONFIRMATION): Kavya's channel 0 is the box's channel 0, window 0, max packet 32768
+   Nikhil saw: 127.0.0.1:2228 to 127.0.0.1:59597, 44 bytes, sealed, packet 8, at +31 ms
+-> type 98 (CHANNEL_REQUEST): the box's channel 0, "exec", want reply yes, "sleep 2; wc -c"
+   Nikhil saw: 127.0.0.1:59597 to 127.0.0.1:2228, 60 bytes, sealed, packet 6, at +31 ms
+<- type 93 (CHANNEL_WINDOW_ADJUST): Kavya's channel 0, add 2097152
+   Nikhil saw: 127.0.0.1:2228 to 127.0.0.1:59597, 36 bytes, sealed, packet 9, at +31 ms
+<- type 99 (CHANNEL_SUCCESS): Kavya's channel 0: the command runs
+   Nikhil saw: 127.0.0.1:2228 to 127.0.0.1:59597, 36 bytes, sealed, packet 10, at +31 ms
+-> type 94 (CHANNEL_DATA): the box's channel 0, 32768 bytes of standard input
+   Nikhil saw: 127.0.0.1:59597 to 127.0.0.1:2228, 32804 bytes, sealed, packet 7, at +32 ms
+-> type 94 (CHANNEL_DATA): the box's channel 0, 32768 bytes of standard input
+   Nikhil saw: 127.0.0.1:59597 to 127.0.0.1:2228, 32804 bytes, sealed, packet 8, at +32 ms
+-> type 94 (CHANNEL_DATA): the box's channel 0, 32768 bytes of standard input
+   Nikhil saw: 127.0.0.1:59597 to 127.0.0.1:2228, 32804 bytes, sealed, packet 9, at +32 ms
+-> type 94 (CHANNEL_DATA): the box's channel 0, 32768 bytes of standard input
+   Nikhil saw: 127.0.0.1:59597 to 127.0.0.1:2228, 32804 bytes, sealed, packet 10, at +32 ms
+-> type 94 (CHANNEL_DATA): the box's channel 0, 32768 bytes of standard input
+   Nikhil saw: 127.0.0.1:59597 to 127.0.0.1:2228, 32804 bytes, sealed, packet 11, at +32 ms
+-> type 94 (CHANNEL_DATA): the box's channel 0, 32768 bytes of standard input
+   Nikhil saw: 127.0.0.1:59597 to 127.0.0.1:2228, 32804 bytes, sealed, packet 12, at +32 ms
+-> type 94 (CHANNEL_DATA): the box's channel 0, 32768 bytes of standard input
+   Nikhil saw: 127.0.0.1:59597 to 127.0.0.1:2228, 32804 bytes, sealed, packet 13, at +32 ms
+-> type 94 (CHANNEL_DATA): the box's channel 0, 32768 bytes of standard input
+   Nikhil saw: 127.0.0.1:59597 to 127.0.0.1:2228, 32804 bytes, sealed, packet 14, at +33 ms
+-> type 94 (CHANNEL_DATA): the box's channel 0, 32768 bytes of standard input
+   Nikhil saw: 127.0.0.1:59597 to 127.0.0.1:2228, 32804 bytes, sealed, packet 15, at +33 ms
+-> type 94 (CHANNEL_DATA): the box's channel 0, 32768 bytes of standard input
+   Nikhil saw: 127.0.0.1:59597 to 127.0.0.1:2228, 32804 bytes, sealed, packet 16, at +33 ms
+-> type 94 (CHANNEL_DATA): the box's channel 0, 32768 bytes of standard input
+   Nikhil saw: 127.0.0.1:59597 to 127.0.0.1:2228, 32804 bytes, sealed, packet 17, at +33 ms
+-> type 94 (CHANNEL_DATA): the box's channel 0, 32768 bytes of standard input
+   Nikhil saw: 127.0.0.1:59597 to 127.0.0.1:2228, 32804 bytes, sealed, packet 18, at +33 ms
+-> type 94 (CHANNEL_DATA): the box's channel 0, 32768 bytes of standard input
+   Nikhil saw: 127.0.0.1:59597 to 127.0.0.1:2228, 32804 bytes, sealed, packet 19, at +33 ms
+-> type 94 (CHANNEL_DATA): the box's channel 0, 32768 bytes of standard input
+   Nikhil saw: 127.0.0.1:59597 to 127.0.0.1:2228, 32804 bytes, sealed, packet 20, at +33 ms
+-> type 94 (CHANNEL_DATA): the box's channel 0, 32768 bytes of standard input
+   Nikhil saw: 127.0.0.1:59597 to 127.0.0.1:2228, 32804 bytes, sealed, packet 21, at +33 ms
+-> type 94 (CHANNEL_DATA): the box's channel 0, 32768 bytes of standard input
+   Nikhil saw: 127.0.0.1:59597 to 127.0.0.1:2228, 32804 bytes, sealed, packet 22, at +34 ms
+-> type 94 (CHANNEL_DATA): the box's channel 0, 32768 bytes of standard input
+   Nikhil saw: 127.0.0.1:59597 to 127.0.0.1:2228, 32804 bytes, sealed, packet 23, at +34 ms
+-> type 94 (CHANNEL_DATA): the box's channel 0, 32768 bytes of standard input
+   Nikhil saw: 127.0.0.1:59597 to 127.0.0.1:2228, 32804 bytes, sealed, packet 24, at +34 ms
+-> type 94 (CHANNEL_DATA): the box's channel 0, 32768 bytes of standard input
+   Nikhil saw: 127.0.0.1:59597 to 127.0.0.1:2228, 32804 bytes, sealed, packet 25, at +34 ms
+-> type 94 (CHANNEL_DATA): the box's channel 0, 32768 bytes of standard input
+   Nikhil saw: 127.0.0.1:59597 to 127.0.0.1:2228, 32804 bytes, sealed, packet 26, at +34 ms
+-> type 94 (CHANNEL_DATA): the box's channel 0, 32768 bytes of standard input
+   Nikhil saw: 127.0.0.1:59597 to 127.0.0.1:2228, 32804 bytes, sealed, packet 27, at +34 ms
+-> type 94 (CHANNEL_DATA): the box's channel 0, 32768 bytes of standard input
+   Nikhil saw: 127.0.0.1:59597 to 127.0.0.1:2228, 32804 bytes, sealed, packet 28, at +34 ms
+-> type 94 (CHANNEL_DATA): the box's channel 0, 32768 bytes of standard input
+   Nikhil saw: 127.0.0.1:59597 to 127.0.0.1:2228, 32804 bytes, sealed, packet 29, at +34 ms
+-> type 94 (CHANNEL_DATA): the box's channel 0, 32768 bytes of standard input
+   Nikhil saw: 127.0.0.1:59597 to 127.0.0.1:2228, 32804 bytes, sealed, packet 30, at +35 ms
+-> type 94 (CHANNEL_DATA): the box's channel 0, 32768 bytes of standard input
+   Nikhil saw: 127.0.0.1:59597 to 127.0.0.1:2228, 32804 bytes, sealed, packet 31, at +35 ms
+-> type 94 (CHANNEL_DATA): the box's channel 0, 32768 bytes of standard input
+   Nikhil saw: 127.0.0.1:59597 to 127.0.0.1:2228, 32804 bytes, sealed, packet 32, at +35 ms
+-> type 94 (CHANNEL_DATA): the box's channel 0, 32768 bytes of standard input
+   Nikhil saw: 127.0.0.1:59597 to 127.0.0.1:2228, 32804 bytes, sealed, packet 33, at +35 ms
+-> type 94 (CHANNEL_DATA): the box's channel 0, 32768 bytes of standard input
+   Nikhil saw: 127.0.0.1:59597 to 127.0.0.1:2228, 32804 bytes, sealed, packet 34, at +35 ms
+-> type 94 (CHANNEL_DATA): the box's channel 0, 32768 bytes of standard input
+   Nikhil saw: 127.0.0.1:59597 to 127.0.0.1:2228, 32804 bytes, sealed, packet 35, at +35 ms
+-> type 94 (CHANNEL_DATA): the box's channel 0, 32768 bytes of standard input
+   Nikhil saw: 127.0.0.1:59597 to 127.0.0.1:2228, 32804 bytes, sealed, packet 36, at +35 ms
+-> type 94 (CHANNEL_DATA): the box's channel 0, 32768 bytes of standard input
+   Nikhil saw: 127.0.0.1:59597 to 127.0.0.1:2228, 32804 bytes, sealed, packet 37, at +35 ms
+-> type 94 (CHANNEL_DATA): the box's channel 0, 32768 bytes of standard input
+   Nikhil saw: 127.0.0.1:59597 to 127.0.0.1:2228, 32804 bytes, sealed, packet 38, at +36 ms
+-> type 94 (CHANNEL_DATA): the box's channel 0, 32768 bytes of standard input
+   Nikhil saw: 127.0.0.1:59597 to 127.0.0.1:2228, 32804 bytes, sealed, packet 39, at +36 ms
+-> type 94 (CHANNEL_DATA): the box's channel 0, 32768 bytes of standard input
+   Nikhil saw: 127.0.0.1:59597 to 127.0.0.1:2228, 32804 bytes, sealed, packet 40, at +36 ms
+-> type 94 (CHANNEL_DATA): the box's channel 0, 32768 bytes of standard input
+   Nikhil saw: 127.0.0.1:59597 to 127.0.0.1:2228, 32804 bytes, sealed, packet 41, at +36 ms
+-> type 94 (CHANNEL_DATA): the box's channel 0, 32768 bytes of standard input
+   Nikhil saw: 127.0.0.1:59597 to 127.0.0.1:2228, 32804 bytes, sealed, packet 42, at +36 ms
+-> type 94 (CHANNEL_DATA): the box's channel 0, 32768 bytes of standard input
+   Nikhil saw: 127.0.0.1:59597 to 127.0.0.1:2228, 32804 bytes, sealed, packet 43, at +36 ms
+-> type 94 (CHANNEL_DATA): the box's channel 0, 32768 bytes of standard input
+   Nikhil saw: 127.0.0.1:59597 to 127.0.0.1:2228, 32804 bytes, sealed, packet 44, at +36 ms
+-> type 94 (CHANNEL_DATA): the box's channel 0, 32768 bytes of standard input
+   Nikhil saw: 127.0.0.1:59597 to 127.0.0.1:2228, 32804 bytes, sealed, packet 45, at +36 ms
+-> type 94 (CHANNEL_DATA): the box's channel 0, 32768 bytes of standard input
+   Nikhil saw: 127.0.0.1:59597 to 127.0.0.1:2228, 32804 bytes, sealed, packet 46, at +37 ms
+-> type 94 (CHANNEL_DATA): the box's channel 0, 32768 bytes of standard input
+   Nikhil saw: 127.0.0.1:59597 to 127.0.0.1:2228, 32804 bytes, sealed, packet 47, at +37 ms
+-> type 94 (CHANNEL_DATA): the box's channel 0, 32768 bytes of standard input
+   Nikhil saw: 127.0.0.1:59597 to 127.0.0.1:2228, 32804 bytes, sealed, packet 48, at +37 ms
+-> type 94 (CHANNEL_DATA): the box's channel 0, 32768 bytes of standard input
+   Nikhil saw: 127.0.0.1:59597 to 127.0.0.1:2228, 32804 bytes, sealed, packet 49, at +37 ms
+-> type 94 (CHANNEL_DATA): the box's channel 0, 32768 bytes of standard input
+   Nikhil saw: 127.0.0.1:59597 to 127.0.0.1:2228, 32804 bytes, sealed, packet 50, at +37 ms
+-> type 94 (CHANNEL_DATA): the box's channel 0, 32768 bytes of standard input
+   Nikhil saw: 127.0.0.1:59597 to 127.0.0.1:2228, 32804 bytes, sealed, packet 51, at +37 ms
+-> type 94 (CHANNEL_DATA): the box's channel 0, 32768 bytes of standard input
+   Nikhil saw: 127.0.0.1:59597 to 127.0.0.1:2228, 32804 bytes, sealed, packet 52, at +37 ms
+-> type 94 (CHANNEL_DATA): the box's channel 0, 32768 bytes of standard input
+   Nikhil saw: 127.0.0.1:59597 to 127.0.0.1:2228, 32804 bytes, sealed, packet 53, at +37 ms
+-> type 94 (CHANNEL_DATA): the box's channel 0, 32768 bytes of standard input
+   Nikhil saw: 127.0.0.1:59597 to 127.0.0.1:2228, 32804 bytes, sealed, packet 54, at +37 ms
+-> type 94 (CHANNEL_DATA): the box's channel 0, 32768 bytes of standard input
+   Nikhil saw: 127.0.0.1:59597 to 127.0.0.1:2228, 32804 bytes, sealed, packet 55, at +37 ms
+-> type 94 (CHANNEL_DATA): the box's channel 0, 32768 bytes of standard input
+   Nikhil saw: 127.0.0.1:59597 to 127.0.0.1:2228, 32804 bytes, sealed, packet 56, at +38 ms
+-> type 94 (CHANNEL_DATA): the box's channel 0, 32768 bytes of standard input
+   Nikhil saw: 127.0.0.1:59597 to 127.0.0.1:2228, 32804 bytes, sealed, packet 57, at +38 ms
+-> type 94 (CHANNEL_DATA): the box's channel 0, 32768 bytes of standard input
+   Nikhil saw: 127.0.0.1:59597 to 127.0.0.1:2228, 32804 bytes, sealed, packet 58, at +38 ms
+-> type 94 (CHANNEL_DATA): the box's channel 0, 32768 bytes of standard input
+   Nikhil saw: 127.0.0.1:59597 to 127.0.0.1:2228, 32804 bytes, sealed, packet 59, at +38 ms
+-> type 94 (CHANNEL_DATA): the box's channel 0, 32768 bytes of standard input
+   Nikhil saw: 127.0.0.1:59597 to 127.0.0.1:2228, 32804 bytes, sealed, packet 60, at +38 ms
+-> type 94 (CHANNEL_DATA): the box's channel 0, 32768 bytes of standard input
+   Nikhil saw: 127.0.0.1:59597 to 127.0.0.1:2228, 32804 bytes, sealed, packet 61, at +38 ms
+-> type 94 (CHANNEL_DATA): the box's channel 0, 32768 bytes of standard input
+   Nikhil saw: 127.0.0.1:59597 to 127.0.0.1:2228, 32804 bytes, sealed, packet 62, at +38 ms
+-> type 94 (CHANNEL_DATA): the box's channel 0, 32768 bytes of standard input
+   Nikhil saw: 127.0.0.1:59597 to 127.0.0.1:2228, 32804 bytes, sealed, packet 63, at +38 ms
+-> type 94 (CHANNEL_DATA): the box's channel 0, 32768 bytes of standard input
+   Nikhil saw: 127.0.0.1:59597 to 127.0.0.1:2228, 32804 bytes, sealed, packet 64, at +38 ms
+-> type 94 (CHANNEL_DATA): the box's channel 0, 32768 bytes of standard input
+   Nikhil saw: 127.0.0.1:59597 to 127.0.0.1:2228, 32804 bytes, sealed, packet 65, at +39 ms
+-> type 94 (CHANNEL_DATA): the box's channel 0, 32768 bytes of standard input
+   Nikhil saw: 127.0.0.1:59597 to 127.0.0.1:2228, 32804 bytes, sealed, packet 66, at +39 ms
+-> type 94 (CHANNEL_DATA): the box's channel 0, 32768 bytes of standard input
+   Nikhil saw: 127.0.0.1:59597 to 127.0.0.1:2228, 32804 bytes, sealed, packet 67, at +39 ms
+-> type 94 (CHANNEL_DATA): the box's channel 0, 32768 bytes of standard input
+   Nikhil saw: 127.0.0.1:59597 to 127.0.0.1:2228, 32804 bytes, sealed, packet 68, at +39 ms
+-> type 94 (CHANNEL_DATA): the box's channel 0, 32768 bytes of standard input
+   Nikhil saw: 127.0.0.1:59597 to 127.0.0.1:2228, 32804 bytes, sealed, packet 69, at +39 ms
+-> type 94 (CHANNEL_DATA): the box's channel 0, 32768 bytes of standard input
+   Nikhil saw: 127.0.0.1:59597 to 127.0.0.1:2228, 32804 bytes, sealed, packet 70, at +39 ms
+   (the box's window for channel 0 is 0: conch holds 2097152 bytes until a WINDOW_ADJUST)
+<- type 93 (CHANNEL_WINDOW_ADJUST): Kavya's channel 0, add 65536
+   Nikhil saw: 127.0.0.1:2228 to 127.0.0.1:59597, 36 bytes, sealed, packet 11, at +39 ms
+-> type 94 (CHANNEL_DATA): the box's channel 0, 32768 bytes of standard input
+   Nikhil saw: 127.0.0.1:59597 to 127.0.0.1:2228, 32804 bytes, sealed, packet 71, at +39 ms
+-> type 94 (CHANNEL_DATA): the box's channel 0, 32768 bytes of standard input
+   Nikhil saw: 127.0.0.1:59597 to 127.0.0.1:2228, 32804 bytes, sealed, packet 72, at +39 ms
+   (the box's window for channel 0 is 0: conch holds 2031616 bytes until a WINDOW_ADJUST)
+<- type 93 (CHANNEL_WINDOW_ADJUST): Kavya's channel 0, add 65536
+   Nikhil saw: 127.0.0.1:2228 to 127.0.0.1:59597, 36 bytes, sealed, packet 12, at +2050 ms
+-> type 94 (CHANNEL_DATA): the box's channel 0, 32768 bytes of standard input
+   Nikhil saw: 127.0.0.1:59597 to 127.0.0.1:2228, 32804 bytes, sealed, packet 73, at +2050 ms
+-> type 94 (CHANNEL_DATA): the box's channel 0, 32768 bytes of standard input
+   Nikhil saw: 127.0.0.1:59597 to 127.0.0.1:2228, 32804 bytes, sealed, packet 74, at +2050 ms
+   (the box's window for channel 0 is 0: conch holds 1966080 bytes until a WINDOW_ADJUST)
+<- type 93 (CHANNEL_WINDOW_ADJUST): Kavya's channel 0, add 65536
+   Nikhil saw: 127.0.0.1:2228 to 127.0.0.1:59597, 36 bytes, sealed, packet 13, at +2050 ms
+-> type 94 (CHANNEL_DATA): the box's channel 0, 32768 bytes of standard input
+   Nikhil saw: 127.0.0.1:59597 to 127.0.0.1:2228, 32804 bytes, sealed, packet 75, at +2050 ms
+-> type 94 (CHANNEL_DATA): the box's channel 0, 32768 bytes of standard input
+   Nikhil saw: 127.0.0.1:59597 to 127.0.0.1:2228, 32804 bytes, sealed, packet 76, at +2050 ms
+   (the box's window for channel 0 is 0: conch holds 1900544 bytes until a WINDOW_ADJUST)
+<- type 93 (CHANNEL_WINDOW_ADJUST): Kavya's channel 0, add 65536
+   Nikhil saw: 127.0.0.1:2228 to 127.0.0.1:59597, 36 bytes, sealed, packet 14, at +2050 ms
+-> type 94 (CHANNEL_DATA): the box's channel 0, 32768 bytes of standard input
+   Nikhil saw: 127.0.0.1:59597 to 127.0.0.1:2228, 32804 bytes, sealed, packet 77, at +2050 ms
+-> type 94 (CHANNEL_DATA): the box's channel 0, 32768 bytes of standard input
+   Nikhil saw: 127.0.0.1:59597 to 127.0.0.1:2228, 32804 bytes, sealed, packet 78, at +2051 ms
+   (the box's window for channel 0 is 0: conch holds 1835008 bytes until a WINDOW_ADJUST)
+<- type 93 (CHANNEL_WINDOW_ADJUST): Kavya's channel 0, add 65536
+   Nikhil saw: 127.0.0.1:2228 to 127.0.0.1:59597, 36 bytes, sealed, packet 15, at +2051 ms
+-> type 94 (CHANNEL_DATA): the box's channel 0, 32768 bytes of standard input
+   Nikhil saw: 127.0.0.1:59597 to 127.0.0.1:2228, 32804 bytes, sealed, packet 79, at +2051 ms
+-> type 94 (CHANNEL_DATA): the box's channel 0, 32768 bytes of standard input
+   Nikhil saw: 127.0.0.1:59597 to 127.0.0.1:2228, 32804 bytes, sealed, packet 80, at +2051 ms
+   (the box's window for channel 0 is 0: conch holds 1769472 bytes until a WINDOW_ADJUST)
+<- type 93 (CHANNEL_WINDOW_ADJUST): Kavya's channel 0, add 65536
+   Nikhil saw: 127.0.0.1:2228 to 127.0.0.1:59597, 36 bytes, sealed, packet 16, at +2051 ms
+-> type 94 (CHANNEL_DATA): the box's channel 0, 32768 bytes of standard input
+   Nikhil saw: 127.0.0.1:59597 to 127.0.0.1:2228, 32804 bytes, sealed, packet 81, at +2051 ms
+-> type 94 (CHANNEL_DATA): the box's channel 0, 32768 bytes of standard input
+   Nikhil saw: 127.0.0.1:59597 to 127.0.0.1:2228, 32804 bytes, sealed, packet 82, at +2051 ms
+   (the box's window for channel 0 is 0: conch holds 1703936 bytes until a WINDOW_ADJUST)
+<- type 93 (CHANNEL_WINDOW_ADJUST): Kavya's channel 0, add 65536
+   Nikhil saw: 127.0.0.1:2228 to 127.0.0.1:59597, 36 bytes, sealed, packet 17, at +2051 ms
+-> type 94 (CHANNEL_DATA): the box's channel 0, 32768 bytes of standard input
+   Nikhil saw: 127.0.0.1:59597 to 127.0.0.1:2228, 32804 bytes, sealed, packet 83, at +2051 ms
+-> type 94 (CHANNEL_DATA): the box's channel 0, 32768 bytes of standard input
+   Nikhil saw: 127.0.0.1:59597 to 127.0.0.1:2228, 32804 bytes, sealed, packet 84, at +2051 ms
+   (the box's window for channel 0 is 0: conch holds 1638400 bytes until a WINDOW_ADJUST)
+<- type 93 (CHANNEL_WINDOW_ADJUST): Kavya's channel 0, add 65536
+   Nikhil saw: 127.0.0.1:2228 to 127.0.0.1:59597, 36 bytes, sealed, packet 18, at +2051 ms
+-> type 94 (CHANNEL_DATA): the box's channel 0, 32768 bytes of standard input
+   Nikhil saw: 127.0.0.1:59597 to 127.0.0.1:2228, 32804 bytes, sealed, packet 85, at +2051 ms
+-> type 94 (CHANNEL_DATA): the box's channel 0, 32768 bytes of standard input
+   Nikhil saw: 127.0.0.1:59597 to 127.0.0.1:2228, 32804 bytes, sealed, packet 86, at +2051 ms
+   (the box's window for channel 0 is 0: conch holds 1572864 bytes until a WINDOW_ADJUST)
+<- type 93 (CHANNEL_WINDOW_ADJUST): Kavya's channel 0, add 65536
+   Nikhil saw: 127.0.0.1:2228 to 127.0.0.1:59597, 36 bytes, sealed, packet 19, at +2051 ms
+-> type 94 (CHANNEL_DATA): the box's channel 0, 32768 bytes of standard input
+   Nikhil saw: 127.0.0.1:59597 to 127.0.0.1:2228, 32804 bytes, sealed, packet 87, at +2051 ms
+-> type 94 (CHANNEL_DATA): the box's channel 0, 32768 bytes of standard input
+   Nikhil saw: 127.0.0.1:59597 to 127.0.0.1:2228, 32804 bytes, sealed, packet 88, at +2051 ms
+   (the box's window for channel 0 is 0: conch holds 1507328 bytes until a WINDOW_ADJUST)
+<- type 93 (CHANNEL_WINDOW_ADJUST): Kavya's channel 0, add 65536
+   Nikhil saw: 127.0.0.1:2228 to 127.0.0.1:59597, 36 bytes, sealed, packet 20, at +2051 ms
+-> type 94 (CHANNEL_DATA): the box's channel 0, 32768 bytes of standard input
+   Nikhil saw: 127.0.0.1:59597 to 127.0.0.1:2228, 32804 bytes, sealed, packet 89, at +2052 ms
+-> type 94 (CHANNEL_DATA): the box's channel 0, 32768 bytes of standard input
+   Nikhil saw: 127.0.0.1:59597 to 127.0.0.1:2228, 32804 bytes, sealed, packet 90, at +2052 ms
+   (the box's window for channel 0 is 0: conch holds 1441792 bytes until a WINDOW_ADJUST)
+<- type 93 (CHANNEL_WINDOW_ADJUST): Kavya's channel 0, add 65536
+   Nikhil saw: 127.0.0.1:2228 to 127.0.0.1:59597, 36 bytes, sealed, packet 21, at +2052 ms
+-> type 94 (CHANNEL_DATA): the box's channel 0, 32768 bytes of standard input
+   Nikhil saw: 127.0.0.1:59597 to 127.0.0.1:2228, 32804 bytes, sealed, packet 91, at +2052 ms
+-> type 94 (CHANNEL_DATA): the box's channel 0, 32768 bytes of standard input
+   Nikhil saw: 127.0.0.1:59597 to 127.0.0.1:2228, 32804 bytes, sealed, packet 92, at +2052 ms
+   (the box's window for channel 0 is 0: conch holds 1376256 bytes until a WINDOW_ADJUST)
+<- type 93 (CHANNEL_WINDOW_ADJUST): Kavya's channel 0, add 65536
+   Nikhil saw: 127.0.0.1:2228 to 127.0.0.1:59597, 36 bytes, sealed, packet 22, at +2052 ms
+-> type 94 (CHANNEL_DATA): the box's channel 0, 32768 bytes of standard input
+   Nikhil saw: 127.0.0.1:59597 to 127.0.0.1:2228, 32804 bytes, sealed, packet 93, at +2052 ms
+-> type 94 (CHANNEL_DATA): the box's channel 0, 32768 bytes of standard input
+   Nikhil saw: 127.0.0.1:59597 to 127.0.0.1:2228, 32804 bytes, sealed, packet 94, at +2052 ms
+   (the box's window for channel 0 is 0: conch holds 1310720 bytes until a WINDOW_ADJUST)
+<- type 93 (CHANNEL_WINDOW_ADJUST): Kavya's channel 0, add 65536
+   Nikhil saw: 127.0.0.1:2228 to 127.0.0.1:59597, 36 bytes, sealed, packet 23, at +2052 ms
+-> type 94 (CHANNEL_DATA): the box's channel 0, 32768 bytes of standard input
+   Nikhil saw: 127.0.0.1:59597 to 127.0.0.1:2228, 32804 bytes, sealed, packet 95, at +2052 ms
+-> type 94 (CHANNEL_DATA): the box's channel 0, 32768 bytes of standard input
+   Nikhil saw: 127.0.0.1:59597 to 127.0.0.1:2228, 32804 bytes, sealed, packet 96, at +2052 ms
+   (the box's window for channel 0 is 0: conch holds 1245184 bytes until a WINDOW_ADJUST)
+<- type 93 (CHANNEL_WINDOW_ADJUST): Kavya's channel 0, add 65536
+   Nikhil saw: 127.0.0.1:2228 to 127.0.0.1:59597, 36 bytes, sealed, packet 24, at +2055 ms
+-> type 94 (CHANNEL_DATA): the box's channel 0, 32768 bytes of standard input
+   Nikhil saw: 127.0.0.1:59597 to 127.0.0.1:2228, 32804 bytes, sealed, packet 97, at +2055 ms
+-> type 94 (CHANNEL_DATA): the box's channel 0, 32768 bytes of standard input
+   Nikhil saw: 127.0.0.1:59597 to 127.0.0.1:2228, 32804 bytes, sealed, packet 98, at +2056 ms
+   (the box's window for channel 0 is 0: conch holds 1179648 bytes until a WINDOW_ADJUST)
+<- type 93 (CHANNEL_WINDOW_ADJUST): Kavya's channel 0, add 65536
+   Nikhil saw: 127.0.0.1:2228 to 127.0.0.1:59597, 36 bytes, sealed, packet 25, at +2056 ms
+-> type 94 (CHANNEL_DATA): the box's channel 0, 32768 bytes of standard input
+   Nikhil saw: 127.0.0.1:59597 to 127.0.0.1:2228, 32804 bytes, sealed, packet 99, at +2056 ms
+-> type 94 (CHANNEL_DATA): the box's channel 0, 32768 bytes of standard input
+   Nikhil saw: 127.0.0.1:59597 to 127.0.0.1:2228, 32804 bytes, sealed, packet 100, at +2056 ms
+   (the box's window for channel 0 is 0: conch holds 1114112 bytes until a WINDOW_ADJUST)
+<- type 93 (CHANNEL_WINDOW_ADJUST): Kavya's channel 0, add 65536
+   Nikhil saw: 127.0.0.1:2228 to 127.0.0.1:59597, 36 bytes, sealed, packet 26, at +2058 ms
+-> type 94 (CHANNEL_DATA): the box's channel 0, 32768 bytes of standard input
+   Nikhil saw: 127.0.0.1:59597 to 127.0.0.1:2228, 32804 bytes, sealed, packet 101, at +2058 ms
+-> type 94 (CHANNEL_DATA): the box's channel 0, 32768 bytes of standard input
+   Nikhil saw: 127.0.0.1:59597 to 127.0.0.1:2228, 32804 bytes, sealed, packet 102, at +2058 ms
+   (the box's window for channel 0 is 0: conch holds 1048576 bytes until a WINDOW_ADJUST)
+<- type 93 (CHANNEL_WINDOW_ADJUST): Kavya's channel 0, add 65536
+   Nikhil saw: 127.0.0.1:2228 to 127.0.0.1:59597, 36 bytes, sealed, packet 27, at +2058 ms
+-> type 94 (CHANNEL_DATA): the box's channel 0, 32768 bytes of standard input
+   Nikhil saw: 127.0.0.1:59597 to 127.0.0.1:2228, 32804 bytes, sealed, packet 103, at +2058 ms
+-> type 94 (CHANNEL_DATA): the box's channel 0, 32768 bytes of standard input
+   Nikhil saw: 127.0.0.1:59597 to 127.0.0.1:2228, 32804 bytes, sealed, packet 104, at +2058 ms
+   (the box's window for channel 0 is 0: conch holds 983040 bytes until a WINDOW_ADJUST)
+<- type 93 (CHANNEL_WINDOW_ADJUST): Kavya's channel 0, add 65536
+   Nikhil saw: 127.0.0.1:2228 to 127.0.0.1:59597, 36 bytes, sealed, packet 28, at +2058 ms
+-> type 94 (CHANNEL_DATA): the box's channel 0, 32768 bytes of standard input
+   Nikhil saw: 127.0.0.1:59597 to 127.0.0.1:2228, 32804 bytes, sealed, packet 105, at +2058 ms
+-> type 94 (CHANNEL_DATA): the box's channel 0, 32768 bytes of standard input
+   Nikhil saw: 127.0.0.1:59597 to 127.0.0.1:2228, 32804 bytes, sealed, packet 106, at +2058 ms
+   (the box's window for channel 0 is 0: conch holds 917504 bytes until a WINDOW_ADJUST)
+<- type 93 (CHANNEL_WINDOW_ADJUST): Kavya's channel 0, add 65536
+   Nikhil saw: 127.0.0.1:2228 to 127.0.0.1:59597, 36 bytes, sealed, packet 29, at +2058 ms
+-> type 94 (CHANNEL_DATA): the box's channel 0, 32768 bytes of standard input
+   Nikhil saw: 127.0.0.1:59597 to 127.0.0.1:2228, 32804 bytes, sealed, packet 107, at +2058 ms
+-> type 94 (CHANNEL_DATA): the box's channel 0, 32768 bytes of standard input
+   Nikhil saw: 127.0.0.1:59597 to 127.0.0.1:2228, 32804 bytes, sealed, packet 108, at +2058 ms
+   (the box's window for channel 0 is 0: conch holds 851968 bytes until a WINDOW_ADJUST)
+<- type 93 (CHANNEL_WINDOW_ADJUST): Kavya's channel 0, add 65536
+   Nikhil saw: 127.0.0.1:2228 to 127.0.0.1:59597, 36 bytes, sealed, packet 30, at +2058 ms
+-> type 94 (CHANNEL_DATA): the box's channel 0, 32768 bytes of standard input
+   Nikhil saw: 127.0.0.1:59597 to 127.0.0.1:2228, 32804 bytes, sealed, packet 109, at +2058 ms
+-> type 94 (CHANNEL_DATA): the box's channel 0, 32768 bytes of standard input
+   Nikhil saw: 127.0.0.1:59597 to 127.0.0.1:2228, 32804 bytes, sealed, packet 110, at +2058 ms
+   (the box's window for channel 0 is 0: conch holds 786432 bytes until a WINDOW_ADJUST)
+<- type 93 (CHANNEL_WINDOW_ADJUST): Kavya's channel 0, add 65536
+   Nikhil saw: 127.0.0.1:2228 to 127.0.0.1:59597, 36 bytes, sealed, packet 31, at +2058 ms
+-> type 94 (CHANNEL_DATA): the box's channel 0, 32768 bytes of standard input
+   Nikhil saw: 127.0.0.1:59597 to 127.0.0.1:2228, 32804 bytes, sealed, packet 111, at +2059 ms
+-> type 94 (CHANNEL_DATA): the box's channel 0, 32768 bytes of standard input
+   Nikhil saw: 127.0.0.1:59597 to 127.0.0.1:2228, 32804 bytes, sealed, packet 112, at +2059 ms
+   (the box's window for channel 0 is 0: conch holds 720896 bytes until a WINDOW_ADJUST)
+<- type 93 (CHANNEL_WINDOW_ADJUST): Kavya's channel 0, add 65536
+   Nikhil saw: 127.0.0.1:2228 to 127.0.0.1:59597, 36 bytes, sealed, packet 32, at +2059 ms
+-> type 94 (CHANNEL_DATA): the box's channel 0, 32768 bytes of standard input
+   Nikhil saw: 127.0.0.1:59597 to 127.0.0.1:2228, 32804 bytes, sealed, packet 113, at +2059 ms
+-> type 94 (CHANNEL_DATA): the box's channel 0, 32768 bytes of standard input
+   Nikhil saw: 127.0.0.1:59597 to 127.0.0.1:2228, 32804 bytes, sealed, packet 114, at +2059 ms
+   (the box's window for channel 0 is 0: conch holds 655360 bytes until a WINDOW_ADJUST)
+<- type 93 (CHANNEL_WINDOW_ADJUST): Kavya's channel 0, add 65536
+   Nikhil saw: 127.0.0.1:2228 to 127.0.0.1:59597, 36 bytes, sealed, packet 33, at +2059 ms
+-> type 94 (CHANNEL_DATA): the box's channel 0, 32768 bytes of standard input
+   Nikhil saw: 127.0.0.1:59597 to 127.0.0.1:2228, 32804 bytes, sealed, packet 115, at +2059 ms
+-> type 94 (CHANNEL_DATA): the box's channel 0, 32768 bytes of standard input
+   Nikhil saw: 127.0.0.1:59597 to 127.0.0.1:2228, 32804 bytes, sealed, packet 116, at +2059 ms
+   (the box's window for channel 0 is 0: conch holds 589824 bytes until a WINDOW_ADJUST)
+<- type 93 (CHANNEL_WINDOW_ADJUST): Kavya's channel 0, add 65536
+   Nikhil saw: 127.0.0.1:2228 to 127.0.0.1:59597, 36 bytes, sealed, packet 34, at +2063 ms
+-> type 94 (CHANNEL_DATA): the box's channel 0, 32768 bytes of standard input
+   Nikhil saw: 127.0.0.1:59597 to 127.0.0.1:2228, 32804 bytes, sealed, packet 117, at +2063 ms
+-> type 94 (CHANNEL_DATA): the box's channel 0, 32768 bytes of standard input
+   Nikhil saw: 127.0.0.1:59597 to 127.0.0.1:2228, 32804 bytes, sealed, packet 118, at +2063 ms
+   (the box's window for channel 0 is 0: conch holds 524288 bytes until a WINDOW_ADJUST)
+<- type 93 (CHANNEL_WINDOW_ADJUST): Kavya's channel 0, add 65536
+   Nikhil saw: 127.0.0.1:2228 to 127.0.0.1:59597, 36 bytes, sealed, packet 35, at +2063 ms
+-> type 94 (CHANNEL_DATA): the box's channel 0, 32768 bytes of standard input
+   Nikhil saw: 127.0.0.1:59597 to 127.0.0.1:2228, 32804 bytes, sealed, packet 119, at +2063 ms
+-> type 94 (CHANNEL_DATA): the box's channel 0, 32768 bytes of standard input
+   Nikhil saw: 127.0.0.1:59597 to 127.0.0.1:2228, 32804 bytes, sealed, packet 120, at +2063 ms
+   (the box's window for channel 0 is 0: conch holds 458752 bytes until a WINDOW_ADJUST)
+<- type 93 (CHANNEL_WINDOW_ADJUST): Kavya's channel 0, add 65536
+   Nikhil saw: 127.0.0.1:2228 to 127.0.0.1:59597, 36 bytes, sealed, packet 36, at +2063 ms
+-> type 94 (CHANNEL_DATA): the box's channel 0, 32768 bytes of standard input
+   Nikhil saw: 127.0.0.1:59597 to 127.0.0.1:2228, 32804 bytes, sealed, packet 121, at +2063 ms
+-> type 94 (CHANNEL_DATA): the box's channel 0, 32768 bytes of standard input
+   Nikhil saw: 127.0.0.1:59597 to 127.0.0.1:2228, 32804 bytes, sealed, packet 122, at +2063 ms
+   (the box's window for channel 0 is 0: conch holds 393216 bytes until a WINDOW_ADJUST)
+<- type 93 (CHANNEL_WINDOW_ADJUST): Kavya's channel 0, add 65536
+   Nikhil saw: 127.0.0.1:2228 to 127.0.0.1:59597, 36 bytes, sealed, packet 37, at +2063 ms
+-> type 94 (CHANNEL_DATA): the box's channel 0, 32768 bytes of standard input
+   Nikhil saw: 127.0.0.1:59597 to 127.0.0.1:2228, 32804 bytes, sealed, packet 123, at +2063 ms
+-> type 94 (CHANNEL_DATA): the box's channel 0, 32768 bytes of standard input
+   Nikhil saw: 127.0.0.1:59597 to 127.0.0.1:2228, 32804 bytes, sealed, packet 124, at +2063 ms
+   (the box's window for channel 0 is 0: conch holds 327680 bytes until a WINDOW_ADJUST)
+<- type 93 (CHANNEL_WINDOW_ADJUST): Kavya's channel 0, add 65536
+   Nikhil saw: 127.0.0.1:2228 to 127.0.0.1:59597, 36 bytes, sealed, packet 38, at +2063 ms
+-> type 94 (CHANNEL_DATA): the box's channel 0, 32768 bytes of standard input
+   Nikhil saw: 127.0.0.1:59597 to 127.0.0.1:2228, 32804 bytes, sealed, packet 125, at +2063 ms
+-> type 94 (CHANNEL_DATA): the box's channel 0, 32768 bytes of standard input
+   Nikhil saw: 127.0.0.1:59597 to 127.0.0.1:2228, 32804 bytes, sealed, packet 126, at +2064 ms
+   (the box's window for channel 0 is 0: conch holds 262144 bytes until a WINDOW_ADJUST)
+<- type 93 (CHANNEL_WINDOW_ADJUST): Kavya's channel 0, add 65536
+   Nikhil saw: 127.0.0.1:2228 to 127.0.0.1:59597, 36 bytes, sealed, packet 39, at +2064 ms
+-> type 94 (CHANNEL_DATA): the box's channel 0, 32768 bytes of standard input
+   Nikhil saw: 127.0.0.1:59597 to 127.0.0.1:2228, 32804 bytes, sealed, packet 127, at +2064 ms
+-> type 94 (CHANNEL_DATA): the box's channel 0, 32768 bytes of standard input
+   Nikhil saw: 127.0.0.1:59597 to 127.0.0.1:2228, 32804 bytes, sealed, packet 128, at +2064 ms
+   (the box's window for channel 0 is 0: conch holds 196608 bytes until a WINDOW_ADJUST)
+<- type 93 (CHANNEL_WINDOW_ADJUST): Kavya's channel 0, add 65536
+   Nikhil saw: 127.0.0.1:2228 to 127.0.0.1:59597, 36 bytes, sealed, packet 40, at +2064 ms
+-> type 94 (CHANNEL_DATA): the box's channel 0, 32768 bytes of standard input
+   Nikhil saw: 127.0.0.1:59597 to 127.0.0.1:2228, 32804 bytes, sealed, packet 129, at +2064 ms
+-> type 94 (CHANNEL_DATA): the box's channel 0, 32768 bytes of standard input
+   Nikhil saw: 127.0.0.1:59597 to 127.0.0.1:2228, 32804 bytes, sealed, packet 130, at +2064 ms
+   (the box's window for channel 0 is 0: conch holds 131072 bytes until a WINDOW_ADJUST)
+<- type 93 (CHANNEL_WINDOW_ADJUST): Kavya's channel 0, add 65536
+   Nikhil saw: 127.0.0.1:2228 to 127.0.0.1:59597, 36 bytes, sealed, packet 41, at +2064 ms
+-> type 94 (CHANNEL_DATA): the box's channel 0, 32768 bytes of standard input
+   Nikhil saw: 127.0.0.1:59597 to 127.0.0.1:2228, 32804 bytes, sealed, packet 131, at +2064 ms
+-> type 94 (CHANNEL_DATA): the box's channel 0, 32768 bytes of standard input
+   Nikhil saw: 127.0.0.1:59597 to 127.0.0.1:2228, 32804 bytes, sealed, packet 132, at +2064 ms
+   (the box's window for channel 0 is 0: conch holds 65536 bytes until a WINDOW_ADJUST)
+<- type 93 (CHANNEL_WINDOW_ADJUST): Kavya's channel 0, add 65536
+   Nikhil saw: 127.0.0.1:2228 to 127.0.0.1:59597, 36 bytes, sealed, packet 42, at +2064 ms
+-> type 94 (CHANNEL_DATA): the box's channel 0, 32768 bytes of standard input
+   Nikhil saw: 127.0.0.1:59597 to 127.0.0.1:2228, 32804 bytes, sealed, packet 133, at +2064 ms
+-> type 94 (CHANNEL_DATA): the box's channel 0, 32768 bytes of standard input
+   Nikhil saw: 127.0.0.1:59597 to 127.0.0.1:2228, 32804 bytes, sealed, packet 134, at +2064 ms
+-> type 96 (CHANNEL_EOF): the box's channel 0
+   Nikhil saw: 127.0.0.1:59597 to 127.0.0.1:2228, 36 bytes, sealed, packet 135, at +2064 ms
+<- type 93 (CHANNEL_WINDOW_ADJUST): Kavya's channel 0, add 65536
+   Nikhil saw: 127.0.0.1:2228 to 127.0.0.1:59597, 36 bytes, sealed, packet 43, at +2064 ms
+<- type 93 (CHANNEL_WINDOW_ADJUST): Kavya's channel 0, add 65536
+   Nikhil saw: 127.0.0.1:2228 to 127.0.0.1:59597, 36 bytes, sealed, packet 44, at +2064 ms
+<- type 93 (CHANNEL_WINDOW_ADJUST): Kavya's channel 0, add 65536
+   Nikhil saw: 127.0.0.1:2228 to 127.0.0.1:59597, 36 bytes, sealed, packet 45, at +2064 ms
+<- type 93 (CHANNEL_WINDOW_ADJUST): Kavya's channel 0, add 65536
+   Nikhil saw: 127.0.0.1:2228 to 127.0.0.1:59597, 36 bytes, sealed, packet 46, at +2064 ms
+<- type 93 (CHANNEL_WINDOW_ADJUST): Kavya's channel 0, add 65536
+   Nikhil saw: 127.0.0.1:2228 to 127.0.0.1:59597, 36 bytes, sealed, packet 47, at +2064 ms
+<- type 93 (CHANNEL_WINDOW_ADJUST): Kavya's channel 0, add 65536
+   Nikhil saw: 127.0.0.1:2228 to 127.0.0.1:59597, 36 bytes, sealed, packet 48, at +2064 ms
+<- type 93 (CHANNEL_WINDOW_ADJUST): Kavya's channel 0, add 65536
+   Nikhil saw: 127.0.0.1:2228 to 127.0.0.1:59597, 36 bytes, sealed, packet 49, at +2064 ms
+<- type 93 (CHANNEL_WINDOW_ADJUST): Kavya's channel 0, add 65536
+   Nikhil saw: 127.0.0.1:2228 to 127.0.0.1:59597, 36 bytes, sealed, packet 50, at +2064 ms
+<- type 93 (CHANNEL_WINDOW_ADJUST): Kavya's channel 0, add 65536
+   Nikhil saw: 127.0.0.1:2228 to 127.0.0.1:59597, 36 bytes, sealed, packet 51, at +2064 ms
+<- type 93 (CHANNEL_WINDOW_ADJUST): Kavya's channel 0, add 65536
+   Nikhil saw: 127.0.0.1:2228 to 127.0.0.1:59597, 36 bytes, sealed, packet 52, at +2064 ms
+<- type 93 (CHANNEL_WINDOW_ADJUST): Kavya's channel 0, add 65536
+   Nikhil saw: 127.0.0.1:2228 to 127.0.0.1:59597, 36 bytes, sealed, packet 53, at +2064 ms
+<- type 93 (CHANNEL_WINDOW_ADJUST): Kavya's channel 0, add 65536
+   Nikhil saw: 127.0.0.1:2228 to 127.0.0.1:59597, 36 bytes, sealed, packet 54, at +2064 ms
+<- type 93 (CHANNEL_WINDOW_ADJUST): Kavya's channel 0, add 65536
+   Nikhil saw: 127.0.0.1:2228 to 127.0.0.1:59597, 36 bytes, sealed, packet 55, at +2064 ms
+<- type 93 (CHANNEL_WINDOW_ADJUST): Kavya's channel 0, add 65536
+   Nikhil saw: 127.0.0.1:2228 to 127.0.0.1:59597, 36 bytes, sealed, packet 56, at +2064 ms
+<- type 93 (CHANNEL_WINDOW_ADJUST): Kavya's channel 0, add 65536
+   Nikhil saw: 127.0.0.1:2228 to 127.0.0.1:59597, 36 bytes, sealed, packet 57, at +2064 ms
+<- type 93 (CHANNEL_WINDOW_ADJUST): Kavya's channel 0, add 65536
+   Nikhil saw: 127.0.0.1:2228 to 127.0.0.1:59597, 36 bytes, sealed, packet 58, at +2064 ms
+<- type 93 (CHANNEL_WINDOW_ADJUST): Kavya's channel 0, add 65536
+   Nikhil saw: 127.0.0.1:2228 to 127.0.0.1:59597, 36 bytes, sealed, packet 59, at +2064 ms
+<- type 93 (CHANNEL_WINDOW_ADJUST): Kavya's channel 0, add 65536
+   Nikhil saw: 127.0.0.1:2228 to 127.0.0.1:59597, 36 bytes, sealed, packet 60, at +2064 ms
+<- type 93 (CHANNEL_WINDOW_ADJUST): Kavya's channel 0, add 65536
+   Nikhil saw: 127.0.0.1:2228 to 127.0.0.1:59597, 36 bytes, sealed, packet 61, at +2064 ms
+<- type 93 (CHANNEL_WINDOW_ADJUST): Kavya's channel 0, add 65536
+   Nikhil saw: 127.0.0.1:2228 to 127.0.0.1:59597, 36 bytes, sealed, packet 62, at +2064 ms
+<- type 93 (CHANNEL_WINDOW_ADJUST): Kavya's channel 0, add 65536
+   Nikhil saw: 127.0.0.1:2228 to 127.0.0.1:59597, 36 bytes, sealed, packet 63, at +2064 ms
+<- type 93 (CHANNEL_WINDOW_ADJUST): Kavya's channel 0, add 65536
+   Nikhil saw: 127.0.0.1:2228 to 127.0.0.1:59597, 36 bytes, sealed, packet 64, at +2064 ms
+<- type 93 (CHANNEL_WINDOW_ADJUST): Kavya's channel 0, add 65536
+   Nikhil saw: 127.0.0.1:2228 to 127.0.0.1:59597, 36 bytes, sealed, packet 65, at +2064 ms
+<- type 93 (CHANNEL_WINDOW_ADJUST): Kavya's channel 0, add 65536
+   Nikhil saw: 127.0.0.1:2228 to 127.0.0.1:59597, 36 bytes, sealed, packet 66, at +2064 ms
+<- type 93 (CHANNEL_WINDOW_ADJUST): Kavya's channel 0, add 65536
+   Nikhil saw: 127.0.0.1:2228 to 127.0.0.1:59597, 36 bytes, sealed, packet 67, at +2064 ms
+<- type 93 (CHANNEL_WINDOW_ADJUST): Kavya's channel 0, add 65536
+   Nikhil saw: 127.0.0.1:2228 to 127.0.0.1:59597, 36 bytes, sealed, packet 68, at +2064 ms
+<- type 93 (CHANNEL_WINDOW_ADJUST): Kavya's channel 0, add 65536
+   Nikhil saw: 127.0.0.1:2228 to 127.0.0.1:59597, 36 bytes, sealed, packet 69, at +2064 ms
+<- type 93 (CHANNEL_WINDOW_ADJUST): Kavya's channel 0, add 65536
+   Nikhil saw: 127.0.0.1:2228 to 127.0.0.1:59597, 36 bytes, sealed, packet 70, at +2065 ms
+<- type 93 (CHANNEL_WINDOW_ADJUST): Kavya's channel 0, add 65536
+   Nikhil saw: 127.0.0.1:2228 to 127.0.0.1:59597, 36 bytes, sealed, packet 71, at +2065 ms
+<- type 93 (CHANNEL_WINDOW_ADJUST): Kavya's channel 0, add 65536
+   Nikhil saw: 127.0.0.1:2228 to 127.0.0.1:59597, 36 bytes, sealed, packet 72, at +2065 ms
+<- type 93 (CHANNEL_WINDOW_ADJUST): Kavya's channel 0, add 65536
+   Nikhil saw: 127.0.0.1:2228 to 127.0.0.1:59597, 36 bytes, sealed, packet 73, at +2065 ms
+<- type 94 (CHANNEL_DATA): Kavya's channel 0, 9 bytes of standard output
+   Nikhil saw: 127.0.0.1:2228 to 127.0.0.1:59597, 44 bytes, sealed, packet 74, at +2065 ms
+   window left for the box to fill: 2097143
+ 4194304
+<- type 96 (CHANNEL_EOF): Kavya's channel 0
+   Nikhil saw: 127.0.0.1:2228 to 127.0.0.1:59597, 36 bytes, sealed, packet 75, at +2065 ms
+<- type 98 (CHANNEL_REQUEST): Kavya's channel 0, "exit-status", want reply no, status 0
+   Nikhil saw: 127.0.0.1:2228 to 127.0.0.1:59597, 52 bytes, sealed, packet 76, at +2065 ms
+<- type 97 (CHANNEL_CLOSE): Kavya's channel 0
+   Nikhil saw: 127.0.0.1:2228 to 127.0.0.1:59597, 36 bytes, sealed, packet 77, at +2065 ms
+-> type 97 (CHANNEL_CLOSE): the box's channel 0
+   Nikhil saw: 127.0.0.1:59597 to 127.0.0.1:2228, 36 bytes, sealed, packet 136, at +2065 ms
+-> type 1 (DISCONNECT), reason 11
+   Nikhil saw: 127.0.0.1:59597 to 127.0.0.1:2228, 44 bytes, sealed, packet 137, at +2065 ms
+
+conch hangs up at +2065 ms.

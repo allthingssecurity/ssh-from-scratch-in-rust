@@ -1,0 +1,7 @@
+# the lab sshd's log for that connection (lab/sshd/sshd.log)
+# macOS 27.2.1, Apple M4 Pro, rustc 1.100.1 (20ddd0171 2026-11-25), OpenSSH_10.5p1, LibreSSL 3.3.6, 2026-12-14
+Accepted publickey for <you> from 127.0.0.1 port 59590 ssh2: ED25519 SHA256:gM76AD/K+EyeC9rUtJYsF07lTEPFb5+N2GN19j+9Xgw
+debug1: server_input_channel_req: channel 0 request exec reply 1
+debug1: session_input_channel_req: session 0 req exec
+Starting session: command for <you> from 127.0.0.1 port 59590 id 0
+Received disconnect from 127.0.0.1 port 59590:11: done
