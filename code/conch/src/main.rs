@@ -38,7 +38,7 @@ use conch::plain::{self, Account};
 use std::net::{SocketAddr, TcpListener};
 use std::path::PathBuf;
 use std::process::ExitCode;
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 const USAGE: &str = "usage:
   conch --version
@@ -47,14 +47,15 @@ const USAGE: &str = "usage:
   conch plain run --user U --password P [--port 2201] COMMAND...
   conch plain tap [--port 2230] [--to 2201] [--change OLD=NEW]...
   conch client [--log] [--wait MS] [--no-padding] [--k-as-string]
-               [--show-secrets] [--transcript FILE]
+               [--k-as-mpint] [--kex NAME] [--show-secrets]
+               [--transcript FILE]
                [--known-hosts FILE] [--host-key-alias NAME]
                [--seq-from-zero] [--user NAME]
                [--identity KEYFILE] [--password]
                [--save-request FILE] [--replay-request FILE] HOST:PORT
   conch exec --known-hosts FILE -i KEYFILE [--cert FILE] [-p PORT]
              [-l USER] [-n]
-             [-o OPTION]... [--log] [--host-key-alias NAME]
+             [-o OPTION]... [--log] [--host-key-alias NAME] [--kex NAME]
              [--window BYTES] [--slow MS] [--ignore-window]
              [--parallel] [-t] [--cooked] [--ctrl-c-as-signal]
              [--panic-after MS] [-J [USER@]HOST[:PORT]]
@@ -70,7 +71,8 @@ const USAGE: &str = "usage:
   conch keygen -f FILE [-C COMMENT] [--weak-pid PID]
   conch keysearch FILE.pub [--save FILE]
   conch server --host-key FILE --authorized-keys FILE [--port 2223]
-               [--log] [--k-as-string] [--calls N]
+               [--log] [--k-as-string] [--k-as-mpint] [--kex NAME]
+               [--calls N]
                [--sftp DIR] [--sftp-log FILE] [--agent-dir DIR]
                [--host-cert FILE] [--trusted-user-ca FILE]
                [--principals FILE] [--revoked-keys FILE]
@@ -83,6 +85,7 @@ const USAGE: &str = "usage:
   conch sftp-server --root DIR [--log FILE]
   conch lag LISTEN_PORT TARGET_PORT MS [--calls N]
   conch agent -a SOCKET [--log]
+  conch kex-time [N]
   conch cert sign --ca CAKEY -I KEY_ID [-n NAME,...] [--host]
              [-V VALIDITY] [-z SERIAL] [-O OPTION]... FILE.pub
        (VALIDITY as ssh-keygen's -V, dates in UTC: -5m:+13w,
@@ -114,6 +117,7 @@ fn main() -> ExitCode {
         Some("sftp-server") => sftp_server(&args[1..]),
         Some("lag") => lag(&args[1..]),
         Some("agent") => agent(&args[1..]),
+        Some("kex-time") => kex_time(&args[1..]),
         Some("cert") => cert(&args[1..]),
         _ => Err(USAGE.to_string()),
     };
@@ -267,7 +271,8 @@ fn client(args: &[String]) -> Result<(), String> {
         log: false,
         wait: Duration::from_millis(3000),
         no_padding: false,
-        k_as: conch::kex::KAs::Mpint,
+        k_as: None,
+        kex: None,
         show_secrets: false,
         transcript: None,
         known_hosts: None,
@@ -284,8 +289,13 @@ fn client(args: &[String]) -> Result<(), String> {
         match a.as_str() {
             "--log" => opts.log = true,
             "--no-padding" => opts.no_padding = true,
-            "--k-as-string" => opts.k_as = conch::kex::KAs::String,
+            "--k-as-string" => opts.k_as = Some(conch::kex::KAs::String),
+            "--k-as-mpint" => opts.k_as = Some(conch::kex::KAs::Mpint),
             "--show-secrets" => opts.show_secrets = true,
+            "--kex" => {
+                let n = it.next().ok_or("--kex needs a name")?;
+                opts.kex = Some(n.clone());
+            }
             "--seq-from-zero" => opts.seq_from_zero = true,
             "--password" => opts.password = true,
             "--user" => {
@@ -355,6 +365,60 @@ fn tap(args: &[String]) -> Result<(), String> {
 }
 
 /// Like `shasum -a 256`: each file's SHA-256, or standard input's.
+/// Chapter 14: the arithmetic of each key exchange alone, no network:
+/// Kavya's share, the box's answer, Kavya's finish, timed `n` times.
+fn kex_time(args: &[String]) -> Result<(), String> {
+    use conch::pqkex::{self, Kavya};
+    let n: usize = match args.first() {
+        Some(v) => v.parse().map_err(|_| format!("{v}: not a count"))?,
+        None => 201,
+    };
+    let mut rng =
+        conch::random::Random::from_env().map_err(|e| e.to_string())?;
+    println!("{n} exchanges each, in one process; times in microseconds");
+    println!(
+        "{:<24} {:>8} {:>8} {:>8} {:>8}",
+        "", "share", "answer", "finish", "all"
+    );
+    for name in [conch::kex::NAME, pqkex::NAME] {
+        let mut runs: Vec<[u128; 3]> = Vec::with_capacity(n);
+        for _ in 0..n {
+            let t = Instant::now();
+            let kavya = Kavya::new(name, &mut rng)?;
+            let q_c = kavya.share();
+            let a = t.elapsed().as_micros();
+            let t = Instant::now();
+            let (q_s, theirs) = pqkex::answer(name, &q_c, &mut rng, None)?;
+            let b = t.elapsed().as_micros();
+            let t = Instant::now();
+            let ours = kavya.finish(&q_s, None)?;
+            let c = t.elapsed().as_micros();
+            if ours.k != theirs.k {
+                return Err(format!("{name}: the two sides disagree"));
+            }
+            runs.push([a, b, c]);
+        }
+        let median = |i: usize| {
+            let mut v: Vec<u128> = runs.iter().map(|r| r[i]).collect();
+            v.sort();
+            v[v.len() / 2]
+        };
+        let mut all: Vec<u128> =
+            runs.iter().map(|r| r[0] + r[1] + r[2]).collect();
+        all.sort();
+        println!(
+            "{name:<24} {:>8} {:>8} {:>8} {:>8}   (median; all: fastest {}, slowest {})",
+            median(0),
+            median(1),
+            median(2),
+            all[n / 2],
+            all[0],
+            all[n - 1]
+        );
+    }
+    Ok(())
+}
+
 fn sha256(args: &[String]) -> Result<(), String> {
     use std::io::Read;
     let one = |name: &str, data: Vec<u8>| {
@@ -479,6 +543,7 @@ fn exec_options(args: &[String]) -> Result<ExecOptions, String> {
         known_hosts: String::new(),
         host_key_alias: None,
         cert: None,
+        kex: None,
         log: false,
         watcher: "Nikhil",
     };
@@ -540,7 +605,8 @@ fn exec_options(args: &[String]) -> Result<ExecOptions, String> {
                 i += 1;
             }
             "-p" | "-l" | "-i" | "-o" | "--known-hosts" | "--cert"
-            | "--host-key-alias" | "--window" | "--slow" | "--panic-after" => {
+            | "--kex" | "--host-key-alias" | "--window" | "--slow"
+            | "--panic-after" => {
                 let v = value(i)?;
                 let number = |what: &str| -> Result<u64, String> {
                     v.parse()
@@ -555,6 +621,7 @@ fn exec_options(args: &[String]) -> Result<ExecOptions, String> {
                     "-o" => {}
                     "--known-hosts" => login.known_hosts = v.clone(),
                     "--cert" => login.cert = Some(v.clone()),
+                    "--kex" => login.kex = Some(v.clone()),
                     "--host-key-alias" => {
                         login.host_key_alias = Some(v.clone())
                     }
@@ -799,7 +866,8 @@ fn server(args: &[String]) -> Result<(), String> {
         host_key: String::new(),
         authorized_keys: String::new(),
         log: false,
-        k_as: conch::kex::KAs::Mpint,
+        k_as: None,
+        kex: None,
         calls: None,
         sftp: None,
         sftp_log: None,
@@ -815,7 +883,9 @@ fn server(args: &[String]) -> Result<(), String> {
             || it.next().cloned().ok_or(format!("{a} needs a value"));
         match a.as_str() {
             "--log" => opts.log = true,
-            "--k-as-string" => opts.k_as = conch::kex::KAs::String,
+            "--k-as-string" => opts.k_as = Some(conch::kex::KAs::String),
+            "--k-as-mpint" => opts.k_as = Some(conch::kex::KAs::Mpint),
+            "--kex" => opts.kex = Some(value()?),
             "--host-key" => opts.host_key = value()?,
             "--authorized-keys" => opts.authorized_keys = value()?,
             "--sftp" => opts.sftp = Some(absolute(&value()?)?),
@@ -864,6 +934,7 @@ fn sftp(args: &[String]) -> Result<(), String> {
         known_hosts: String::new(),
         host_key_alias: None,
         cert: None,
+        kex: None,
         log: false,
         watcher: "Nikhil",
     };

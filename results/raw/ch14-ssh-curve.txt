@@ -1,0 +1,13 @@
+# cargo run -q --release -- server --log --kex curve25519-sha256 --host-key lab/out/ch14/host_ed25519 --authorized-keys lab/out/ch14/authorized_keys 2>server.log; then ssh -F lab/sshd/ssh_config -o UserKnownHostsFile=lab/out/ch14/known_hosts -p 2223 lab uname -sm
+# macOS 27.2.1, Apple M4 Pro, rustc 1.100.1 (20ddd0171 2026-11-25), OpenSSH_10.5p1, LibreSSL 3.3.6, 2026-12-14
+** WARNING: connection is not using a post-quantum key exchange algorithm.
+** This session may be vulnerable to "store now, decrypt later" attacks.
+** The server may need to be upgraded. See https://openssh.com/pq.html
+Darwin arm64
+# ssh -v ... true 2>ssh-v.txt; grep -E 'kex: algorithm|WARNING|Authenticated' ssh-v.txt
+debug1: kex: algorithm: curve25519-sha256
+** WARNING: connection is not using a post-quantum key exchange algorithm.
+Authenticated to 127.0.0.1 ([127.0.0.1]:...) using "publickey".
+# grep -E 'agreed|K, first byte' server.log
+  agreed: curve25519-sha256, ssh-ed25519, chacha20-poly1305@openssh.com
+  K, first byte 6b, hashed as 36 bytes (an mpint); H c1 fa 1e 96 d2 1b bb 50...

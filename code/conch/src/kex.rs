@@ -19,6 +19,9 @@ use crate::sha256::{self, Sha256};
 use crate::wire::{Reader, WireError, Writer};
 use crate::x25519;
 
+/// The method's name on the menu (RFC 8731).
+pub const NAME: &str = "curve25519-sha256";
+
 /// RFC 8731 3: 32-byte public keys, both ways.
 pub const KEY: usize = x25519::LEN;
 
@@ -111,8 +114,10 @@ pub struct Exchange<'a> {
     pub i_c: &'a [u8],
     pub i_s: &'a [u8],
     pub k_s: &'a [u8],
-    pub q_c: &'a [u8; KEY],
-    pub q_s: &'a [u8; KEY],
+    /// The two public keys: 32 bytes each here; chapter 14's hybrid
+    /// sends 1,216 and 1,120 in the same places.
+    pub q_c: &'a [u8],
+    pub q_s: &'a [u8],
     /// K, already encoded (`encode_k`).
     pub k: &'a [u8],
 }

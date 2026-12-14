@@ -1,0 +1,9 @@
+# cargo test --release -p bedrock --test mlkem_acvp
+# macOS 27.2.1, Apple M4 Pro, rustc 1.100.1 (20ddd0171 2026-11-25), OpenSSH_10.5p1, LibreSSL 3.3.6, 2026-12-14
+running 2 tests
+test keygen_matches_every_test ... ok
+test encap_decap_matches_every_test ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+# run.sh: the cases in NIST's two files (code/lab/acvp), by parameter set
+ML-KEM-keyGen-FIPS203: 75 cases (ML-KEM-1024 25, ML-KEM-512 25, ML-KEM-768 25)
+ML-KEM-encapDecap-FIPS203: 165 cases (ML-KEM-1024 55, ML-KEM-512 55, ML-KEM-768 55)

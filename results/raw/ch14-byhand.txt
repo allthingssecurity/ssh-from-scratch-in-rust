@@ -1,0 +1,90 @@
+# python3 code/ch14-post-quantum/byhand.py --answers (Python 3.15.2)
+# macOS 27.2.1, Apple M4 Pro, rustc 1.100.1 (20ddd0171 2026-11-25), OpenSSH_10.5p1, LibreSSL 3.3.6, 2026-12-14
+§14.2 2040 - 2026 = 14 years the ledger should stay private
+§14.2 NIST IR 8547: deprecated after 2030, disallowed after 2035: 4 and 9 years from 2026
+§14.2 chapter 3's clock walk: about 2^252 steps, a number with 76 digits
+§14.3 the clock: 17 hours; half way round: 17 // 2 = 8
+§14.3 Kavya: a = 5, secret s = 3, noise e = 1: b = 5 × 3 + 1 = 16
+§14.3 without noise: b = 5 × 3 = 15; Nikhil: 15 = 5 × s, so s = 3
+§14.3 5 × s on the clock, s = 0 to 16: 0 5 10 15 3 8 13 1 6 11 16 4 9 14 2 7 12
+§14.3 counts s with 5 × s within 1 of b = 16: 0, 3, 10
+§14.3 s = 0: 5 × 0 = 0: one hour after 16 (16 + 1 = 17, which is 0)
+§14.3 s = 3: 5 × 3 = 15: one hour before 16
+§14.3 s = 10: 5 × 10 = 50, which is 16 on the clock (50 - 34): exactly 16, no noise
+§14.3 Lakhan sends the bit 1: r = 2, e1 = 1, e2 = 0
+§14.3 u = 5 × 2 + 1 = 11
+§14.3 v = 16 × 2 + 0 + 1 × 8 = 40, which is 6 on the clock (40 - 34)
+§14.3 34 = 2 × 17: two whole turns of the clock
+§14.3 Kavya: s × u = 3 × 11 = 33; v - s × u = 6 - 33 = -27
+§14.3 -27 + 34 = 7: two whole turns forward change no hour, so 7 on the clock
+§14.3 7 is 1 from 8 and 7 from 0 (or 17): nearer 8, so the bit is 1
+§14.3 why near 8: Lakhan's v before the clock: 16 × 2 + 8 = (5 × 3 + 1) × 2 + 8 = 30 + 2 + 8 = 40
+§14.3 Kavya's s × u: 3 × 11 = 3 × (5 × 2 + 1) = 30 + 3 = 33
+§14.3 40 - 33 = 2 + 8 - 3 = 7: the 30s cancel; 6 and 40 are the same hour, so 6 - 33 lands on it too
+§14.3 smudge +3: 8 + 3 = 11, 3 from 8 and 6 from 0 or 17: bit 1
+§14.3 smudge -3: 8 - 3 = 5, 3 from 8 and 5 from 0 or 17: bit 1
+§14.3 smudge +4: 8 + 4 = 12, 4 from 8 and 5 from 0 or 17: bit 1
+§14.3 smudge -4: 8 - 4 = 4, 4 from 8 and 4 from 0 or 17: a tie
+§14.3 smudge +5: 8 + 5 = 13, 5 from 8 and 4 from 0 or 17: read as 0
+§14.3 the noise she read through: e × r + e2 - s × e1 = 2 + 0 - 3 = -1; 8 + (-1) = 7
+§14.4 3,329 < 2^12 = 4096: 12 bits a number
+§14.4 ML-KEM-768: k = 3 rows of 256 numbers = 768 numbers
+§14.4 the public rows: 768 numbers × 12 bits = 9216 bits; 9216 / 8 = 1152 bytes
+§14.4 public key: 1152 + 32 (the seed for the table) = 1184 bytes
+§14.4 u: 768 numbers × 10 bits = 7680 bits = 960 bytes
+§14.4 v: 256 numbers × 4 bits = 1024 bits = 128 bytes
+§14.4 ciphertext: 960 + 128 = 1088 bytes
+§14.4 the secret both get: 32 bytes; the message m inside: 256 bits = 32 bytes
+§14.4 Kavya's 768 secret numbers are each -2 to 2: 5 choices; 5^768 has 537 digits
+§14.4 a secret row kept whole: 256 × 12 bits = 3072 bits = 384 bytes; three rows: 3 × 384 = 1152
+§14.4 private key: 3 × 384 + 1184 + 32 + 32 = 2400 bytes (it keeps a copy of the public key)
+§14.5 C_INIT = 1184 + 32 = 1216
+§14.5 payload: 1 + 4 + 1216 = 1221; 4 + 1 + 1221 = 1226; padding 6: 1232 bytes on the wire
+§14.5 S_REPLY = 1088 + 32 = 1120
+§14.5 payload: 1 + (4 + 51) + (4 + 1120) + (4 + 83) = 1 + 55 + 1124 + 87 = 1267
+§14.5 4 + 1 + 1267 = 1272; padding 8: 1280 bytes on the wire
+§14.5 the paddings: 1226 + 6 = 1232 = 154 × 8; 1272 = 159 × 8 already, but at least 4, so a whole 8
+§14.5 chapter 3: 4 + 1 + 1 + 4 + 32 = 42, padding 6: 48; 4 + 1 + 179 = 184, padding 8: 192
+§14.5 field by field: 4 + 1 + 1 + 4 + 1184 + 32 + 6 = 1232; 4 + 1 + 1 + 55 + 4 + 1088 + 32 + 87 + 8 = 1280
+§14.5 growth: 1232 - 48 = 1184 (the ML-KEM public key); 1280 - 192 = 1088 (the ciphertext)
+§14.5 1184 + 1088 = 2272 bytes more a login
+§14.5 K = SHA-256(32 + 32 = 64 bytes) = 32 bytes; as a string 4 + 32 = 36
+§14.5 H's input against the lab sshd: (4 + 18) + (4 + 20) + (4 + 189) + (4 + 1026) + (4 + 51) + (4 + 1216) + (4 + 1120) + 36 = 3704
+§14.5 the version lines and the menus: 22 + 24 + 193 + 1030 = 1269
+§14.5 the host key, the two shares and K: 55 + 1220 + 1124 + 36 = 2435
+§14.5 1269 + 2435 = 3704
+§14.5 conch's KEXINIT: 167 + 22 ("mlkem768x25519-sha256,") = 189 bytes of payload
+§14.5 on the wire: 4 + 1 + 189 = 194, padding 6: 200; before: 4 + 1 + 167 = 172, padding 4: 176
+§14.6 golden: Q_C 1216 bytes = ML-KEM key 1184 + X25519 32; S_REPLY 1120 = ciphertext 1088 + X25519 32
+§14.6 golden: X25519(conch's private key, the box's key) = K_CL 35c3b75bc7dc1611..., OpenSSH's second half: True
+§14.6 golden: K_PQ = 70408963d5d561d6... (taken from OpenSSH's "server kem key"), first half the same: True
+§14.6 golden: K = SHA-256(K_PQ || K_CL) = d0550f3f2cb7e8da..., as a string 36 bytes, OpenSSH's: True
+§14.6 golden: (4 + 18) + (4 + 20) + (4 + 189) + (4 + 831) + (4 + 51) + (4 + 1216) + (4 + 1120) + 36 = 3509
+§14.6 golden: H = 2f37ac32ca20a21cfb76c60cab84fea5c8bd5f3dce5c240bcfe453856e61eb68, OpenSSH's: True
+§14.6 the lab sshd against the debug build: 3704 - 3509 = 195 = 1026 - 831 (its shorter menu)
+§14.6 golden: key A = 4ab22d5295889dd2..., OpenSSH's: True
+§14.6 golden: key B = 7790842703f5ca84..., OpenSSH's: True
+§14.6 golden: key C = 5d7637c994e32924..., OpenSSH's: True
+§14.6 golden: key D = 13b9285d4bc51878..., OpenSSH's: True
+§14.6 golden: key E = 3e1b869cb6a67514..., OpenSSH's: True
+§14.6 golden: key F = 57ba832b05586493..., OpenSSH's: True
+§14.7 golden: K starts d0 = 208 = 1101 0000: top bit 1
+§14.7 golden: as a string: 00 00 00 20 d0 ... (36 bytes); as an mpint: 00 00 00 21 00 d0 ... (4 + 1 + 32 = 37 bytes)
+§14.7 the lengths: 20 in hex is 32; 21 in hex is 33 = 1 + 32
+§14.7 golden, Dhruv's way (K as an mpint): H = 2a45d2f93412aceb..., OpenSSH's: False
+§14.7 the two agree when K's first byte is 1 to 127: 127 of 256 values
+§14.7 in 512ths: first byte 128 or more: 128 of 256 = 256 of 512
+§14.7 00, then a byte below 128: 1 of 256, then 1 of 2: 1 of 512
+§14.7 they differ when it is 128 or more (1 in 2), or 00 then a byte below 128 (1 in 512): 256 + 1 = 257 of 512, 50.2%
+§14.7 they agree: 1 to 127 (127 of 256 = 254 of 512), or 00 then 128 or more (1 of 512): 255 of 512; 257 + 255 = 512
+§14.9 K to L: 3954 - 2474 = 1480
+§14.9 (1232 - 48) + (1672 - 1376) = 1184 + 296 = 1480
+§14.9 L to K: 6278 - 5190 = 1088 = 1280 - 192
+§14.9 sealed after NEWKEYS, both logins: K to L 1012, L to K 3920; differences 0 and 0
+§14.10 2272 bytes × 8 = 18176 bits
+§14.10 at 2 Mbit/s: 18176 / 2,000,000 = 0.0091 s = 9.1 ms
+§14.10 at 256 kbit/s: 18176 / 256,000 = 0.071 s = 71 ms
+-- answers --
+§14.11 1. bit 0: v = 16 × 2 + 0 = 32, which is 15; v - s × u = 15 - 33 = -18, which is 16; 16 is 1 from 17 (that is 0) and 8 from 8: the bit is 0
+§14.11 2. ML-KEM-1024: public key 4 × 384 + 32 = 1568; ciphertext 4 × 256 × 11 / 8 + 256 × 5 / 8 = 1568; the client's packet: 1 + 4 + (1568 + 32) = 1605, padding 6, 1616 bytes on the wire
+§14.11 3. K starting 00 12: as a string 36 bytes; as an mpint 35 bytes (the 00 dropped): not the same

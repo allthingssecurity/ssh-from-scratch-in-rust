@@ -21,7 +21,7 @@ use crate::random::Random;
 use crate::transport::{Direction, Received};
 use crate::userauth::{self, Reply};
 use crate::wire::{Reader, Writer, hex};
-use crate::{known_hosts, msg, version, x25519};
+use crate::{known_hosts, msg, pqkex, version, x25519};
 use std::io::{BufReader, Write};
 use std::net::TcpStream;
 use std::time::{Duration, Instant};
@@ -34,9 +34,12 @@ pub struct Options {
     pub wait: Duration,
     /// Dhruv's idea: send our KEXINIT with no padding at all.
     pub no_padding: bool,
-    /// How K goes into the hashes: an mpint (RFC 8731), or Dhruv's
-    /// plain string.
-    pub k_as: KAs,
+    /// How K goes into the hashes. None: the method's rule, an mpint
+    /// for curve25519-sha256 (RFC 8731), a string for the hybrid (RFC
+    /// 10042); Some: Dhruv's way, the other one.
+    pub k_as: Option<KAs>,
+    /// Chapter 14: offer this one key exchange instead of conch's menu.
+    pub kex: Option<String>,
     /// Print the secrets in full: conch's private key, K and the keys.
     /// Test sessions only.
     pub show_secrets: bool,
@@ -201,7 +204,10 @@ pub fn run(opts: &Options) -> Result<(), String> {
     // Our KEXINIT.
     let mut cookie = [0u8; 16];
     rng.fill(&mut cookie).map_err(|e| e.to_string())?;
-    let ours = KexInit::conch_client(cookie);
+    let mut ours = KexInit::conch_client(cookie);
+    if let Some(name) = &opts.kex {
+        ours = ours.kex_only(name);
+    }
     let payload = ours.encode();
     let wire = if opts.no_padding {
         packet::frame(&payload, &[])
@@ -253,17 +259,21 @@ pub fn run(opts: &Options) -> Result<(), String> {
         }
         Err(e) => println!("No agreement: {e}"),
     }
-    let agreed_kex = matches!(&agreed, Ok(a) if a.kex == kexinit::CONCH_KEX);
-    if opts.no_padding || !agreed_kex {
+    let kex_name = match &agreed {
+        Ok(a) if kexinit::CONCH_KEX.contains(&a.kex.as_str()) => a.kex.clone(),
+        _ => return listen(opts, &log, &mut inp),
+    };
+    if opts.no_padding {
         return listen(opts, &log, &mut inp);
     }
+    let hybrid = kex_name == pqkex::NAME;
 
     // Chapter 3: the key exchange. conch's private key for this one
     // exchange: 32 random bytes (from CONCH_SEED in the book's runs).
-    let mut private = [0u8; x25519::LEN];
-    rng.fill(&mut private).map_err(|e| e.to_string())?;
-    let q_c = x25519::public_key(&private);
-    let init = kex::init_payload(&q_c);
+    // Chapter 14: for the hybrid, an ML-KEM key pair as well.
+    let kavya = pqkex::Kavya::new(&kex_name, &mut rng)?;
+    let q_c = kavya.share();
+    let init = pqkex::init_payload(&q_c);
     let wire = packet::build(&init, &mut rng).map_err(|e| e.to_string())?;
     out.write_all(&wire).map_err(|e| e.to_string())?;
     sent += 1;
@@ -275,15 +285,31 @@ pub fn run(opts: &Options) -> Result<(), String> {
         init.len()
     );
     log.line(true, &msg::label(msg::KEX_ECDH_INIT), wire.len(), &detail);
+    let private = match &kavya {
+        pqkex::Kavya::Curve(p) => *p,
+        pqkex::Kavya::Hybrid(c) => *c.private(),
+    };
     if opts.show_secrets {
-        print_hex("   conch's private key (TEST) ", &private);
+        print_hex("   conch's X25519 private key (TEST) ", &private);
     }
-    print_hex("   Q_C, conch's public key    ", &q_c);
+    if hybrid {
+        println!(
+            "   C_INIT, {} bytes = ML-KEM-768 public key {} + X25519 {}",
+            q_c.len(),
+            pqkex::EK,
+            x25519::LEN
+        );
+        print_short("   ML-KEM public key  ", &q_c[..pqkex::EK]);
+        print_hex("   X25519 public key  ", &q_c[pqkex::EK..]);
+    } else {
+        print_hex("   Q_C, conch's public key    ", &q_c);
+    }
 
     let p = packet::read(&mut inp, 0).map_err(|e| e.to_string())?;
     received += 1;
     log.line(false, &msg::label(p.msg_type()), p.wire_len(), &sizes(&p));
-    let reply = kex::Reply::decode(&p.payload).map_err(|e| e.to_string())?;
+    let reply = pqkex::Reply::decode(&p.payload, kavya.reply_len())
+        .map_err(|e| e.to_string())?;
     let (key_name, host_key) =
         kex::split_blob(&reply.host_key).map_err(|e| e.to_string())?;
     let (sig_name, sig) =
@@ -299,32 +325,66 @@ pub fn run(opts: &Options) -> Result<(), String> {
     let n = (reply.host_key.len(), host_key.len());
     println!("  K_S, host key   {} bytes: {key_name}, then {}", n.0, n.1);
     print_hex("                  ", &host_key);
-    println!("  Q_S, public key {} bytes", reply.q_s.len());
-    print_hex("                  ", &reply.q_s);
+    if hybrid {
+        println!(
+            "  S_REPLY         {} bytes = ML-KEM-768 ciphertext {} + X25519 {}",
+            reply.q_s.len(),
+            pqkex::CT,
+            x25519::LEN
+        );
+        print_short("    ciphertext     ", &reply.q_s[..pqkex::CT]);
+        print_hex("    X25519 key     ", &reply.q_s[pqkex::CT..]);
+    } else {
+        println!("  Q_S, public key {} bytes", reply.q_s.len());
+        print_hex("                  ", &reply.q_s);
+    }
     let n = (reply.signature.len(), sig.len());
     println!("  signature       {} bytes: {sig_name}, then {}", n.0, n.1);
     print_hex("                  ", &sig);
     println!("  (checked below, once H is known)");
 
     // The shared secret, and how it goes into the hashes.
-    let x = x25519::shared_secret(&private, &reply.q_s)
-        .map_err(|e| e.to_string())?;
-    let k = kex::encode_k(&x, opts.k_as);
-    let how = match opts.k_as {
-        KAs::Mpint => "an mpint (RFC 8731)",
-        KAs::String => "a string (Dhruv's way)",
+    let agreed_k = kavya.finish(&reply.q_s, opts.k_as)?;
+    let k = agreed_k.k.clone();
+    let rule = if hybrid { KAs::String } else { KAs::Mpint };
+    let how = match (opts.k_as.unwrap_or(rule), hybrid) {
+        (KAs::Mpint, false) => "an mpint (RFC 8731)",
+        (KAs::String, false) => "a string (Dhruv's way)",
+        (KAs::String, true) => "a string (RFC 10042)",
+        (KAs::Mpint, true) => "an mpint (Dhruv's way)",
     };
     println!();
     println!("The shared secret, worked out on Kavya's side alone:");
-    if opts.show_secrets {
+    let x = agreed_k.secret;
+    if let Some(parts) = &agreed_k.parts {
+        let first = |b: &[u8; 32]| format!("first byte {:02x}", b[0]);
+        if opts.show_secrets {
+            print_hex("  ML-KEM decaps, K_PQ (TEST)  ", &parts.k_pq);
+            print_hex("  X25519, K_CL (TEST)         ", &parts.k_cl);
+            print_hex("  SHA-256(K_PQ || K_CL) (TEST) ", &x);
+        } else {
+            println!(
+                "  ML-KEM decaps(ciphertext)  K_PQ 32 bytes, {}",
+                first(&parts.k_pq)
+            );
+            println!(
+                "  X25519(private key, key)   K_CL 32 bytes, {}",
+                first(&parts.k_cl)
+            );
+            println!("  SHA-256(K_PQ || K_CL)      32 bytes, {}", first(&x));
+        }
+    } else if opts.show_secrets {
         print_hex("  X25519(private key, Q_S) (TEST) ", &x);
-        println!("  K as {how}, {} bytes:", k.len());
-        print_hex("    ", &k);
     } else {
         println!(
             "  X25519(private key, Q_S)  32 bytes, first byte {:02x}",
             x[0]
         );
+    }
+    if opts.show_secrets {
+        println!("  K as {how}, {} bytes:", k.len());
+        print_hex("    ", &k);
+    } else {
         println!("  K as {how}: {} bytes on its way into H", k.len());
     }
 
@@ -346,14 +406,16 @@ pub fn run(opts: &Options) -> Result<(), String> {
     println!();
     println!(
         "The exchange hash H: SHA-256 of {} bytes \
-         (4 + {}) + (4 + {}) + (4 + {}) + (4 + {}) + (4 + {}) + (4 + 32) \
-         + (4 + 32) + {}",
+         (4 + {}) + (4 + {}) + (4 + {}) + (4 + {}) + (4 + {}) + (4 + {}) \
+         + (4 + {}) + {}",
         hashed.len(),
         v_c.len(),
         theirs.len(),
         e.i_c.len(),
         e.i_s.len(),
         reply.host_key.len(),
+        q_c.len(),
+        reply.q_s.len(),
         k.len()
     );
     print_hex("  H           ", &h);
@@ -363,7 +425,7 @@ pub fn run(opts: &Options) -> Result<(), String> {
     // A key conch was not told about ends the call here, before any
     // of the six keys is made.
     println!();
-    check_voice(opts, &reply, &h, &log.peer)?;
+    check_voice(opts, &reply.host_key, &reply.signature, &h, &log.peer)?;
 
     let keys = kex::keys(&k, &h, &session_id, kex::NEED);
     println!();
@@ -384,6 +446,7 @@ pub fn run(opts: &Options) -> Result<(), String> {
             let h: String = b.iter().map(|x| format!("{x:02x}")).collect();
             t.push_str(&format!("{name} {h}\n"));
         };
+        put("KEX", kex_name.as_bytes());
         put("V_C", v_c.as_bytes());
         put("V_S", theirs.as_bytes());
         put("I_C", e.i_c);
@@ -392,6 +455,21 @@ pub fn run(opts: &Options) -> Result<(), String> {
         put("Q_C", &q_c);
         put("REPLY", &p.payload);
         put("Q_S", &reply.q_s);
+        if let pqkex::Kavya::Hybrid(c) = &kavya {
+            put("MLKEM_D", &c.seeds().0);
+            put("MLKEM_Z", &c.seeds().1);
+        }
+        if let Some(parts) = &agreed_k.parts {
+            put("EK", &q_c[..pqkex::EK]);
+            put("XPUB_C", &q_c[pqkex::EK..]);
+            put("CT", &reply.q_s[..pqkex::CT]);
+            put("XPUB_S", &reply.q_s[pqkex::CT..]);
+            put("K_PQ", &parts.k_pq);
+            put("K_CL", &parts.k_cl);
+            let mut both = parts.k_pq.to_vec();
+            both.extend_from_slice(&parts.k_cl);
+            put("K_PQ_K_CL", &both);
+        }
         put("X", &x);
         put("K", &k);
         put("HASHED", &hashed);
@@ -571,12 +649,13 @@ fn sealed_part(
 /// that made it must be the key known for this host.
 fn check_voice(
     opts: &Options,
-    reply: &kex::Reply,
+    host_key: &[u8],
+    signature: &[u8],
     h: &[u8],
     peer: &str,
 ) -> Result<HostKey, String> {
     println!("The server's signature over H (RFC 8709, RFC 8032 5.1.7):");
-    let key = hostkey::verify_h(&reply.host_key, h, &reply.signature)
+    let key = hostkey::verify_h(host_key, h, signature)
         .map_err(|e| format!("the server's signature over H: {e}"))?;
     println!("  host key   {} {}", hostkey::ED25519, key.fingerprint());
     println!("  signature  good: [S]B = R + [k]A for this key and this H");
@@ -596,6 +675,18 @@ fn check_voice(
     };
     known_hosts::judge(path, &name, &key)?;
     Ok(key)
+}
+
+/// Chapter 14: a long value as its size, its first 16 bytes and its
+/// last 4: 1,184 bytes in full would fill a page.
+fn print_short(first: &str, b: &[u8]) {
+    let tail = &b[b.len() - 4..];
+    println!(
+        "{first}{} ... {} ({} bytes)",
+        hex(&b[..16]),
+        hex(tail),
+        b.len()
+    );
 }
 
 /// Bytes as hex, 16 to a line, every line after the first indented.

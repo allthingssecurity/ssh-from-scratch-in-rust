@@ -9,7 +9,7 @@
 use crate::agent;
 use crate::cert::{self, CERT_ED25519, Cert};
 use crate::hostkey::HostKey;
-use crate::kex::{self, KAs};
+use crate::kex;
 use crate::kexinit::{self, KexInit};
 use crate::keyfile::{self, KeyFile, KeyFileError, UserKey};
 use crate::known_hosts::{self, Verdict};
@@ -19,7 +19,7 @@ use crate::random::Random;
 use crate::transport::{Direction, Received};
 use crate::userauth::{self, Reply};
 use crate::wire::Writer;
-use crate::{hostkey, version, x25519};
+use crate::{hostkey, pqkex, version};
 use std::io::{BufReader, Read, Write};
 use std::net::TcpStream;
 use std::time::Instant;
@@ -39,6 +39,8 @@ pub struct Options {
     /// Chapter 13: a certificate for the identity's key, shown in place
     /// of the bare key (OpenSSH's CertificateFile).
     pub cert: Option<String>,
+    /// Chapter 14: offer this one key exchange instead of conch's menu.
+    pub kex: Option<String>,
     /// One line a packet on standard error, with what Nikhil saw.
     pub log: bool,
     /// Chapter 10: who sees these packets on the wire: "Nikhil", or,
@@ -236,29 +238,30 @@ pub fn login_over(
         // first, and take a bare key if that is all the box has.
         ours.menus[1].insert(0, CERT_ED25519.to_string());
     }
+    if let Some(name) = &opts.kex {
+        ours = ours.kex_only(name);
+    }
     let i_c = ours.encode();
     let wire = packet::build(&i_c, &mut rng).map_err(e)?;
     out.write_all(&wire).map_err(e)?;
     log.short(true, Some(0), wire.len(), &msg::label(msg::KEXINIT));
     let agreed =
         kexinit::negotiate(&ours, &server).map_err(|x| x.to_string())?;
-    if agreed.kex != kexinit::CONCH_KEX {
-        return Err(format!("the box chose {}", agreed.kex));
-    }
-
-    // Chapter 3: curve25519-sha256.
-    let mut private = [0u8; x25519::LEN];
-    rng.fill(&mut private).map_err(e)?;
-    let q_c = x25519::public_key(&private);
-    let wire = packet::build(&kex::init_payload(&q_c), &mut rng).map_err(e)?;
+    // Chapter 3: curve25519-sha256; chapter 14: or the hybrid.
+    let kavya = pqkex::Kavya::new(&agreed.kex, &mut rng)?;
+    let q_c = kavya.share();
+    let wire =
+        packet::build(&pqkex::init_payload(&q_c), &mut rng).map_err(e)?;
     out.write_all(&wire).map_err(e)?;
     log.short(true, Some(1), wire.len(), &msg::label(msg::KEX_ECDH_INIT));
     let r = packet::read(&mut inp, 0).map_err(|x| x.to_string())?;
     log.short(false, Some(1), r.wire_len(), &msg::label(r.msg_type()));
-    let reply = kex::Reply::decode(&r.payload).map_err(|x| x.to_string())?;
-    let x = x25519::shared_secret(&private, &reply.q_s)
+    let reply = pqkex::Reply::decode(&r.payload, kavya.reply_len())
         .map_err(|x| x.to_string())?;
-    let k = kex::encode_k(&x, KAs::Mpint);
+    let k = kavya.finish(&reply.q_s, None)?.k;
+    if log.on {
+        eprintln!("  key exchange {}: K {} bytes into H", agreed.kex, k.len());
+    }
     let v_c = version::line();
     let h = kex::Exchange {
         v_c: &v_c,

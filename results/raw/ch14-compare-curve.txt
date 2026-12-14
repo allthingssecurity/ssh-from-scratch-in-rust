@@ -1,0 +1,18 @@
+# sh ch14-post-quantum/compare.sh 1 --kex curve25519-sha256
+# macOS 27.2.1, Apple M4 Pro, rustc 1.100.1 (20ddd0171 2026-11-25), OpenSSH_10.5p1, LibreSSL 3.3.6, 2026-12-14
+field                           bytes  first bytes conch and OpenSSH
+Q_C, conch's public key            32  93ef1353    the same
+Q_S, the server's public key       32  f6ffb341    the same
+X25519 result, 32 bytes            32  5c58e74e    the same
+K as it goes into H                36  00000020    the same
+everything hashed into H         1215  00000012    the same
+H, the exchange hash               32  c0129396    the same
+key A                              64  ee7280cb    the same
+key B                              64  b9d70e52    the same
+key C                              64  8440dfd0    the same
+key D                              64  95d6981b    the same
+key E                              64  44ea42db    the same
+key F                              64  e84dae69    the same
+12 of 12 fields the same
+login  1: curve25519-sha256, secret starts 5c, K 36 bytes into H: H and keys A to F the same
+1 of 1 logins: conch's H and keys the same as OpenSSH's

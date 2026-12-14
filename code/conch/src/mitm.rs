@@ -194,7 +194,7 @@ fn as_client(
     let theirs = KexInit::decode(&i_s).map_err(|e| e.to_string())?;
     let mut cookie = [0u8; 16];
     rng.fill(&mut cookie).map_err(|e| e.to_string())?;
-    let ours = KexInit::conch(cookie);
+    let ours = KexInit::conch(cookie).kex_only(kex::NAME);
     let i_c = ours.encode();
     s.send(&i_c, rng)?;
     kexinit::negotiate(&ours, &theirs).map_err(|e| e.to_string())?;
@@ -241,7 +241,7 @@ fn as_server(
 ) -> Result<Held, String> {
     let mut cookie = [0u8; 16];
     rng.fill(&mut cookie).map_err(|e| e.to_string())?;
-    let ours = KexInit::conch(cookie);
+    let ours = KexInit::conch(cookie).kex_only(kex::NAME);
     let i_s = ours.encode();
     s.send(&i_s, rng)?;
     let i_c = s.recv()?.payload;

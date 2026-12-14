@@ -23,8 +23,10 @@ pub const MENUS: [&str; 10] = [
     "language, server to client",
 ];
 
-/// conch's own menu: one name for each job, and nothing it cannot do.
-pub const CONCH_KEX: &str = "curve25519-sha256";
+/// conch's own menu: the names for each job, and nothing it cannot do.
+/// Chapter 14 puts the hybrid post-quantum key exchange (pqkex.rs) in
+/// front of chapter 3's curve25519-sha256.
+pub const CONCH_KEX: [&str; 2] = ["mlkem768x25519-sha256", "curve25519-sha256"];
 pub const CONCH_HOST_KEY: &str = "ssh-ed25519";
 pub const CONCH_CIPHER: &str = "chacha20-poly1305@openssh.com";
 pub const CONCH_COMPRESSION: &str = "none";
@@ -55,7 +57,7 @@ impl KexInit {
         KexInit {
             cookie,
             menus: [
-                one(CONCH_KEX),
+                CONCH_KEX.iter().map(|s| s.to_string()).collect(),
                 one(CONCH_HOST_KEY),
                 one(CONCH_CIPHER),
                 one(CONCH_CIPHER),
@@ -77,6 +79,14 @@ impl KexInit {
         let mut k = KexInit::conch(cookie);
         k.menus[0].push(EXT_INFO_C.to_string());
         k
+    }
+
+    /// Chapter 14: offer one key exchange only (`--kex NAME`), keeping
+    /// "ext-info-c" if it was there.
+    pub fn kex_only(mut self, name: &str) -> Self {
+        self.menus[0].retain(|n| n == EXT_INFO_C);
+        self.menus[0].insert(0, name.to_string());
+        self
     }
 
     /// The payload: byte 20, the cookie, ten name-lists, a boolean and
@@ -226,9 +236,13 @@ mod tests {
     fn sizes() {
         // the chapter's worked sizes (code/ch02-packets/byhand.py)
         assert_eq!(openssh_server().encode().len(), 1026);
-        assert_eq!(KexInit::conch([0; 16]).encode().len(), 156);
+        // chapter 14: "mlkem768x25519-sha256," adds 22 bytes to 156
+        assert_eq!(KexInit::conch([0; 16]).encode().len(), 178);
         // chapter 6: ",ext-info-c" adds 11 bytes
-        assert_eq!(KexInit::conch_client([0; 16]).encode().len(), 167);
+        assert_eq!(KexInit::conch_client([0; 16]).encode().len(), 189);
+        let old = KexInit::conch_client([0; 16]).kex_only("curve25519-sha256");
+        assert_eq!(old.encode().len(), 167);
+        assert_eq!(old.menus[0], ["curve25519-sha256", EXT_INFO_C]);
     }
 
     #[test]
@@ -242,7 +256,7 @@ mod tests {
     #[test]
     fn conch_and_openssh_agree() {
         let a = negotiate(&KexInit::conch([0; 16]), &openssh_server()).unwrap();
-        assert_eq!(a.kex, "curve25519-sha256");
+        assert_eq!(a.kex, "mlkem768x25519-sha256");
         assert_eq!(a.host_key, "ssh-ed25519");
         assert_eq!(a.cipher[0], CONCH_CIPHER);
         assert_eq!(a.mac, [None, None]);
@@ -268,7 +282,7 @@ mod tests {
     #[test]
     fn decode_errors() {
         let mut p = KexInit::conch([0; 16]).encode();
-        p.truncate(100);
+        p.truncate(122); // 100 before chapter 14 added 22 bytes
         let e = KexInit::decode(&p).unwrap_err();
         assert!(e.to_string().contains("cipher, server to client"), "{e}");
         let mut p = KexInit::conch([0; 16]).encode();

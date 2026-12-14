@@ -181,3 +181,7 @@ pub mod agent;
 /// Chapter 13: certificates (draft-ietf-sshm-cert-03): signing, reading
 /// and checking them, and `ssh-keygen -L`'s way of printing one.
 pub mod cert;
+
+/// Chapter 14: mlkem768x25519-sha256 (RFC 10042), the hybrid key
+/// exchange: ML-KEM-768 (the copied vendor/bedrock) beside X25519.
+pub mod pqkex;

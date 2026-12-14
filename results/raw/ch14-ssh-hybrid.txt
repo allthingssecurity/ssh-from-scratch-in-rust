@@ -1,0 +1,9 @@
+# cargo run -q --release -- server --log --host-key lab/out/ch14/host_ed25519 --authorized-keys lab/out/ch14/authorized_keys 2>server.log; then ssh -F lab/sshd/ssh_config -o UserKnownHostsFile=lab/out/ch14/known_hosts -p 2223 lab uname -sm
+# macOS 27.2.1, Apple M4 Pro, rustc 1.100.1 (20ddd0171 2026-11-25), OpenSSH_10.5p1, LibreSSL 3.3.6, 2026-12-14
+Darwin arm64
+# ssh -v ... true 2>ssh-v.txt; grep -E 'kex: algorithm|WARNING|Authenticated' ssh-v.txt
+debug1: kex: algorithm: mlkem768x25519-sha256
+Authenticated to 127.0.0.1 ([127.0.0.1]:...) using "publickey".
+# grep -E 'agreed|K, first byte' server.log
+  agreed: mlkem768x25519-sha256, ssh-ed25519, chacha20-poly1305@openssh.com
+  K, first byte e5, hashed as 36 bytes (a string); H 9b 3b 3c 35 f0 18 6d bf...

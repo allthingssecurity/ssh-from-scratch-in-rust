@@ -1,0 +1,23 @@
+# cargo run -q --release -- exec --log --kex curve25519-sha256 --known-hosts lab/sshd/known_hosts -i lab/sshd/kavya_ed25519 -p 2222 127.0.0.1 uname -sm
+# macOS 27.2.1, Apple M4 Pro, rustc 1.100.1 (20ddd0171 2026-11-25), OpenSSH_10.5p1, LibreSSL 3.3.6, 2026-12-14
+conch 0.14.0 exec: 127.0.0.1:... to 127.0.0.1:... (random bytes from the OS)
+The login (chapters 1 to 6), one line a packet:
+  ->       20 bytes  version line
+  <-       22 bytes  version line
+  <- #0  1040 bytes  type 20 (KEXINIT)
+  -> #0   176 bytes  type 20 (KEXINIT)
+  -> #1    48 bytes  type 30 (KEX_ECDH_INIT)
+  <- #1   192 bytes  type 31 (KEX_ECDH_REPLY)
+  -> #2    16 bytes  type 21 (NEWKEYS)
+  <- #2    16 bytes  type 21 (NEWKEYS)
+  -> #3    44 bytes  type 5 (SERVICE_REQUEST)
+  <- #3   348 bytes  type 7 (EXT_INFO)
+  <- #4    44 bytes  type 6 (SERVICE_ACCEPT)
+  -> #4   228 bytes  type 50 (USERAUTH_REQUEST)
+  <- #5    28 bytes  type 52 (USERAUTH_SUCCESS)
+Logged in as "<you>" at +33 ms.
+Darwin arm64
+conch hangs up at +51 ms.
+# grep -E 'kex: algorithm|Accepted publickey' lab/sshd/sshd.log | tail -n 2
+debug1: kex: algorithm: curve25519-sha256 [preauth]
+Accepted publickey for <you> from 127.0.0.1 port ... ssh2: ED25519 SHA256:B+ozCE67muSD63ELGxvVaapmPQupngFq6COmaHAqi/8

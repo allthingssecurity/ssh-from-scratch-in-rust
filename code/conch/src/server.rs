@@ -38,7 +38,7 @@ use crate::random::Random;
 use crate::transport::Direction;
 use crate::userauth::USERAUTH_60;
 use crate::wire::{Reader, Writer, hex};
-use crate::{version, x25519};
+use crate::{pqkex, version};
 use std::collections::VecDeque;
 use std::fs::File;
 use std::io::{BufReader, Read, Write};
@@ -58,9 +58,12 @@ pub struct Options {
     pub authorized_keys: String,
     /// Every packet, and what Nikhil saw, on standard error.
     pub log: bool,
-    /// Dhruv's trap from chapter 3, on the server's side: K hashed as a
-    /// string instead of an mpint.
-    pub k_as: KAs,
+    /// Dhruv's traps, on the server's side: K hashed as a string for
+    /// curve25519-sha256 (chapter 3), or as an mpint for the hybrid
+    /// (chapter 14). None: each method's own rule.
+    pub k_as: Option<KAs>,
+    /// Chapter 14: offer this one key exchange instead of conch's menu.
+    pub kex: Option<String>,
     /// Stop after this many connections (for the book's scripted runs).
     pub calls: Option<usize>,
     /// Chapter 11: the folder the "sftp" subsystem serves (none: the
@@ -227,6 +230,9 @@ fn connection(stream: TcpStream, b: &TheBox) -> Result<(), String> {
         // still gets the bare key.
         menu.menus[1].insert(0, CERT_ED25519.to_string());
     }
+    if let Some(name) = &b.opts.kex {
+        menu = menu.kex_only(name);
+    }
     let i_s = menu.encode();
     let wire = packet::build(&i_s, &mut rng).map_err(e)?;
     out.write_all(&wire).map_err(e)?;
@@ -245,16 +251,14 @@ fn connection(stream: TcpStream, b: &TheBox) -> Result<(), String> {
     }
 
     // Chapter 3, the other half: the client's Q_C in, the box's reply out.
+    // Chapter 14: the same two messages carry the hybrid's shares.
     let p = packet::read(&mut inp, 0).map_err(|x| x.to_string())?;
     log.short(false, Some(1), p.wire_len(), &msg::label(p.msg_type()));
-    let q_c = init_from(&p.payload)?;
-    let mut private = [0u8; x25519::LEN];
-    rng.fill(&mut private).map_err(e)?;
-    let q_s = x25519::public_key(&private);
-    let x = x25519::shared_secret(&private, &q_c)
-        .map_err(|_| "the client's key gave a shared secret of zeros")?;
-    // RFC 8731 3.1: K is an mpint here too, on the server's side.
-    let k = kex::encode_k(&x, b.opts.k_as);
+    let q_c = pqkex::init_share(&p.payload).map_err(|x| x.to_string())?;
+    let (q_s, agreed_k) =
+        pqkex::answer(&agreed.kex, &q_c, &mut rng, b.opts.k_as)
+            .map_err(|x| format!("the client's share: {x}"))?;
+    let k = agreed_k.k;
     // Chapter 13: K_S is the certificate when the client asked for one.
     let k_s = match &b.host_cert {
         Some(blob) if agreed.host_key == CERT_ED25519 => blob.clone(),
@@ -273,22 +277,29 @@ fn connection(stream: TcpStream, b: &TheBox) -> Result<(), String> {
     .hash();
     // Chapter 4, the other half: the box signs H with its host key.
     let sig = hostkey::sign_h(&b.host.key, &h);
-    let mut w = Writer::new();
-    w.byte(msg::KEX_ECDH_REPLY)
-        .string(&k_s)
-        .string(&q_s)
-        .string(&sig);
-    let wire = packet::build(&w.finish(), &mut rng).map_err(e)?;
+    let reply = pqkex::Reply {
+        host_key: k_s,
+        q_s,
+        signature: sig,
+    };
+    let wire = packet::build(&reply.encode(), &mut rng).map_err(e)?;
     out.write_all(&wire).map_err(e)?;
     if log.on {
+        let rule = if agreed.kex == pqkex::NAME {
+            KAs::String
+        } else {
+            KAs::Mpint
+        };
+        let how = b.opts.k_as.unwrap_or(rule);
         eprintln!(
-            "  K, first byte {:02x}, hashed as {} bytes ({}); H {}...",
-            x[0],
+            "  K, first byte {:02x}, hashed as {} bytes ({}{}); H {}...",
+            agreed_k.secret[0],
             k.len(),
-            match b.opts.k_as {
+            match how {
                 KAs::Mpint => "an mpint",
-                KAs::String => "a string: Dhruv's way",
+                KAs::String => "a string",
             },
+            if how == rule { "" } else { ": Dhruv's way" },
             hex(&h[..8])
         );
         eprintln!(
@@ -354,19 +365,6 @@ fn connection(stream: TcpStream, b: &TheBox) -> Result<(), String> {
     // Chapter 6, the other half.
     login(&mut up, &mut down, &log, b, &h)?;
     sessions(up, down, &log, b)
-}
-
-/// RFC 5656 4: byte 30, string Q_C (32 bytes for curve25519-sha256).
-fn init_from(payload: &[u8]) -> Result<[u8; 32], String> {
-    let mut r = Reader::new(payload);
-    let t = r.byte("message type").map_err(|e| e.to_string())?;
-    if t != msg::KEX_ECDH_INIT {
-        return Err(format!("expected type 30, got {}", msg::label(t)));
-    }
-    let q = r.string("Q_C").map_err(|e| e.to_string())?;
-    r.end("KEX_ECDH_INIT").map_err(|e| e.to_string())?;
-    // RFC 8731 3: a key of any other length ends the exchange
-    q.try_into().map_err(|_| "Q_C is not 32 bytes".to_string())
 }
 
 /// The next packet that is not a note to pass over (RFC 4253 11.2, 11.3).

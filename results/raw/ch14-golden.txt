@@ -1,0 +1,17 @@
+# python3 code/ch14-post-quantum/byhand.py | grep golden (the golden login, again in Python)
+# macOS 27.2.1, Apple M4 Pro, rustc 1.100.1 (20ddd0171 2026-11-25), OpenSSH_10.5p1, LibreSSL 3.3.6, 2026-12-14
+§14.6 golden: Q_C 1216 bytes = ML-KEM key 1184 + X25519 32; S_REPLY 1120 = ciphertext 1088 + X25519 32
+§14.6 golden: X25519(conch's private key, the box's key) = K_CL 35c3b75bc7dc1611..., OpenSSH's second half: True
+§14.6 golden: K_PQ = 70408963d5d561d6... (taken from OpenSSH's "server kem key"), first half the same: True
+§14.6 golden: K = SHA-256(K_PQ || K_CL) = d0550f3f2cb7e8da..., as a string 36 bytes, OpenSSH's: True
+§14.6 golden: (4 + 18) + (4 + 20) + (4 + 189) + (4 + 831) + (4 + 51) + (4 + 1216) + (4 + 1120) + 36 = 3509
+§14.6 golden: H = 2f37ac32ca20a21cfb76c60cab84fea5c8bd5f3dce5c240bcfe453856e61eb68, OpenSSH's: True
+§14.6 golden: key A = 4ab22d5295889dd2..., OpenSSH's: True
+§14.6 golden: key B = 7790842703f5ca84..., OpenSSH's: True
+§14.6 golden: key C = 5d7637c994e32924..., OpenSSH's: True
+§14.6 golden: key D = 13b9285d4bc51878..., OpenSSH's: True
+§14.6 golden: key E = 3e1b869cb6a67514..., OpenSSH's: True
+§14.6 golden: key F = 57ba832b05586493..., OpenSSH's: True
+§14.7 golden: K starts d0 = 208 = 1101 0000: top bit 1
+§14.7 golden: as a string: 00 00 00 20 d0 ... (36 bytes); as an mpint: 00 00 00 21 00 d0 ... (4 + 1 + 32 = 37 bytes)
+§14.7 golden, Dhruv's way (K as an mpint): H = 2a45d2f93412aceb..., OpenSSH's: False

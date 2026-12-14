@@ -1,0 +1,21 @@
+# sh ch14-post-quantum/compare.sh
+# macOS 27.2.1, Apple M4 Pro, rustc 1.100.1 (20ddd0171 2026-11-25), OpenSSH_10.5p1, LibreSSL 3.3.6, 2026-12-14
+field                           bytes  first bytes conch and OpenSSH
+ML-KEM public key, conch's       1184  1c934826    the same
+X25519 public key, conch's         32  50a6dfd3    the same
+ML-KEM ciphertext                1088  4710db4b    the same
+X25519 public key, the box's       32  00be80e7    the same
+ML-KEM secret K_PQ                 32  160739ca    the same
+K_PQ || K_CL                       64  160739ca    the same
+K as it goes into H                36  00000020    the same
+everything hashed into H         3509  00000012    the same
+H, the exchange hash               32  e1b78c12    the same
+key A                              64  eaf70db2    the same
+key B                              64  ff98a750    the same
+key C                              64  2d555b6d    the same
+key D                              64  805d208a    the same
+key E                              64  25a21467    the same
+key F                              64  9969d342    the same
+15 of 15 fields the same
+login  1: mlkem768x25519-sha256, secret starts 60, K 36 bytes into H: H and keys A to F the same
+1 of 1 logins: conch's H and keys the same as OpenSSH's

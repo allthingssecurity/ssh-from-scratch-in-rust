@@ -1,0 +1,6 @@
+# cargo run -q --release -- kex-time
+# macOS 27.2.1, Apple M4 Pro, rustc 1.100.1 (20ddd0171 2026-11-25), OpenSSH_10.5p1, LibreSSL 3.3.6, 2026-12-14
+201 exchanges each, in one process; times in microseconds
+                            share   answer   finish      all
+curve25519-sha256              27       54       26      107   (median; all: fastest 107, slowest 197)
+mlkem768x25519-sha256         106      146      121      375   (median; all: fastest 363, slowest 500)
