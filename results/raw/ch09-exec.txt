@@ -1,0 +1,14 @@
+# ssh -v -F lab/sshd/ssh_config -o UserKnownHostsFile=lab/out/ch09/known_hosts -p 2223 lab uname -sm 2>ssh-v.txt
+# macOS 27.2.1, Apple M4 Pro, rustc 1.100.1 (20ddd0171 2026-11-25), OpenSSH_10.5p1, LibreSSL 3.3.6, 2026-12-14
+Darwin arm64
+# grep -E 'remote software|kex: |Server host key|is known|WARNING|Authenticated|Exit status' ssh-v.txt
+debug1: Remote protocol version 2.0, remote software version conch_0.9
+debug1: kex: algorithm: curve25519-sha256
+debug1: kex: host key algorithm: ssh-ed25519
+debug1: kex: server->client cipher: chacha20-poly1305@openssh.com MAC: <implicit> compression: none
+debug1: kex: client->server cipher: chacha20-poly1305@openssh.com MAC: <implicit> compression: none
+debug1: Server host key: ssh-ed25519 SHA256:y4kr/RGF3ah59EW/OTTrIxFnpxtVGbd9RIJBhNx2YLo
+debug1: Host '[127.0.0.1]:2223' is known and matches the ED25519 host key.
+** WARNING: connection is not using a post-quantum key exchange algorithm.
+Authenticated to 127.0.0.1 ([127.0.0.1]:2223) using "publickey".
+debug1: Exit status 0

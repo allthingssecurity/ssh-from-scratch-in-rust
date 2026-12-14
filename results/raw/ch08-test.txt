@@ -1,4 +1,4 @@
-# cargo test --release -p conch -- pty term screen drive
+# cargo test -q --release -p conch -- pty term screen drive
 # macOS 27.2.1, Apple M4 Pro, rustc 1.100.1 (20ddd0171 2026-11-25), OpenSSH_10.5p1, LibreSSL 3.3.6, 2026-12-14
 running 8 tests
 test chachapoly::tests::rfc8439_2_4_2_sunscreen ... ok

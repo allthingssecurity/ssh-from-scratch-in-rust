@@ -1,0 +1,18 @@
+# cargo run -q --release -- keygen -f lab/out/ch09/host_ed25519 -C sanwer-box && ssh-keygen -lf lab/out/ch09/host_ed25519.pub
+# macOS 27.2.1, Apple M4 Pro, rustc 1.100.1 (20ddd0171 2026-11-25), OpenSSH_10.5p1, LibreSSL 3.3.6, 2026-12-14
+seed: 32 bytes from the operating system (/dev/urandom)
+private key: lab/out/ch09/host_ed25519 (399 bytes, only you can read it)
+public key:  lab/out/ch09/host_ed25519.pub (92 bytes)
+The key fingerprint is SHA256:y4kr/RGF3ah59EW/OTTrIxFnpxtVGbd9RIJBhNx2YLo
+256 SHA256:y4kr/RGF3ah59EW/OTTrIxFnpxtVGbd9RIJBhNx2YLo sanwer-box (ED25519)
+# ssh-keygen -y -f lab/out/ch09/host_ed25519 (the public key, from the private file)
+ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIBFiWDzVuS6qniB2U2UdYV93oWV344mrjpkelKL0tISa sanwer-box
+# cat lab/out/ch09/host_ed25519.pub
+ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIBFiWDzVuS6qniB2U2UdYV93oWV344mrjpkelKL0tISa sanwer-box
+# wc -c lab/out/ch09/host_ed25519 lab/out/ch09/host_ed25519.pub
+399 lab/out/ch09/host_ed25519
+92 lab/out/ch09/host_ed25519.pub
+491 total
+# ls -l lab/out/ch09/host_ed25519 lab/out/ch09/host_ed25519.pub | cut -c 1-10
+-rw-------
+-rw-r--r--

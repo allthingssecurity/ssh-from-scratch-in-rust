@@ -135,3 +135,17 @@ pub mod screen;
 /// Chapter 8: `conch drive`: a person at a terminal, played by a
 /// program, to record the book's terminal sessions.
 pub mod drive;
+
+/// Chapter 9: making a host key from the OS's random numbers, in
+/// OpenSSH's file formats, and Dhruv's weak way (Debian, 2008).
+pub mod keygen;
+
+/// Chapter 9: the box's side of authorized_keys.
+pub mod authorized;
+
+/// Chapter 9: the account the server runs as, and its login shell on a
+/// new pseudo-terminal (openpty, fork, execve). Allowed `unsafe`.
+pub mod pty_session;
+
+/// Chapter 9: `conch server`, the box's half of chapters 1 to 8.
+pub mod server;

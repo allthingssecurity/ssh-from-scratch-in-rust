@@ -136,6 +136,40 @@ pub fn modes(t: &libc::termios) -> Vec<Mode> {
     m
 }
 
+/// Chapter 9, the other way: the box sets its pty from the modes the
+/// client sent, with the same tables. Speeds are left as they are (a
+/// pty has no line speed). Returns how many modes it set.
+pub fn apply(t: &mut libc::termios, modes: &[Mode]) -> usize {
+    let mut set = 0;
+    let flip = |flags: &mut libc::tcflag_t, bit: libc::tcflag_t, on: u32| {
+        if on != 0 {
+            *flags |= bit
+        } else {
+            *flags &= !bit
+        }
+    };
+    for &(op, value) in modes {
+        if let Some((_, i)) = KEYS.iter().find(|(o, _)| *o == op) {
+            // RFC 4254 8: "255 if none"
+            t.c_cc[*i] = if value == 255 {
+                libc::_POSIX_VDISABLE
+            } else {
+                value as libc::cc_t
+            };
+        } else if let Some((_, bit)) = INPUT.iter().find(|(o, _)| *o == op) {
+            flip(&mut t.c_iflag, *bit, value);
+        } else if let Some((_, bit)) = LOCAL.iter().find(|(o, _)| *o == op) {
+            flip(&mut t.c_lflag, *bit, value);
+        } else if let Some((_, bit)) = OUTPUT.iter().find(|(o, _)| *o == op) {
+            flip(&mut t.c_oflag, *bit, value);
+        } else {
+            continue;
+        }
+        set += 1;
+    }
+    set
+}
+
 /// macOS stores the speed as bits per second; Linux as a code.
 #[cfg(not(target_os = "linux"))]
 fn baud(s: libc::speed_t) -> u32 {

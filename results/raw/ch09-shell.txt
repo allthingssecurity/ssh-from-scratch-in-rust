@@ -1,0 +1,29 @@
+# cargo run -q --release -- drive --size 64x12 --keys ch09-server/keys/shell.keys --stderr ssh-tt.txt -- ssh -tt -F lab/sshd/ssh_config -o UserKnownHostsFile=lab/out/ch09/known_hosts -p 2223 lab
+# macOS 27.2.1, Apple M4 Pro, rustc 1.100.1 (20ddd0171 2026-11-25), OpenSSH_10.5p1, LibreSSL 3.3.6, 2026-12-14
+drive: ssh -tt -F lab/sshd/ssh_config -o UserKnownHostsFile=lab/out/ch09/known_hosts -p 2223 lab in a 64 × 12 terminal, TERM=xterm-256color
+> type "PS1='sanwer$ '\r" (15 bytes: 50 53 31 3d 27 73 61 6e 77 65 72 24 20 27 0d)
+> type "clear\r" (6 bytes: 63 6c 65 61 72 0d)
+> type "echo $0; tty; stty size; id -u\r" (31 bytes: 65 63 68 6f 20 24 30 3b 20 74 74 79 3b 20 73 74 74 79 20 73 69 7a 65 3b 20 69 64 20 2d 75 0d)
+screen "the box's shell, from inside", 64 × 12:
++----------------------------------------------------------------+
+|sanwer$ echo $0; tty; stty size; id -u                          |
+|-zsh                                                            |
+|/dev/ttys016                                                    |
+|12 64                                                           |
+|501                                                             |
+|sanwer$                                                         |
+|                                                                |
+|                                                                |
+|                                                                |
+|                                                                |
+|                                                                |
+|                                                                |
++----------------------------------------------------------------+
+> type "exit\r" (5 bytes: 65 78 69 74 0d)
+the program ended: exit status 0
+the terminal after it: echo on, line editing (icanon) on, Ctrl-C as a signal (isig) on, output processing (opost) on
+# cat ssh-tt.txt (ssh's standard error)
+** WARNING: connection is not using a post-quantum key exchange algorithm.
+** This session may be vulnerable to "store now, decrypt later" attacks.
+** The server may need to be upgraded. See https://openssh.com/pq.html
+Connection to 127.0.0.1 closed.

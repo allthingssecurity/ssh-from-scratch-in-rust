@@ -1,0 +1,165 @@
+# the log conch-server wrote in that run (server.log)
+# macOS 27.2.1, Apple M4 Pro, rustc 1.100.1 (20ddd0171 2026-11-25), OpenSSH_10.5p1, LibreSSL 3.3.6, 2026-12-14
+conch-server 0.9.0: the Sanwer box, listening on 127.0.0.1:..., as <you> (uid 501, shell /bin/zsh)
+host key SHA256:y4kr/RGF3ah59EW/OTTrIxFnpxtVGbd9RIJBhNx2YLo (lab/out/ch09/host_ed25519)
+authorized_keys: 2 key(s) for <you> (lab/out/ch09/authorized_keys)
+Connection from 127.0.0.1 port ... on 127.0.0.1 port ...
+(-> the box sends, <- the box receives)
+  ->       19 bytes  version line SSH-2.0-conch_0.9
+  <-       22 bytes  version line SSH-2.0-OpenSSH_10.5
+  -> #0   168 bytes  type 20 (KEXINIT)
+  <- #0  1672 bytes  type 20 (KEXINIT)
+  agreed: curve25519-sha256, ssh-ed25519, chacha20-poly1305@openssh.com
+  <- #1    48 bytes  type 30 (KEX_ECDH_INIT)
+  K, first byte fe, hashed as 37 bytes (an mpint); H 93 8d 0f 45 9d bf d7 36...
+  H signed with the host key SHA256:y4kr/RGF3ah59EW/OTTrIxFnpxtVGbd9RIJBhNx2YLo
+  -> #1   192 bytes  type 31 (KEX_ECDH_REPLY)
+  -> #2    16 bytes  type 21 (NEWKEYS)
+  <- #2    16 bytes  type 21 (NEWKEYS)
+  <- #3    44 bytes  type 5 (SERVICE_REQUEST) "ssh-userauth"
+  -> #3    44 bytes  type 6 (SERVICE_ACCEPT)
+  <- #4    68 bytes  type 50 (USERAUTH_REQUEST): "<you>", "none"
+  -> #4    44 bytes  type 51 (USERAUTH_FAILURE): publickey (the only method here)
+  <- #5   140 bytes  type 50 (USERAUTH_REQUEST): "<you>", "publickey", no signature: may this key log in?
+  -> #5   100 bytes  type 60 (USERAUTH_PK_OK): yes, line 1 of authorized_keys
+  <- #6   228 bytes  type 50 (USERAUTH_REQUEST): "<you>", "publickey", signed
+Accepted publickey for <you> from 127.0.0.1 port ... ssh-ed25519 SHA256:we4bEKUrS3ozTc6Fco9Zkh2HMJXZo8aSnFN2jYTTMZA
+  -> #6    28 bytes  type 52 (USERAUTH_SUCCESS)
+<- type 90 (CHANNEL_OPEN): "session", Kavya's channel 0, window 1048576, max packet 16384
+   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 52 bytes, sealed, packet 7, at +4 ms
+-> type 91 (CHANNEL_OPEN_CONFIRMATION): Kavya's channel 0 is the box's channel 0, window 2097152, max packet 32768
+   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 44 bytes, sealed, packet 7, at +4 ms
+<- type 98 (CHANNEL_REQUEST): the box's channel 0, "pty-req", want reply yes, TERM xterm-256color, 64 × 12, 51 modes in 256 bytes
+   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 340 bytes, sealed, packet 8, at +5 ms
+-> type 99 (CHANNEL_SUCCESS): Kavya's channel 0: yes
+   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 36 bytes, sealed, packet 8, at +5 ms
+<- type 98 (CHANNEL_REQUEST): the box's channel 0, "shell", want reply yes
+   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 44 bytes, sealed, packet 9, at +5 ms
+Starting session: -zsh on /dev/ttys016 for <you>
+-> type 99 (CHANNEL_SUCCESS): Kavya's channel 0: yes
+   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 36 bytes, sealed, packet 9, at +6 ms
+-> type 94 (CHANNEL_DATA): Kavya's channel 0, 88 bytes
+   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 124 bytes, sealed, packet 10, at +733 ms
+-> type 94 (CHANNEL_DATA): Kavya's channel 0, 44 bytes
+   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 84 bytes, sealed, packet 11, at +734 ms
+-> type 94 (CHANNEL_DATA): Kavya's channel 0, 8 bytes
+   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 44 bytes, sealed, packet 12, at +734 ms
+<- type 94 (CHANNEL_DATA): the box's channel 0, 15 bytes
+   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 52 bytes, sealed, packet 10, at +1493 ms
+-> type 94 (CHANNEL_DATA): Kavya's channel 0, 1 bytes
+   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 36 bytes, sealed, packet 13, at +1494 ms
+-> type 94 (CHANNEL_DATA): Kavya's channel 0, 3 bytes
+   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 44 bytes, sealed, packet 14, at +1494 ms
+-> type 94 (CHANNEL_DATA): Kavya's channel 0, 2 bytes
+   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 36 bytes, sealed, packet 15, at +1494 ms
+-> type 94 (CHANNEL_DATA): Kavya's channel 0, 1 bytes
+   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 36 bytes, sealed, packet 16, at +1494 ms
+-> type 94 (CHANNEL_DATA): Kavya's channel 0, 1 bytes
+   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 36 bytes, sealed, packet 17, at +1494 ms
+-> type 94 (CHANNEL_DATA): Kavya's channel 0, 2 bytes
+   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 36 bytes, sealed, packet 18, at +1494 ms
+-> type 94 (CHANNEL_DATA): Kavya's channel 0, 2 bytes
+   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 36 bytes, sealed, packet 19, at +1494 ms
+-> type 94 (CHANNEL_DATA): Kavya's channel 0, 2 bytes
+   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 36 bytes, sealed, packet 20, at +1494 ms
+-> type 94 (CHANNEL_DATA): Kavya's channel 0, 2 bytes
+   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 36 bytes, sealed, packet 21, at +1494 ms
+-> type 94 (CHANNEL_DATA): Kavya's channel 0, 11 bytes
+   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 52 bytes, sealed, packet 22, at +1494 ms
+-> type 94 (CHANNEL_DATA): Kavya's channel 0, 88 bytes
+   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 124 bytes, sealed, packet 23, at +1494 ms
+-> type 94 (CHANNEL_DATA): Kavya's channel 0, 29 bytes
+   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 68 bytes, sealed, packet 24, at +1494 ms
+-> type 94 (CHANNEL_DATA): Kavya's channel 0, 8 bytes
+   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 44 bytes, sealed, packet 25, at +1495 ms
+<- type 94 (CHANNEL_DATA): the box's channel 0, 37 bytes
+   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 76 bytes, sealed, packet 11, at +1519 ms
+-> type 94 (CHANNEL_DATA): Kavya's channel 0, 1 bytes
+   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 36 bytes, sealed, packet 26, at +1519 ms
+-> type 94 (CHANNEL_DATA): Kavya's channel 0, 3 bytes
+   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 44 bytes, sealed, packet 27, at +1519 ms
+-> type 94 (CHANNEL_DATA): Kavya's channel 0, 1 bytes
+   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 36 bytes, sealed, packet 28, at +1519 ms
+-> type 94 (CHANNEL_DATA): Kavya's channel 0, 1 bytes
+   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 36 bytes, sealed, packet 29, at +1519 ms
+-> type 94 (CHANNEL_DATA): Kavya's channel 0, 9 bytes
+   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 44 bytes, sealed, packet 30, at +1519 ms
+-> type 94 (CHANNEL_DATA): Kavya's channel 0, 3 bytes
+   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 44 bytes, sealed, packet 31, at +1519 ms
+-> type 94 (CHANNEL_DATA): Kavya's channel 0, 11 bytes
+   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 52 bytes, sealed, packet 32, at +1525 ms
+-> type 94 (CHANNEL_DATA): Kavya's channel 0, 88 bytes
+   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 124 bytes, sealed, packet 33, at +1525 ms
+-> type 94 (CHANNEL_DATA): Kavya's channel 0, 29 bytes
+   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 68 bytes, sealed, packet 34, at +1525 ms
+-> type 94 (CHANNEL_DATA): Kavya's channel 0, 8 bytes
+   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 44 bytes, sealed, packet 35, at +1525 ms
+-> type 94 (CHANNEL_DATA): Kavya's channel 0, 1 bytes
+   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 36 bytes, sealed, packet 36, at +1526 ms
+-> type 94 (CHANNEL_DATA): Kavya's channel 0, 3 bytes
+   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 44 bytes, sealed, packet 37, at +1526 ms
+-> type 94 (CHANNEL_DATA): Kavya's channel 0, 6 bytes
+   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 44 bytes, sealed, packet 38, at +1526 ms
+-> type 94 (CHANNEL_DATA): Kavya's channel 0, 3 bytes
+   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 44 bytes, sealed, packet 39, at +1526 ms
+-> type 94 (CHANNEL_DATA): Kavya's channel 0, 1 bytes
+   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 36 bytes, sealed, packet 40, at +1526 ms
+-> type 94 (CHANNEL_DATA): Kavya's channel 0, 4 bytes
+   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 44 bytes, sealed, packet 41, at +1526 ms
+-> type 94 (CHANNEL_DATA): Kavya's channel 0, 2 bytes
+   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 36 bytes, sealed, packet 42, at +1526 ms
+-> type 94 (CHANNEL_DATA): Kavya's channel 0, 2 bytes
+   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 36 bytes, sealed, packet 43, at +1526 ms
+-> type 94 (CHANNEL_DATA): Kavya's channel 0, 2 bytes
+   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 36 bytes, sealed, packet 44, at +1526 ms
+-> type 94 (CHANNEL_DATA): Kavya's channel 0, 2 bytes
+   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 36 bytes, sealed, packet 45, at +1526 ms
+-> type 94 (CHANNEL_DATA): Kavya's channel 0, 1 bytes
+   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 36 bytes, sealed, packet 46, at +1526 ms
+-> type 94 (CHANNEL_DATA): Kavya's channel 0, 1 bytes
+   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 36 bytes, sealed, packet 47, at +1526 ms
+-> type 94 (CHANNEL_DATA): Kavya's channel 0, 1 bytes
+   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 36 bytes, sealed, packet 48, at +1527 ms
+-> type 94 (CHANNEL_DATA): Kavya's channel 0, 1 bytes
+   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 36 bytes, sealed, packet 49, at +1527 ms
+-> type 94 (CHANNEL_DATA): Kavya's channel 0, 2 bytes
+   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 36 bytes, sealed, packet 50, at +1527 ms
+-> type 94 (CHANNEL_DATA): Kavya's channel 0, 8 bytes
+   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 44 bytes, sealed, packet 51, at +1527 ms
+-> type 94 (CHANNEL_DATA): Kavya's channel 0, 3 bytes
+   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 44 bytes, sealed, packet 52, at +1527 ms
+-> type 94 (CHANNEL_DATA): Kavya's channel 0, 6 bytes
+   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 44 bytes, sealed, packet 53, at +1527 ms
+-> type 94 (CHANNEL_DATA): Kavya's channel 0, 14 bytes
+   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 52 bytes, sealed, packet 54, at +1530 ms
+-> type 94 (CHANNEL_DATA): Kavya's channel 0, 7 bytes
+   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 44 bytes, sealed, packet 55, at +1533 ms
+-> type 94 (CHANNEL_DATA): Kavya's channel 0, 5 bytes
+   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 44 bytes, sealed, packet 56, at +1536 ms
+-> type 94 (CHANNEL_DATA): Kavya's channel 0, 88 bytes
+   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 124 bytes, sealed, packet 57, at +1537 ms
+-> type 94 (CHANNEL_DATA): Kavya's channel 0, 29 bytes
+   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 68 bytes, sealed, packet 58, at +1537 ms
+-> type 94 (CHANNEL_DATA): Kavya's channel 0, 8 bytes
+   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 44 bytes, sealed, packet 59, at +1537 ms
+<- type 94 (CHANNEL_DATA): the box's channel 0, 5 bytes
+   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 44 bytes, sealed, packet 12, at +2396 ms
+-> type 94 (CHANNEL_DATA): Kavya's channel 0, 1 bytes
+   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 36 bytes, sealed, packet 60, at +2396 ms
+-> type 94 (CHANNEL_DATA): Kavya's channel 0, 3 bytes
+   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 44 bytes, sealed, packet 61, at +2396 ms
+-> type 94 (CHANNEL_DATA): Kavya's channel 0, 2 bytes
+   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 36 bytes, sealed, packet 62, at +2396 ms
+-> type 94 (CHANNEL_DATA): Kavya's channel 0, 11 bytes
+   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 52 bytes, sealed, packet 63, at +2396 ms
+-> type 96 (CHANNEL_EOF): Kavya's channel 0
+   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 36 bytes, sealed, packet 64, at +2407 ms
+-> type 98 (CHANNEL_REQUEST): Kavya's channel 0, "exit-status", want reply no, status 0
+   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 52 bytes, sealed, packet 65, at +2407 ms
+-> type 97 (CHANNEL_CLOSE): Kavya's channel 0
+   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 36 bytes, sealed, packet 66, at +2407 ms
+<- type 97 (CHANNEL_CLOSE): the box's channel 0
+   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 36 bytes, sealed, packet 13, at +2408 ms
+<- type 1 (DISCONNECT): reason 11, "disconnected by user"
+   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 60 bytes, sealed, packet 14, at +2408 ms
+the box closes the connection at +2408 ms

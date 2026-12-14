@@ -1,0 +1,47 @@
+# the log conch-server wrote in that run (server.log)
+# macOS 27.2.1, Apple M4 Pro, rustc 1.100.1 (20ddd0171 2026-11-25), OpenSSH_10.5p1, LibreSSL 3.3.6, 2026-12-14
+conch-server 0.9.0: the Sanwer box, listening on 127.0.0.1:..., as <you> (uid 501, shell /bin/zsh)
+host key SHA256:y4kr/RGF3ah59EW/OTTrIxFnpxtVGbd9RIJBhNx2YLo (lab/out/ch09/host_ed25519)
+authorized_keys: 2 key(s) for <you> (lab/out/ch09/authorized_keys)
+Connection from 127.0.0.1 port ... on 127.0.0.1 port ...
+(-> the box sends, <- the box receives)
+  ->       19 bytes  version line SSH-2.0-conch_0.9
+  <-       19 bytes  version line SSH-2.0-conch_0.9
+  -> #0   168 bytes  type 20 (KEXINIT)
+  <- #0   176 bytes  type 20 (KEXINIT)
+  agreed: curve25519-sha256, ssh-ed25519, chacha20-poly1305@openssh.com
+  <- #1    48 bytes  type 30 (KEX_ECDH_INIT)
+  K, first byte 84, hashed as 37 bytes (an mpint); H ad 47 b5 52 23 a0 a4 10...
+  H signed with the host key SHA256:y4kr/RGF3ah59EW/OTTrIxFnpxtVGbd9RIJBhNx2YLo
+  -> #1   192 bytes  type 31 (KEX_ECDH_REPLY)
+  -> #2    16 bytes  type 21 (NEWKEYS)
+  <- #2    16 bytes  type 21 (NEWKEYS)
+  <- #3    44 bytes  type 5 (SERVICE_REQUEST) "ssh-userauth"
+  -> #3    44 bytes  type 6 (SERVICE_ACCEPT)
+  <- #4   228 bytes  type 50 (USERAUTH_REQUEST): "<you>", "publickey", signed
+Accepted publickey for <you> from 127.0.0.1 port ... ssh-ed25519 SHA256:awT8F3nMh9qUIHSfw/77yZcniAaUCaiTagxfIUe2CoE
+  -> #4    28 bytes  type 52 (USERAUTH_SUCCESS)
+<- type 90 (CHANNEL_OPEN): "session", Kavya's channel 0, window 2097152, max packet 32768
+   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 52 bytes, sealed, packet 5, at +2 ms
+-> type 91 (CHANNEL_OPEN_CONFIRMATION): Kavya's channel 0 is the box's channel 0, window 2097152, max packet 32768
+   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 44 bytes, sealed, packet 5, at +2 ms
+<- type 98 (CHANNEL_REQUEST): the box's channel 0, "exec", want reply yes, "cat <code folder>/ch01-what-nikhil-sees/sanwer/ledger-2026-12-14.csv"
+   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 140 bytes, sealed, packet 6, at +2 ms
+Starting session: command "cat <code folder>/ch01-what-nikhil-sees/sanwer/ledger-2026-12-14.csv" for <you>
+-> type 99 (CHANNEL_SUCCESS): Kavya's channel 0: yes
+   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 36 bytes, sealed, packet 6, at +3 ms
+<- type 96 (CHANNEL_EOF): the box's channel 0
+   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 36 bytes, sealed, packet 7, at +3 ms
+-> type 94 (CHANNEL_DATA): Kavya's channel 0, 1832 bytes
+   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 1868 bytes, sealed, packet 7, at +9 ms
+-> type 96 (CHANNEL_EOF): Kavya's channel 0
+   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 36 bytes, sealed, packet 8, at +9 ms
+-> type 98 (CHANNEL_REQUEST): Kavya's channel 0, "exit-status", want reply no, status 0
+   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 52 bytes, sealed, packet 9, at +9 ms
+-> type 97 (CHANNEL_CLOSE): Kavya's channel 0
+   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 36 bytes, sealed, packet 10, at +9 ms
+<- type 97 (CHANNEL_CLOSE): the box's channel 0
+   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 36 bytes, sealed, packet 8, at +9 ms
+<- type 1 (DISCONNECT): reason 11, "done"
+   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 44 bytes, sealed, packet 9, at +9 ms
+the box closes the connection at +10 ms

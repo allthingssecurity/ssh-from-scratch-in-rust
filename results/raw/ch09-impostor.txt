@@ -1,0 +1,7 @@
+# ssh -v -F lab/sshd/ssh_config -o UserKnownHostsFile=lab/out/ch09/known_hosts_dhruv -p 2223 lab uname -sm (conch-server started with --host-key lab/out/ch09/found)
+# macOS 27.2.1, Apple M4 Pro, rustc 1.100.1 (20ddd0171 2026-11-25), OpenSSH_10.5p1, LibreSSL 3.3.6, 2026-12-14
+Darwin arm64
+# ssh -v said (grep):
+debug1: Server host key: ssh-ed25519 SHA256:7TXLE9rwqho13jhKe7Xuf533G4ayOtr2eBvY39SZEFk
+debug1: Host '[127.0.0.1]:2223' is known and matches the ED25519 host key.
+Authenticated to 127.0.0.1 ([127.0.0.1]:2223) using "publickey".

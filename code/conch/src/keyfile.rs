@@ -24,7 +24,7 @@
 use crate::base64;
 use crate::ed25519::{self, SigningKey};
 use crate::hostkey::{ED25519, HostKey};
-use crate::wire::{Reader, WireError};
+use crate::wire::{Reader, WireError, Writer};
 use std::fmt;
 
 /// sshkey.c writes `sizeof(AUTH_MAGIC)` bytes: 14 letters and the NUL.
@@ -205,6 +205,51 @@ pub fn load(path: &str) -> Result<(KeyFile, UserKey), String> {
     Ok((file, key))
 }
 
+/// Chapter 9: the other way round, a key file as `ssh-keygen -N ''`
+/// writes it, from the 32-byte seed. `checkint` is any number; OpenSSH
+/// uses a random one, so that a passphrase check has something to find.
+pub fn encode(
+    seed: &[u8; ed25519::LEN],
+    comment: &str,
+    checkint: u32,
+) -> String {
+    let key = SigningKey::from_seed(seed);
+    let blob = HostKey(key.public()).blob();
+    let mut sk = seed.to_vec();
+    sk.extend_from_slice(&key.public());
+    let mut p = Writer::new();
+    p.uint32(checkint).uint32(checkint);
+    p.string(ED25519.as_bytes())
+        .string(&key.public())
+        .string(&sk);
+    p.string(comment.as_bytes());
+    let mut private = p.finish();
+    // PROTOCOL.key: padded with 1, 2, 3, ... to a multiple of 8
+    let mut i = 1;
+    while !private.len().is_multiple_of(8) {
+        private.push(i);
+        i += 1;
+    }
+    let mut w = Writer::new();
+    w.bytes(MAGIC).string(b"none").string(b"none").string(b"");
+    w.uint32(1).string(&blob).string(&private);
+    let text = base64::encode(&w.finish(), true);
+    // ssh-keygen writes 70 letters a line
+    let mut out = format!("{BEGIN}\n");
+    for line in text.as_bytes().chunks(70) {
+        out.push_str(std::str::from_utf8(line).expect("base64 is ASCII"));
+        out.push('\n');
+    }
+    out.push_str(END);
+    out.push('\n');
+    out
+}
+
+/// The `.pub` file's one line: key type, the blob in base64, comment.
+pub fn public_line(key: &HostKey, comment: &str) -> String {
+    format!("{} {comment}\n", key.known_hosts_words())
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -284,5 +329,16 @@ ifeYFVYmpGQdS44NTWOLt23/TaYrLq2WljpXo=
             .unwrap();
         let sig = k.key.sign(b"Sanwer");
         assert!(ed25519::verify(&k.public.0, b"Sanwer", &sig).is_ok());
+    }
+    // conch writes the file ssh-keygen wrote, given the same seed,
+    // comment and checkint.
+    #[test]
+    fn writes_ssh_keygen_file() {
+        let f = KeyFile::decode(&unarmor(PLAIN).unwrap()).unwrap();
+        let k = f.open().unwrap();
+        let seed: [u8; 32] = f.private[8 + 4 + 11 + 4 + 32 + 4..][..32]
+            .try_into()
+            .unwrap();
+        assert_eq!(encode(&seed, &k.comment, k.checkint), PLAIN);
     }
 }

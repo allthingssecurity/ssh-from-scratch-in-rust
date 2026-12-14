@@ -1,0 +1,15 @@
+# cargo run -q --release -- keygen -f lab/out/ch09/dhruv_host --weak-pid 23517 -C sanwer-box
+# macOS 27.2.1, Apple M4 Pro, rustc 1.100.1 (20ddd0171 2026-11-25), OpenSSH_10.5p1, LibreSSL 3.3.6, 2026-12-14
+seed: Dhruv's way: 32 bytes from a generator started at process id 23517
+private key: lab/out/ch09/dhruv_host (399 bytes, only you can read it)
+public key:  lab/out/ch09/dhruv_host.pub (92 bytes)
+The key fingerprint is SHA256:7TXLE9rwqho13jhKe7Xuf533G4ayOtr2eBvY39SZEFk
+# cargo run -q --release -- keysearch lab/out/ch09/dhruv_host.pub --save lab/out/ch09/found
+looking for SHA256:7TXLE9rwqho13jhKe7Xuf533G4ayOtr2eBvY39SZEFk
+found it: process id 23517, after 23517 keys, in 2359 ms
+its private key's seed: cd 5c ae 28 23 4c 27 d8...
+the private key, rebuilt: lab/out/ch09/found (and lab/out/ch09/found.pub)
+keys tried per second: 9969
+# ssh-keygen -y -f lab/out/ch09/found; cut -d ' ' -f 2 lab/out/ch09/dhruv_host.pub
+ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIFQfq3RomX+7IbKa+WOW1BAyy5SI+U3qXhVBchNPAjWH found by Nikhil
+AAAAC3NzaC1lZDI1NTE5AAAAIFQfq3RomX+7IbKa+WOW1BAyy5SI+U3qXhVBchNPAjWH

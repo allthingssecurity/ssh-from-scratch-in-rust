@@ -1,0 +1,60 @@
+# python3 code/ch09-server/byhand.py --answers (Python 3.15.2)
+# macOS 27.2.1, Apple M4 Pro, rustc 1.100.1 (20ddd0171 2026-11-25), OpenSSH_10.5p1, LibreSSL 3.3.6, 2026-12-14
+§9.2 version line: 17 letters + CR LF = 19 bytes
+§9.2 the box's KEXINIT is chapter 2's: 168 bytes; Kavya's has ",ext-info-c" (11 bytes) more: 176
+§9.2 in clear from the box before the reply: 19 + 168 = 187 bytes
+§9.3 public key blob: (4 + 11) + (4 + 32) = 51 bytes
+§9.3 private part: 4 + 4 + (4 + 11) + (4 + 32) + (4 + 64) + (4 + 10) = 141, padding 3 (1, 2, 3) to 144 = 18 × 8
+§9.3 the whole: 15 + (4 + 4) + (4 + 4) + (4 + 0) + 4 + (4 + 51) + (4 + 144) = 242 bytes
+§9.3 base64: 242 = 80 × 3 + 2, so 81 groups of 4 letters = 324 letters
+§9.3 lines: 324 = 4 × 70 + 44, so 5 lines; 324 + 5 line ends = 329 bytes
+§9.3 BEGIN line 35 + 1 = 36; END line 33 + 1 = 34
+§9.3 host_ed25519: 36 + 329 + 34 = 399 bytes
+§9.3 the public key blob in base64: 51 = 17 × 3, so 17 groups of 4 = 68 letters
+§9.3 host_ed25519.pub: 12 + 68 + 1 + 10 + 1 = 92 bytes
+§9.4 process ids 1 to 32,767: 32,767 seeds, so 32,767 keys per architecture
+§9.4 at 9,969 keys a second: 32,767 / 9,969 = 3.3 s for all of them
+§9.4 the search's last line: 23,517 keys in 2,359 ms, 23,517 / 2.359 = 9,969 keys a second
+§9.4 pid 23,517: 23,517 / 9,969 = 2.4 s
+§9.4 on average half the list: 16,384 keys, 1.6 s
+§9.4 32 bytes from the OS: 2^256 = 1.16e+77 seeds, a number with 78 digits
+§9.4 a year: 365.25 × 24 × 3,600 = 31,557,600 seconds; at 9,969 keys a second, 3.15e+11 keys a year
+§9.4 2^256 / 3.15e+11 = 3.7e+65 years: a 37 followed by 64 zeros
+§9.5 signature blob: (4 + 11) + (4 + 64) = 83 bytes
+§9.5 KEX_ECDH_REPLY: 1 + (4 + 51) + (4 + 32) + (4 + 83) = 179 bytes of payload
+§9.5 4 + 1 + 179 = 184, padding 8: 192 bytes on the wire
+§9.5 184 = 23 × 8 already, but the padding must be at least 4: a whole 8 more, 192
+§9.5 login 2's first byte e4: 14 × 16 + 4 = 228, 128 or more: as an mpint 4 + 1 + 32 = 37 bytes
+§9.5 login 1's first byte 3d: 3 × 16 + 13 = 61, below 128: as an mpint 4 + 32 = 36 bytes
+§9.5 in hex, 128 is 80: a byte is 128 or more when its first hex digit is 8, 9 or a to f
+§9.5 K as a string: always 4 + 32 = 36 bytes
+§9.5 first bytes 128 to 255: 256 − 128 = 128 of the 256, half; in 20 logins, about 20 / 2 = 10 fail
+§9.5 first byte 128 to 255: 128 of 256 values = 0.50; first byte 0 (the mpint drops it): 1 of 256; together 0.504
+§9.5 in 20 logins, about 20 × 129 / 256 = 10.1 fail
+§9.7 SERVICE_ACCEPT: 1 + (4 + 12) = 17 bytes of payload
+§9.7 SERVICE_ACCEPT sealed: 1 + 17 = 18, padding 6, packet_length 24; 4 + 24 + 16 = 44 bytes on the wire
+§9.7 USERAUTH_FAILURE "publickey": 1 + (4 + 9) + 1 = 15 bytes of payload
+§9.7 USERAUTH_FAILURE sealed: 1 + 15 = 16, padding 8, packet_length 24; 4 + 24 + 16 = 44 bytes on the wire
+§9.7 USERAUTH_PK_OK: 1 + (4 + 11) + (4 + 51) = 71 bytes of payload
+§9.7 USERAUTH_PK_OK sealed: 1 + 71 = 72, padding 8, packet_length 80; 4 + 80 + 16 = 100 bytes on the wire
+§9.7 PK_OK against FAILURE: 100 − 44 = 56 bytes more
+§9.7 USERAUTH_SUCCESS sealed: 1 + 1 = 2, padding 6, packet_length 8; 4 + 8 + 16 = 28 bytes on the wire
+§9.8 OpenSSH's window with a terminal: 2,097,152 / 2 = 1,048,576; largest packet 32,768 / 2 = 16,384
+§9.8 OpenSSH's modes: 51 × 5 + 1 = 256 bytes; conch's: 49 × 5 + 1 = 246
+§9.8 OpenSSH's pty-req: 1 + 4 + (4 + 7) + 1 + (4 + 14) + 4 × 4 + (4 + 256) = 311 bytes of payload
+§9.8 pty-req sealed: 1 + 311 = 312, padding 8, packet_length 320; 4 + 320 + 16 = 340 bytes on the wire
+§9.8 OpenSSH's 2 extra modes: 2 × 5 = 10 bytes; conch's pty-req: 311 − 10 = 301 bytes of payload
+§9.8 conch's pty-req sealed: 1 + 301 = 302, padding 10, packet_length 312; 4 + 312 + 16 = 332 bytes on the wire
+§9.8 "shell": 1 + 4 + (4 + 5) + 1 = 15 bytes of payload
+§9.8 shell sealed: 1 + 15 = 16, padding 8, packet_length 24; 4 + 24 + 16 = 44 bytes on the wire
+§9.9 OPEN_CONFIRMATION (1 + 4 + 4 + 4 + 4) sealed: 1 + 17 = 18, padding 6, packet_length 24; 4 + 24 + 16 = 44 bytes on the wire
+§9.9 WINDOW_ADJUST (1 + 4 + 4) sealed: 1 + 9 = 10, padding 6, packet_length 16; 4 + 16 + 16 = 36 bytes on the wire
+§9.9 OpenSSH: window 0, then an adjust: 44 + 36 = 80; conch-server: 44, 36 fewer
+§9.9 the ledger in one CHANNEL_DATA: 1 + 4 + (4 + 1,832) = 1,841 bytes of payload
+§9.9 CHANNEL_DATA sealed: 1 + 1841 = 1842, padding 6, packet_length 1848; 4 + 1848 + 16 = 1868 bytes on the wire
+§9.10 on by default "almost 15 years" before 7.5 (2017): 2017 − 15 = 2002
+§9.10 7.5 (2017-03-20) to 9.8 (2024-07-01) to 10.0 (2025-04-09)
+-- answers --
+§9.11 1. private part 142, padding 2 to 144; whole 242 bytes; file 36 + 329 + 34 = 399 bytes (as for sanwer-box); .pub 12 + 68 + 1 + 11 + 1 = 93 bytes
+§9.11 2. 4,194,304 / 9,969 = 421 s, about 7 minutes
+§9.11 3. 50 × 129 / 256 = 25.2, about 25 of 50

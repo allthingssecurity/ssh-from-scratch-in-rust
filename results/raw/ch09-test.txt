@@ -1,0 +1,13 @@
+# cargo test -q --release -p conch -- keygen authorized keyfile
+# macOS 27.2.1, Apple M4 Pro, rustc 1.100.1 (20ddd0171 2026-11-25), OpenSSH_10.5p1, LibreSSL 3.3.6, 2026-12-14
+running 9 tests
+test authorized::tests::authorized_lines ... ok
+test keyfile::tests::one_changed_byte_refused ... ok
+test keyfile::tests::opens_ssh_keygen_file ... ok
+test keyfile::tests::passphrase_refused ... ok
+test keyfile::tests::signs_like_the_key ... ok
+test keyfile::tests::writes_ssh_keygen_file ... ok
+test keygen::tests::keygen_file_opens ... ok
+test keygen::tests::keygen_search_finds_small_pid ... ok
+test keygen::tests::keygen_weak_repeats ... ok
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 104 filtered out; finished in 0.01s

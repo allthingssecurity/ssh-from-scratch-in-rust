@@ -1,0 +1,11 @@
+# 9.8: the Mac's ssh -tt, a shell on conch-server's pty
+sleep 1500
+type PS1='sanwer$ '\r
+expect sanwer$
+type clear\r
+expect sanwer$
+type echo $0; tty; stty size; id -u\r
+sleep 800
+show the box's shell, from inside
+type exit\r
+exit

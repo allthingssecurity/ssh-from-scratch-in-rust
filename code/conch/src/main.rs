@@ -13,6 +13,10 @@
 //! Chapter 8 adds a terminal: `conch exec -t` (and `conch exec` with no
 //! command, for the shell), and `conch drive`, which plays the person
 //! at the keyboard for the book's recorded sessions.
+//! Chapter 9 adds the box's side: `conch keygen` (a host key from the
+//! operating system's random numbers, in OpenSSH's file formats),
+//! `conch keysearch` (Nikhil's search of Dhruv's 32,767 keys) and
+//! `conch server`.
 
 use conch::plain::{self, Account};
 use std::net::{SocketAddr, TcpListener};
@@ -42,7 +46,11 @@ const USAGE: &str = "usage:
               -- PROGRAM [ARGS...]
   conch tap LISTEN_PORT TARGET_PORT [--flip N] [--capture FILE]
   conch mitm LISTEN_PORT TARGET_PORT
-  conch sha256 [FILE...]";
+  conch sha256 [FILE...]
+  conch keygen -f FILE [-C COMMENT] [--weak-pid PID]
+  conch keysearch FILE.pub [--save FILE]
+  conch server --host-key FILE --authorized-keys FILE [--port 2223]
+               [--log] [--k-as-string] [--calls N]";
 
 fn main() -> ExitCode {
     let args: Vec<String> = std::env::args().skip(1).collect();
@@ -59,6 +67,9 @@ fn main() -> ExitCode {
         Some("tap") => tap(&args[1..]),
         Some("mitm") => mitm(&args[1..]),
         Some("sha256") => sha256(&args[1..]),
+        Some("keygen") => keygen(&args[1..]),
+        Some("keysearch") => keysearch(&args[1..]),
+        Some("server") => server(&args[1..]),
         _ => Err(USAGE.to_string()),
     };
     match result {
@@ -538,4 +549,149 @@ fn drive_options(args: &[String]) -> Result<conch::drive::Options, String> {
         ));
     }
     Ok(o)
+}
+
+/// Chapter 9: `conch keygen -f FILE`: 32 bytes from the operating
+/// system, written as ssh-keygen writes a key (FILE and FILE.pub).
+/// `--weak-pid PID` is Dhruv's way: the seed made from a process id.
+fn keygen(args: &[String]) -> Result<(), String> {
+    let (mut file, mut comment, mut pid) =
+        (None, "conch-server".to_string(), None);
+    let mut it = args.iter();
+    while let Some(a) = it.next() {
+        let mut value =
+            || it.next().cloned().ok_or(format!("{a} needs a value"));
+        match a.as_str() {
+            "-f" => file = Some(value()?),
+            "-C" => comment = value()?,
+            "--weak-pid" => {
+                let v = value()?;
+                let n: u32 = v
+                    .parse()
+                    .map_err(|_| format!("--weak-pid {v}: not a number"))?;
+                if n == 0 || n > conch::keygen::PIDS {
+                    return Err(format!(
+                        "--weak-pid: a process id from 1 to {}",
+                        conch::keygen::PIDS
+                    ));
+                }
+                pid = Some(n);
+            }
+            _ => return Err(USAGE.to_string()),
+        }
+    }
+    let file = file.ok_or(format!("-f FILE is needed\n{USAGE}"))?;
+    let (seed, source) = match pid {
+        None => (
+            conch::keygen::os_seed()
+                .map_err(|e| format!("/dev/urandom: {e}"))?,
+            "32 bytes from the operating system (/dev/urandom)".to_string(),
+        ),
+        Some(n) => (
+            conch::keygen::weak_seed(n),
+            format!(
+                "Dhruv's way: 32 bytes from a generator started at process id {n}"
+            ),
+        ),
+    };
+    let key = conch::keygen::write(&file, &seed, &comment)?;
+    let size = |p: &str| std::fs::metadata(p).map(|m| m.len()).unwrap_or(0);
+    println!("seed: {source}");
+    println!(
+        "private key: {file} ({} bytes, only you can read it)",
+        size(&file)
+    );
+    println!(
+        "public key:  {file}.pub ({} bytes)",
+        size(&format!("{file}.pub"))
+    );
+    println!("The key fingerprint is {}", key.fingerprint());
+    Ok(())
+}
+
+/// Chapter 9: Nikhil's search: every key Dhruv's generator can make,
+/// from process id 1 to 32,767, against one public key.
+fn keysearch(args: &[String]) -> Result<(), String> {
+    let (path, save) = match args {
+        [p] => (p, None),
+        [p, flag, f] if flag == "--save" => (p, Some(f)),
+        _ => return Err(USAGE.to_string()),
+    };
+    let text =
+        std::fs::read_to_string(path).map_err(|e| format!("{path}: {e}"))?;
+    let (keys, notes) = conch::authorized::parse(&text);
+    let target = keys
+        .first()
+        .ok_or(format!("{path}: no ssh-ed25519 key ({})", notes.join("; ")))?
+        .key;
+    println!("looking for {}", target.fingerprint());
+    let f = conch::keygen::search(&target, conch::keygen::PIDS);
+    let ms = f.took.as_millis();
+    match f.pid {
+        Some(pid) => {
+            println!(
+                "found it: process id {pid}, after {} keys, in {ms} ms",
+                f.tried
+            );
+            let seed = conch::keygen::weak_seed(pid);
+            println!(
+                "its private key's seed: {}...",
+                conch::wire::hex(&seed[..8])
+            );
+            if let Some(f) = save {
+                conch::keygen::write(f, &seed, "found by Nikhil")?;
+                println!("the private key, rebuilt: {f} (and {f}.pub)");
+            }
+        }
+        None => println!(
+            "not found in {} keys ({ms} ms): not made Dhruv's way",
+            f.tried
+        ),
+    }
+    println!(
+        "keys tried per second: {}",
+        (f.tried as u128 * 1000) / ms.max(1)
+    );
+    Ok(())
+}
+
+/// Chapter 9: `conch server`, the Sanwer box played by conch.
+fn server(args: &[String]) -> Result<(), String> {
+    let mut opts = conch::server::Options {
+        port: 2223,
+        host_key: String::new(),
+        authorized_keys: String::new(),
+        log: false,
+        k_as: conch::kex::KAs::Mpint,
+        calls: None,
+    };
+    let mut it = args.iter();
+    while let Some(a) = it.next() {
+        let mut value =
+            || it.next().cloned().ok_or(format!("{a} needs a value"));
+        match a.as_str() {
+            "--log" => opts.log = true,
+            "--k-as-string" => opts.k_as = conch::kex::KAs::String,
+            "--host-key" => opts.host_key = value()?,
+            "--authorized-keys" => opts.authorized_keys = value()?,
+            "--port" | "-p" => {
+                let v = value()?;
+                opts.port =
+                    v.parse().map_err(|_| format!("{a} {v}: not a port"))?;
+            }
+            "--calls" => {
+                let v = value()?;
+                opts.calls = Some(
+                    v.parse().map_err(|_| "--calls: a count".to_string())?,
+                );
+            }
+            _ => return Err(USAGE.to_string()),
+        }
+    }
+    if opts.host_key.is_empty() || opts.authorized_keys.is_empty() {
+        return Err(format!(
+            "--host-key and --authorized-keys are needed\n{USAGE}"
+        ));
+    }
+    conch::server::run(opts)
 }
