@@ -1,0 +1,14 @@
+# cargo test --release -p conch -- --test-threads 1 keyfile userauth kexinit::tests::sizes
+# macOS 27.2.1, Apple M4 Pro, rustc 1.100.1 (20ddd0171 2026-11-25), OpenSSH_10.5p1, LibreSSL 3.3.6, 2026-12-14
+running 8 tests
+test kexinit::tests::sizes ... ok
+test keyfile::tests::one_changed_byte_refused ... ok
+test keyfile::tests::opens_ssh_keygen_file ... ok
+test keyfile::tests::passphrase_refused ... ok
+test keyfile::tests::signs_like_the_key ... ok
+test userauth::tests::replies ... ok
+test userauth::tests::signature_covers_the_session_id ... ok
+test userauth::tests::sizes ... ok
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 89 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

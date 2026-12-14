@@ -6,6 +6,8 @@
 //! known_hosts, and adds `conch mitm`, Nikhil's man in the middle.
 //! Chapter 5 seals: `conch client` sends NEWKEYS and its first sealed
 //! packet, and `conch tap` prints the sealed bytes (and can flip one).
+//! Chapter 6 logs in: `conch client --user NAME` with `--identity FILE`
+//! (a key from ssh-keygen) or `--password`.
 
 use conch::plain::{self, Account};
 use std::net::{SocketAddr, TcpListener};
@@ -22,7 +24,9 @@ const USAGE: &str = "usage:
   conch client [--log] [--wait MS] [--no-padding] [--k-as-string]
                [--show-secrets] [--transcript FILE]
                [--known-hosts FILE] [--host-key-alias NAME]
-               [--seq-from-zero] HOST:PORT
+               [--seq-from-zero] [--user NAME]
+               [--identity KEYFILE] [--password]
+               [--save-request FILE] [--replay-request FILE] HOST:PORT
   conch tap LISTEN_PORT TARGET_PORT [--flip N] [--capture FILE]
   conch mitm LISTEN_PORT TARGET_PORT
   conch sha256 [FILE...]";
@@ -197,6 +201,11 @@ fn client(args: &[String]) -> Result<(), String> {
         known_hosts: None,
         host_key_alias: None,
         seq_from_zero: false,
+        user: None,
+        identity: None,
+        password: false,
+        save_request: None,
+        replay_request: None,
     };
     let mut it = args.iter();
     while let Some(a) = it.next() {
@@ -206,6 +215,23 @@ fn client(args: &[String]) -> Result<(), String> {
             "--k-as-string" => opts.k_as = conch::kex::KAs::String,
             "--show-secrets" => opts.show_secrets = true,
             "--seq-from-zero" => opts.seq_from_zero = true,
+            "--password" => opts.password = true,
+            "--user" => {
+                let n = it.next().ok_or("--user needs a name")?;
+                opts.user = Some(n.clone());
+            }
+            "--identity" => {
+                let f = it.next().ok_or("--identity needs a key file")?;
+                opts.identity = Some(f.clone());
+            }
+            "--save-request" => {
+                let f = it.next().ok_or("--save-request needs a file")?;
+                opts.save_request = Some(f.clone());
+            }
+            "--replay-request" => {
+                let f = it.next().ok_or("--replay-request needs a file")?;
+                opts.replay_request = Some(f.clone());
+            }
             "--known-hosts" => {
                 let f = it.next().ok_or("--known-hosts needs a file")?;
                 opts.known_hosts = Some(f.clone());

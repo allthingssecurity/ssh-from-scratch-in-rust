@@ -1,0 +1,9 @@
+# wc -c lab/sshd/kavya_ed25519; ssh-keygen -lf lab/sshd/kavya_ed25519.pub
+# macOS 27.2.1, Apple M4 Pro, rustc 1.100.1 (20ddd0171 2026-11-25), OpenSSH_10.5p1, LibreSSL 3.3.6, 2026-12-14
+411
+256 SHA256:b9em5Otde79wFOSeDlVJ5vuscbVujB7JiIGqVjo2jGA kavya@head-office (ED25519)
+# sed '1d;$d' lab/sshd/kavya_ed25519 | base64 -d | xxd | head -n 4
+00000000: 6f70 656e 7373 682d 6b65 792d 7631 0000  openssh-key-v1..
+00000010: 0000 046e 6f6e 6500 0000 046e 6f6e 6500  ...none....none.
+00000020: 0000 0000 0000 0100 0000 3300 0000 0b73  ..........3....s
+00000030: 7368 2d65 6432 3535 3139 0000 0020 cf6e  sh-ed25519... .n

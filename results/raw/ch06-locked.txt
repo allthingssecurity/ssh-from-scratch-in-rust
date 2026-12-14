@@ -1,0 +1,13 @@
+# cargo run -q --release -- client --user kavya --identity locked_ed25519 127.0.0.1:2227
+# macOS 27.2.1, Apple M4 Pro, rustc 1.100.1 (20ddd0171 2026-11-25), OpenSSH_10.5p1, LibreSSL 3.3.6, 2026-12-14
+Kavya's key file lab/out/ch06/locked_ed25519 (openssh-key-v1):
+  464 bytes of text, 290 bytes inside the base64
+  magic        "openssh-key-v1" and a NUL: 15 bytes
+  cipher       aes256-ctr, kdf bcrypt, kdfoptions 24 bytes
+conch: error: lab/out/ch06/locked_ed25519: the key is locked with a passphrase (bcrypt, 24 rounds, then aes256-ctr); conch opens only keys made with -N ''
+# for i in 1 2 3; do /usr/bin/time -p ssh-keygen -y -P lab-passphrase -f locked_ed25519; done
+real 0.13
+real 0.13
+real 0.14
+# the same without a passphrase: ssh-keygen -y -f lab/sshd/kavya_ed25519
+real 0.00

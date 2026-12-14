@@ -1,0 +1,60 @@
+# python3 code/ch06-user-auth/byhand.py --answers (Python 3.15.2)
+# macOS 27.2.1, Apple M4 Pro, rustc 1.100.1 (20ddd0171 2026-11-25), OpenSSH_10.5p1, LibreSSL 3.3.6, 2026-12-14
+§6.2 "ssh-connection" is 14 letters; "none" is 4; "lakhan" is 6
+§6.2 none request: 1 + (4 + 6) + (4 + 14) + (4 + 4) = 37 bytes of payload
+§6.2 sealed: 1 + 37 = 38, padding 10, packet_length 48; 4 + 48 + 16 = 68 bytes on the wire
+§6.2 the next multiple of 8 after 38 is 40, leaving 2 bytes of padding, fewer than 4; so 48, and 48 − 38 = 10
+§6.2 hex: 30 = 3 × 16 + 0 = 48; 0a = 10; 32 = 3 × 16 + 2 = 50
+§6.2 the VM's answer, type 51: 1 + (4 + 39) + 1 = 45 bytes of payload ("publickey,password,keyboard-interactive" is 39 letters)
+§6.2 sealed: 1 + 45 = 46, padding 10, packet_length 56; 4 + 56 + 16 = 76 bytes on the wire
+§6.3 "sanwer-milk-2026" is 16 letters; "password" is 8
+§6.3 password request: 1 + (4 + 6) + (4 + 14) + (4 + 8) + 1 + (4 + 16) = 62 bytes of payload
+§6.3 sealed: 1 + 62 = 63, padding 9, packet_length 72; 4 + 72 + 16 = 92 bytes on the wire
+§6.3 the next multiple of 8 after 63 is 64, leaving 1 byte of padding, fewer than 4; so 72, and 72 − 63 = 9
+§6.3 hex: 10 = 1 × 16 + 0 = 16
+§6.3 success, type 52: 1 byte of payload
+§6.3 sealed: 1 + 1 = 2, padding 6, packet_length 8; 4 + 8 + 16 = 28 bytes on the wire
+§6.3 of the 92 bytes, the password is 16, at bytes 47 to 62 of the payload
+§6.5 authorized_keys line: 51 = 17 × 3, so 17 groups of 4 = 68 letters, no '='; 11 + 1 + 68 + 1 + 17 = 98 characters, + 1 newline = 99 bytes
+§6.5 every Ed25519 line starts with the base64 of the blob's first 4 + 11 + 3 = 18 bytes: AAAAC3NzaC1lZDI1NTE5AAAA
+§6.5 magic: "openssh-key-v1" is 14 letters, + 1 NUL = 15 bytes
+§6.5 private part: 4 + 4 + (4 + 11) + (4 + 32) + (4 + 64) + (4 + 17) = 148; padding 4 (1, 2, 3, 4) to 152 = 19 × 8
+§6.5 whole: 15 + (4 + 4) + (4 + 4) + (4 + 0) + 4 + (4 + 51) + (4 + 152) = 250 bytes
+§6.5 base64: 250 = 83 × 3 + 1, so 84 groups of 4 = 336 letters (two '='); 336 = 4 × 70 + 56, so 5 lines
+§6.5 file: (35 + 1) + (336 + 5) + (33 + 1) = 411 bytes
+§6.5 base64 of the magic and the first 0 0 0: b3BlbnNzaC1rZXktdjEAAAAA
+§6.5 base64 of "openssh-key-v1" alone: b3BlbnNzaC1rZXktdjE=
+§6.5 hex: 33 = 3 × 16 + 3 = 51
+§6.5 with a passphrase: kdfoptions = (4 + 16 salt) + 4 rounds = 24 bytes
+§6.5 24 rounds: about 0.13 s per try on the Mac (three runs: 0.13, 0.13, 0.14 s); 1,000 guesses take about 1,000 × 0.13 = 130 s
+§6.6 request without signature, user kavya: 1 + (4 + 5) + (4 + 14) + (4 + 9) + 1 + (4 + 11) + (4 + 51) = 112 bytes
+§6.6 signed: (4 + 32) session id + 112 = 148 bytes; for a name of n letters, 143 + n
+§6.6 request: 112 + (4 + 83) signature = 199 bytes of payload; for n letters, 194 + n
+§6.6 sealed: 1 + 199 = 200, padding 8, packet_length 208; 4 + 208 + 16 = 228 bytes on the wire
+§6.6 143 = 148 − 5; 194 = 199 − 5
+§6.6 for names of 3 to 9 letters the sealed packet is 228 bytes (10 letters: 236)
+§6.6 3 letters: payload 197; 1 + 197 = 198, padding 10, packet_length 208, 228 bytes on the wire
+§6.6 9 letters: payload 203; 1 + 203 = 204, padding 4, packet_length 208, 228 bytes on the wire
+§6.6 10 letters: payload 204; 1 + 204 = 205, padding 11, packet_length 216, 236 bytes on the wire
+§6.7 conch's KEXINIT before: payload 156; 4 + 1 + 156 = 161, padding 7, 168 bytes
+§6.7 conch's KEXINIT with ,ext-info-c: payload 167; 4 + 1 + 167 = 172, padding 4, 176 bytes
+§6.7 ",ext-info-c" is 11 bytes; on the wire 176 − 168 = 8 more
+§6.7 server-sig-algs from OpenSSH 10.5p1: 9 names, 203 letters
+§6.7 pair server-sig-algs: 4 + 15 + 4 + 203 = 226
+§6.7 pair publickey-hostbound@openssh.com: 4 + 31 + 4 + 1 = 40
+§6.7 pair ping@openssh.com: 4 + 16 + 4 + 1 = 25
+§6.7 pair agent-forward: 4 + 13 + 4 + 1 = 22
+§6.7 the four pairs: 226 + 40 + 25 + 22 = 313; payload 1 + 4 + 313 = 318
+§6.7 EXT_INFO payload: 1 + 4 + (4 + 15 + 4 + 203) + (4 + 31 + 4 + 1) + (4 + 16 + 4 + 1) + (4 + 13 + 4 + 1) = 318
+§6.7 sealed: 1 + 318 = 319, padding 9, packet_length 328; 4 + 328 + 16 = 348 bytes on the wire
+§6.8 the lab sshd's answer to "none": 1 + (4 + 9) + 1 = 15 bytes of payload
+§6.8 sealed: 1 + 15 = 16, padding 8, packet_length 24; 4 + 24 + 16 = 44 bytes on the wire
+§6.8 "none" for a 7-letter login name: 37 + 1 = 38 bytes of payload
+§6.8 sealed: 1 + 38 = 39, padding 9, packet_length 48; 4 + 48 + 16 = 68 bytes on the wire
+§6.8 hex: 20 = 2 × 16 + 0 = 32, the session id's length
+§6.8 publickey request for a 7-letter name: 194 + 7 = 201
+§6.8 sealed: 1 + 201 = 202, padding 6, packet_length 208; 4 + 208 + 16 = 228 bytes on the wire
+-- answers --
+§6.9 1. 1 + (4 + 5) + (4 + 14) + (4 + 8) + 1 + (4 + 10) = 55; 1 + 55 = 56, padding 8; 4 + 64 + 16 = 84 bytes
+§6.9 2. 131 + 13 = 144 = 18 × 8, so 0 bytes of padding
+§6.9 3. (4 + 32) + 1 + (4 + 6) + (4 + 14) + (4 + 9) + 1 + (4 + 11) + (4 + 51) = 149 bytes

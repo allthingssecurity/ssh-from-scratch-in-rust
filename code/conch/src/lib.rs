@@ -93,3 +93,11 @@ pub mod chachapoly;
 /// Chapter 5: one direction of the connection: its sequence number, and
 /// its seal from NEWKEYS on.
 pub mod transport;
+
+/// Chapter 6: OpenSSH's private key file (openssh-key-v1), without a
+/// passphrase.
+pub mod keyfile;
+
+/// Chapter 6: user authentication (RFC 4252): none, password and
+/// publickey, and the server's ext-info (RFC 8308).
+pub mod userauth;

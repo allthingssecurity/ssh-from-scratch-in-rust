@@ -28,6 +28,10 @@ pub const CONCH_KEX: &str = "curve25519-sha256";
 pub const CONCH_HOST_KEY: &str = "ssh-ed25519";
 pub const CONCH_CIPHER: &str = "chacha20-poly1305@openssh.com";
 pub const CONCH_COMPRESSION: &str = "none";
+/// RFC 8308 2.1 (chapter 6): not a method but a sign, "send me your
+/// EXT_INFO". It goes in the key exchange list of the first KEXINIT;
+/// the server's sign is "ext-info-s", so the two never match.
+pub const EXT_INFO_C: &str = "ext-info-c";
 
 /// Ciphers that check their own packets, so no MAC is chosen for them.
 /// OpenSSH's PROTOCOL.chacha20poly1305 (tag V_9_9): the MAC lists are
@@ -65,6 +69,14 @@ impl KexInit {
             first_kex_packet_follows: false,
             reserved: 0,
         }
+    }
+
+    /// Chapter 6: the client's KEXINIT also asks for the server's
+    /// EXT_INFO, so its key exchange list is 11 bytes longer.
+    pub fn conch_client(cookie: [u8; 16]) -> Self {
+        let mut k = KexInit::conch(cookie);
+        k.menus[0].push(EXT_INFO_C.to_string());
+        k
     }
 
     /// The payload: byte 20, the cookie, ten name-lists, a boolean and
@@ -215,6 +227,8 @@ mod tests {
         // the chapter's worked sizes (code/ch02-packets/byhand.py)
         assert_eq!(openssh_server().encode().len(), 1026);
         assert_eq!(KexInit::conch([0; 16]).encode().len(), 156);
+        // chapter 6: ",ext-info-c" adds 11 bytes
+        assert_eq!(KexInit::conch_client([0; 16]).encode().len(), 167);
     }
 
     #[test]

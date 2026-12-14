@@ -8,13 +8,18 @@
 //! about, before it works out a single key. Chapter 5 sends NEWKEYS,
 //! seals every packet after it (chacha20-poly1305@openssh.com), asks
 //! for the "ssh-userauth" service and opens the box's sealed answer.
+//! Chapter 6 asks for the server's EXT_INFO (RFC 8308) and logs in
+//! (RFC 4252): "none", then a key signed over the session id, or a
+//! password.
 
 use crate::hostkey::{self, HostKey};
 use crate::kex::{self, KAs};
 use crate::kexinit::{self, KexInit};
+use crate::keyfile::{self, UserKey};
 use crate::packet::{self, PacketError};
 use crate::random::Random;
 use crate::transport::{Direction, Received};
+use crate::userauth::{self, Reply};
 use crate::wire::{Reader, Writer, hex};
 use crate::{known_hosts, msg, version, x25519};
 use std::io::{BufReader, Write};
@@ -44,6 +49,16 @@ pub struct Options {
     pub host_key_alias: Option<String>,
     /// Dhruv's idea (chapter 5): count the sealed packets from 0.
     pub seq_from_zero: bool,
+    /// Chapter 6: the account to log in to.
+    pub user: Option<String>,
+    /// Chapter 6: an OpenSSH private key file with no passphrase.
+    pub identity: Option<String>,
+    /// Chapter 6: log in with a password, read from standard input.
+    pub password: bool,
+    /// Chapter 6: write the login request's payload (hex) to this file.
+    pub save_request: Option<String>,
+    /// Chapter 6: send this saved payload instead of a new request.
+    pub replay_request: Option<String>,
 }
 
 struct Log {
@@ -129,6 +144,12 @@ impl Log {
 
 pub fn run(opts: &Options) -> Result<(), String> {
     let mut rng = Random::from_env().map_err(|e| e.to_string())?;
+    // Chapter 6: Kavya's key file is read before any byte is sent, so a
+    // key conch cannot open stops it here.
+    let user_key = match &opts.identity {
+        Some(path) => Some(read_key_file(path)?),
+        None => None,
+    };
     let stream = TcpStream::connect(&opts.addr)
         .map_err(|e| format!("connect to {}: {e}", opts.addr))?;
     let log = Log {
@@ -180,7 +201,7 @@ pub fn run(opts: &Options) -> Result<(), String> {
     // Our KEXINIT.
     let mut cookie = [0u8; 16];
     rng.fill(&mut cookie).map_err(|e| e.to_string())?;
-    let ours = KexInit::conch(cookie);
+    let ours = KexInit::conch_client(cookie);
     let payload = ours.encode();
     let wire = if opts.no_padding {
         packet::frame(&payload, &[])
@@ -385,7 +406,19 @@ pub fn run(opts: &Options) -> Result<(), String> {
     let mut up = Direction::new(sent);
     let mut down = Direction::new(received);
     let mut io = (&mut inp, &mut out);
-    sealed_part(opts, &log, &mut io, &mut rng, &keys, &mut up, &mut down)
+    let secrets = Secrets {
+        keys: &keys,
+        session_id: &session_id,
+        user_key: user_key.as_ref(),
+    };
+    sealed_part(opts, &log, &mut io, &mut rng, &secrets, &mut up, &mut down)
+}
+
+/// What the sealed part needs from the key exchange, and Kavya's key.
+struct Secrets<'a> {
+    keys: &'a [Vec<u8>; 6],
+    session_id: &'a [u8],
+    user_key: Option<&'a UserKey>,
 }
 
 /// Chapter 5: NEWKEYS each way, then conch's first sealed packet, a
@@ -395,10 +428,11 @@ fn sealed_part(
     log: &Log,
     (inp, out): &mut (&mut BufReader<TcpStream>, &mut TcpStream),
     rng: &mut Random,
-    keys: &[Vec<u8>; 6],
+    secrets: &Secrets,
     up: &mut Direction,
     down: &mut Direction,
 ) -> Result<(), String> {
+    let keys = secrets.keys;
     let e = |e: PacketError| e.to_string();
     println!();
     println!("NEWKEYS: after this packet, each side seals with the new keys");
@@ -460,18 +494,16 @@ fn sealed_part(
     inp.get_ref()
         .set_read_timeout(Some(Duration::from_secs(10)))
         .map_err(|e| e.to_string())?;
-    let r = match down.read(inp) {
-        Ok(r) => r,
-        Err(PacketError::Closed { got }) => {
-            return Err(format!(
-                "the server closed the connection at +{} ms, after {got} \
-                 more bytes",
-                log.ms()
-            ));
-        }
-        Err(x) => return Err(x.to_string()),
-    };
+    // Chapter 6: conch's KEXINIT said ext-info-c, so the box may send
+    // its EXT_INFO first, as the packet right after its NEWKEYS.
+    let mut r = receive(down, inp, log)?;
     log.sealed(false, &r.plain(), &r.wire, r.seq);
+    let mut ext = Vec::new();
+    if r.packet.msg_type() == msg::EXT_INFO {
+        ext = ext_info(&r.packet.payload)?;
+        r = receive(down, inp, log)?;
+        log.sealed(false, &r.plain(), &r.wire, r.seq);
+    }
     let mut rd = Reader::new(&r.packet.payload);
     let t = rd.byte("message type").map_err(|e| e.to_string())?;
     if t != msg::SERVICE_ACCEPT {
@@ -483,6 +515,19 @@ fn sealed_part(
         r.label(),
         String::from_utf8_lossy(name)
     );
+
+    // Chapter 6: who is calling.
+    if let Some(user) = &opts.user {
+        let mut link = Link {
+            log,
+            inp,
+            out,
+            rng,
+            up,
+            down,
+        };
+        return login(opts, &mut link, user, secrets, &ext);
+    }
 
     // The box now waits to be told who is calling.
     println!();
@@ -678,4 +723,306 @@ impl Received {
     fn label(&self) -> String {
         msg::label(self.packet.msg_type())
     }
+}
+
+/// Chapter 6: one sealed packet from the box, waiting at most 10 s.
+fn receive(
+    down: &mut Direction,
+    inp: &mut BufReader<TcpStream>,
+    log: &Log,
+) -> Result<Received, String> {
+    inp.get_ref()
+        .set_read_timeout(Some(Duration::from_secs(10)))
+        .map_err(|e| e.to_string())?;
+    match down.read(inp) {
+        Ok(r) => Ok(r),
+        Err(PacketError::Closed { got }) => Err(format!(
+            "the server closed the connection at +{} ms, after {got} \
+             more bytes",
+            log.ms()
+        )),
+        Err(x) => Err(x.to_string()),
+    }
+}
+
+/// Chapter 6: the server's EXT_INFO (RFC 8308), printed.
+fn ext_info(payload: &[u8]) -> Result<Vec<(String, Vec<u8>)>, String> {
+    let Reply::ExtInfo(pairs) =
+        Reply::decode(payload).map_err(|e| e.to_string())?
+    else {
+        return Err("expected EXT_INFO".into());
+    };
+    println!("   opened: type 7 (EXT_INFO), {} extensions", pairs.len());
+    for (name, value) in &pairs {
+        let text = String::from_utf8_lossy(value);
+        if name == "server-sig-algs" {
+            let n = text.split(',').count();
+            println!("     {name}, {n} names:");
+            for chunk in text.split(',').collect::<Vec<_>>().chunks(3) {
+                println!("       {}", chunk.join(", "));
+            }
+        } else {
+            println!("     {name} = {text}");
+        }
+    }
+    Ok(pairs)
+}
+
+/// Chapter 6: reads Kavya's key file and prints its fields.
+fn read_key_file(path: &str) -> Result<UserKey, String> {
+    let text =
+        std::fs::read_to_string(path).map_err(|e| format!("{path}: {e}"))?;
+    let bytes = keyfile::unarmor(&text).map_err(|e| format!("{path}: {e}"))?;
+    let f =
+        keyfile::KeyFile::decode(&bytes).map_err(|e| format!("{path}: {e}"))?;
+    println!("Kavya's key file {path} (openssh-key-v1):");
+    println!(
+        "  {} bytes of text, {} bytes inside the base64",
+        text.len(),
+        f.len
+    );
+    println!("  magic        \"openssh-key-v1\" and a NUL: 15 bytes");
+    println!(
+        "  cipher       {}, kdf {}, kdfoptions {} bytes",
+        f.cipher,
+        f.kdf,
+        f.kdf_options.len()
+    );
+    let k = f.open().map_err(|e| format!("{path}: {e}"))?;
+    println!(
+        "  public key   {} bytes: {} {}",
+        f.public.len(),
+        hostkey::ED25519,
+        k.public.fingerprint()
+    );
+    let pad: Vec<String> = (1..=k.padding).map(|i| i.to_string()).collect();
+    println!(
+        "  private part {} bytes: checkint {:08x} twice, {}, 32 + 64, \
+         comment \"{}\", padding {}",
+        f.private.len(),
+        k.checkint,
+        hostkey::ED25519,
+        k.comment,
+        if pad.is_empty() {
+            "none".to_string()
+        } else {
+            pad.join(" ")
+        }
+    );
+    println!();
+    Ok(k)
+}
+
+/// Chapter 6: the sealed connection after SERVICE_ACCEPT, in one place.
+struct Link<'a> {
+    log: &'a Log,
+    inp: &'a mut BufReader<TcpStream>,
+    out: &'a mut TcpStream,
+    rng: &'a mut Random,
+    up: &'a mut Direction,
+    down: &'a mut Direction,
+}
+
+impl Link<'_> {
+    fn send(&mut self, payload: &[u8]) -> Result<(), String> {
+        let s = self
+            .up
+            .send(self.out, payload, self.rng)
+            .map_err(|e| e.to_string())?;
+        self.log.sealed(true, &s.plain, &s.wire, s.seq);
+        Ok(())
+    }
+
+    /// The box's answer to a login request; banners and EXT_INFO are
+    /// printed and passed over.
+    fn answer(&mut self) -> Result<Reply, String> {
+        loop {
+            let r = receive(self.down, self.inp, self.log)?;
+            self.log.sealed(false, &r.plain(), &r.wire, r.seq);
+            let reply =
+                Reply::decode(&r.packet.payload).map_err(|e| e.to_string())?;
+            match reply {
+                Reply::Banner(text) => println!("   opened: banner {text:?}"),
+                Reply::ExtInfo(_) => {
+                    ext_info(&r.packet.payload)?;
+                }
+                other => return Ok(other),
+            }
+        }
+    }
+}
+
+/// Chapter 6: RFC 4252. "none" first, to learn the methods; then the
+/// key (signed over the session id) or the password.
+fn login(
+    opts: &Options,
+    link: &mut Link,
+    user: &str,
+    secrets: &Secrets,
+    ext: &[(String, Vec<u8>)],
+) -> Result<(), String> {
+    println!();
+    println!(
+        "Logging in as \"{user}\", for the service \"{}\" (RFC 4252):",
+        userauth::SERVICE
+    );
+    let none = userauth::none(user);
+    println!();
+    println!(
+        "Method \"none\": payload {} = 1 + (4 + {}) + (4 + 14) + (4 + 4)",
+        none.len(),
+        user.len()
+    );
+    link.send(&none)?;
+    match link.answer()? {
+        Reply::Failure { methods, partial } => println!(
+            "   opened: the box takes {}; partial success {}",
+            methods.join(", "),
+            if partial { "yes" } else { "no" }
+        ),
+        Reply::Success => println!("   opened: logged in with no proof at all"),
+        other => {
+            return Err(format!("unexpected answer to \"none\": {other:?}"));
+        }
+    }
+
+    let request = match (&opts.replay_request, secrets.user_key) {
+        (Some(path), _) => {
+            let text = std::fs::read_to_string(path)
+                .map_err(|e| format!("{path}: {e}"))?;
+            let bytes =
+                unhex(text.trim()).map_err(|e| format!("{path}: {e}"))?;
+            println!();
+            println!(
+                "Replaying {path}: a {}-byte request saved from another \
+                 connection, sent unchanged",
+                bytes.len()
+            );
+            bytes
+        }
+        (None, Some(key)) => publickey_request(user, key, secrets, ext),
+        (None, None) if opts.password => password_request(user, link)?,
+        (None, None) => {
+            return Err("no --identity and no --password: nothing to \
+                        prove who is calling"
+                .into());
+        }
+    };
+    if let Some(path) = &opts.save_request {
+        let h: String = request.iter().map(|b| format!("{b:02x}")).collect();
+        std::fs::write(path, h + "\n").map_err(|e| format!("{path}: {e}"))?;
+    }
+    link.send(&request)?;
+    match link.answer()? {
+        Reply::Success => {
+            println!("   opened: type 52 (USERAUTH_SUCCESS)");
+            println!();
+            println!("Logged in as \"{user}\" at +{} ms.", link.log.ms());
+        }
+        Reply::Failure { methods, .. } => {
+            return Err(format!(
+                "the box said no (type 51); methods that can continue: {}",
+                methods.join(", ")
+            ));
+        }
+        other => return Err(format!("unexpected answer: {other:?}")),
+    }
+
+    // RFC 4253 11.1: hang up politely, reason 11, "by application".
+    let mut w = Writer::new();
+    w.byte(msg::DISCONNECT).uint32(11);
+    w.string(b"logged in; conch has nothing to run yet")
+        .string(b"");
+    println!();
+    link.send(&w.finish())?;
+    println!();
+    println!(
+        "conch hangs up at +{} ms: the box knows who called, and conch \
+         has no way yet to ask it for anything.",
+        link.log.ms()
+    );
+    Ok(())
+}
+
+/// RFC 4252 7, with RFC 8308 3.1's list checked first.
+fn publickey_request(
+    user: &str,
+    key: &UserKey,
+    secrets: &Secrets,
+    ext: &[(String, Vec<u8>)],
+) -> Vec<u8> {
+    println!();
+    match userauth::server_sig_algs(ext) {
+        Some(algs) if algs.iter().any(|a| a == hostkey::ED25519) => println!(
+            "server-sig-algs names {}: the box can check Kavya's \
+             signature",
+            hostkey::ED25519
+        ),
+        Some(_) => println!(
+            "server-sig-algs does not name {}; conch tries anyway \
+             (RFC 8308 3.1 allows it)",
+            hostkey::ED25519
+        ),
+        None => println!("no server-sig-algs from the box; conch tries anyway"),
+    }
+    let blob = key.public.blob();
+    let signed = userauth::signed_data(secrets.session_id, user, &blob);
+    println!(
+        "What Kavya's key signs (RFC 4252 7): {} bytes = (4 + {}) \
+         session id + {} of request",
+        signed.len(),
+        secrets.session_id.len(),
+        signed.len() - 4 - secrets.session_id.len()
+    );
+    print_hex("  ", &signed[..36]);
+    println!("  ...");
+    let request = userauth::publickey(user, key, secrets.session_id);
+    println!(
+        "Method \"publickey\": payload {} = 1 + (4 + {}) + (4 + 14) + \
+         (4 + 9) + 1 + (4 + 11) + (4 + 51) + (4 + 83)",
+        request.len(),
+        user.len()
+    );
+    request
+}
+
+/// RFC 4252 8: the password, read from standard input.
+fn password_request(user: &str, link: &Link) -> Result<Vec<u8>, String> {
+    eprint!(
+        "{user}@{}'s password (the letters show as you type: a lab \
+         password only): ",
+        link.log.peer
+    );
+    let mut line = String::new();
+    std::io::stdin()
+        .read_line(&mut line)
+        .map_err(|e| e.to_string())?;
+    let password = line.trim_end_matches(['\n', '\r']);
+    eprintln!();
+    let request = userauth::password(user, password);
+    println!();
+    println!(
+        "Method \"password\": payload {} = 1 + (4 + {}) + (4 + 14) + \
+         (4 + 8) + 1 + (4 + {})",
+        request.len(),
+        user.len(),
+        password.len()
+    );
+    println!(
+        "   inside the seal, for the box to read: \"{password}\", {} bytes",
+        password.len()
+    );
+    Ok(request)
+}
+
+fn unhex(s: &str) -> Result<Vec<u8>, String> {
+    if !s.len().is_multiple_of(2) {
+        return Err("an odd number of hex digits".into());
+    }
+    (0..s.len())
+        .step_by(2)
+        .map(|i| {
+            u8::from_str_radix(&s[i..i + 2], 16).map_err(|e| e.to_string())
+        })
+        .collect()
 }

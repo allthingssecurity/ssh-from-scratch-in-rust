@@ -1,0 +1,4 @@
+# grep -E 'Accepted publickey|Failed publickey' lab/sshd/sshd.log | tail -n 2
+# macOS 27.2.1, Apple M4 Pro, rustc 1.100.1 (20ddd0171 2026-11-25), OpenSSH_10.5p1, LibreSSL 3.3.6, 2026-12-14
+Accepted publickey for <you> from 127.0.0.1 port 58807 ssh2: ED25519 SHA256:b9em5Otde79wFOSeDlVJ5vuscbVujB7JiIGqVjo2jGA
+Failed publickey for <you> from 127.0.0.1 port 58808 ssh2: ED25519 SHA256:b9em5Otde79wFOSeDlVJ5vuscbVujB7JiIGqVjo2jGA
