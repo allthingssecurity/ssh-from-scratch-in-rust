@@ -1,0 +1,32 @@
+# cargo run -q --release -- exec -N --log -L 2292:127.0.0.1:2290 --known-hosts lab/sshd/known_hosts -i lab/sshd/kavya_ed25519 -p 2224 127.0.0.1 2>L.log (conch 0.10.0, tag ch10), then 20 × curl -s http://127.0.0.1:2292/rates.txt, 0.3 s apart
+# the lab sshd ran on 2224 (LAB_SSHD_PORT=2224: another copy's lab sshd held 2222); the page: python3 -m http.server on 127.0.0.1:2290
+# macOS 27.2.1, Apple M4 Pro, rustc 1.100.1 (20ddd0171 2026-11-25), OpenSSH_10.5p1, LibreSSL 3.3.6, 2026-12-14
+# the page's CHANNEL_DATA sizes for each fetch, then the channel's totals:
+fetch 1: 241 bytes for -L | closed: 86 bytes to the server, 241 from it (-L, to 127.0.0.1:2290)
+fetch 2: 182 bytes for -L 59 bytes for -L | closed: 86 bytes to the server, 241 from it (-L, to 127.0.0.1:2290)
+fetch 3: 182 bytes for -L 59 bytes for -L | closed: 86 bytes to the server, 241 from it (-L, to 127.0.0.1:2290)
+fetch 4: 182 bytes for -L 59 bytes for -L | closed: 86 bytes to the server, 241 from it (-L, to 127.0.0.1:2290)
+fetch 5: 182 bytes for -L 59 bytes for -L | closed: 86 bytes to the server, 241 from it (-L, to 127.0.0.1:2290)
+fetch 6: 182 bytes for -L 59 bytes for -L | closed: 86 bytes to the server, 241 from it (-L, to 127.0.0.1:2290)
+fetch 7: 182 bytes for -L 59 bytes for -L | closed: 86 bytes to the server, 241 from it (-L, to 127.0.0.1:2290)
+fetch 8: 182 bytes for -L 59 bytes for -L | closed: 86 bytes to the server, 241 from it (-L, to 127.0.0.1:2290)
+fetch 9: 182 bytes for -L 59 bytes for -L | closed: 86 bytes to the server, 241 from it (-L, to 127.0.0.1:2290)
+fetch 10: 182 bytes for -L 59 bytes for -L | closed: 86 bytes to the server, 241 from it (-L, to 127.0.0.1:2290)
+fetch 11: 182 bytes for -L 59 bytes for -L | closed: 86 bytes to the server, 241 from it (-L, to 127.0.0.1:2290)
+fetch 12: 241 bytes for -L | closed: 86 bytes to the server, 241 from it (-L, to 127.0.0.1:2290)
+fetch 13: 182 bytes for -L 59 bytes for -L | closed: 86 bytes to the server, 241 from it (-L, to 127.0.0.1:2290)
+fetch 14: 182 bytes for -L 59 bytes for -L | closed: 86 bytes to the server, 241 from it (-L, to 127.0.0.1:2290)
+fetch 15: 182 bytes for -L 59 bytes for -L | closed: 86 bytes to the server, 241 from it (-L, to 127.0.0.1:2290)
+fetch 16: 182 bytes for -L 59 bytes for -L | closed: 86 bytes to the server, 241 from it (-L, to 127.0.0.1:2290)
+fetch 17: 241 bytes for -L | closed: 86 bytes to the server, 241 from it (-L, to 127.0.0.1:2290)
+fetch 18: 182 bytes for -L 59 bytes for -L | closed: 86 bytes to the server, 241 from it (-L, to 127.0.0.1:2290)
+fetch 19: 182 bytes for -L 59 bytes for -L | closed: 86 bytes to the server, 241 from it (-L, to 127.0.0.1:2290)
+fetch 20: 182 bytes for -L 59 bytes for -L | closed: 86 bytes to the server, 241 from it (-L, to 127.0.0.1:2290)
+# the first fetch, in one piece (grep -A1 'bytes for -L' L.log | head -2):
+<- type 94 (CHANNEL_DATA): our channel 0, 241 bytes for -L, to 127.0.0.1:2290
+   Nikhil saw: 127.0.0.1:2224 to 127.0.0.1:..., 276 bytes, sealed, packet 9, at +... ms
+# the second, in two:
+<- type 94 (CHANNEL_DATA): our channel 1, 182 bytes for -L, to 127.0.0.1:2290
+   Nikhil saw: 127.0.0.1:2224 to 127.0.0.1:..., 220 bytes, sealed, packet 13, at +... ms
+<- type 94 (CHANNEL_DATA): our channel 1, 59 bytes for -L, to 127.0.0.1:2290
+   Nikhil saw: 127.0.0.1:2224 to 127.0.0.1:..., 100 bytes, sealed, packet 14, at +... ms

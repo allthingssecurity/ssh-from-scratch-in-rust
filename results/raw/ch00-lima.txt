@@ -1,0 +1,22 @@
+# Lima's release archive, the no-administrator way of Before you start, in a scratch folder inside the home
+# folder (prefix <scratch> in place of ~/.local; deleted afterwards; no VM made)
+# macOS 27.2.1, Apple M4 Pro, 2026-12-14
+# curl -fLO .../v2.2.0/lima-2.2.0-Darwin-arm64.tar.gz; curl -fLO .../v2.2.0/SHA256SUMS
+37586365 lima-2.2.0-Darwin-arm64.tar.gz
+# grep ' lima-2.2.0-Darwin-arm64.tar.gz$' SHA256SUMS | shasum -a 256 -c
+lima-2.2.0-Darwin-arm64.tar.gz: OK
+# grep ' lima-2.2.0-Darwin-arm64.tar.gz$' SHA256SUMS
+bbdef91774885a0d05f7b048c4eb89ae2bcf3a0c252ae7ca7934e63df76d93c3  lima-2.2.0-Darwin-arm64.tar.gz
+# tar -xzf lima-2.2.0-Darwin-arm64.tar.gz -C <scratch>; ls <scratch>/bin
+apptainer.lima
+docker.lima
+kubectl.lima
+lima
+limactl
+nerdctl.lima
+podman.lima
+# du -sh <scratch>
+78M
+# PATH="<scratch>/bin:$PATH"; command -v limactl; limactl --version
+<scratch>/bin/limactl
+limactl version 2.2.0

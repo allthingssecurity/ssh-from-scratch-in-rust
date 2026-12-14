@@ -1,0 +1,4 @@
+# curl -s --socks5-hostname 127.0.0.1:2293 http://localhost:2290/rates.txt   (conch exec -N --log -D 2293 ... 2>D.log, running)
+# macOS 27.2.1, Apple M4 Pro, rustc 1.100.1 (20ddd0171 2026-11-25), OpenSSH_10.5p1, LibreSSL 3.3.6, 2026-12-14
+evening rates, 14 December 2026
+fat 3.5%: Rs 31.50 a litre

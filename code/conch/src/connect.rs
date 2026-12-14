@@ -17,10 +17,11 @@ use crate::transport::{Direction, Received};
 use crate::userauth::{self, Reply};
 use crate::wire::Writer;
 use crate::{hostkey, version, x25519};
-use std::io::{BufReader, Write};
+use std::io::{BufReader, Read, Write};
 use std::net::TcpStream;
 use std::time::Instant;
 
+#[derive(Clone)]
 pub struct Options {
     pub host: String,
     pub port: u16,
@@ -33,6 +34,9 @@ pub struct Options {
     pub host_key_alias: Option<String>,
     /// One line a packet on standard error, with what Nikhil saw.
     pub log: bool,
+    /// Chapter 10: who sees these packets on the wire: "Nikhil", or,
+    /// for a login inside a jump host's channel, "head office".
+    pub watcher: &'static str,
 }
 
 /// Where each packet is printed: standard error, so that standard
@@ -42,6 +46,9 @@ pub struct Log {
     pub start: Instant,
     pub me: String,
     pub peer: String,
+    /// Who sees the packets pass (chapter 10): "Nikhil" for a TCP
+    /// connection, "head office" inside a jump host's channel.
+    pub watcher: &'static str,
 }
 
 impl Log {
@@ -71,8 +78,9 @@ impl Log {
         };
         eprintln!("{arrow} {what}");
         eprintln!(
-            "   Nikhil saw: {from} to {to}, {bytes} bytes, sealed, \
+            "   {} saw: {from} to {to}, {bytes} bytes, sealed, \
              packet {seq}, at +{} ms",
+            self.watcher,
             self.ms()
         );
     }
@@ -87,14 +95,17 @@ pub struct Connection {
     pub user: String,
 }
 
+/// Chapter 10: the two halves are any byte streams, not only a TCP
+/// connection, so that a whole login can run inside a channel (a jump
+/// host, `tunnel.rs`).
 pub struct Sender {
-    pub out: TcpStream,
+    pub out: Box<dyn Write + Send>,
     pub dir: Direction,
     pub rng: Random,
 }
 
 pub struct Receiver {
-    pub inp: BufReader<TcpStream>,
+    pub inp: BufReader<Box<dyn Read + Send>>,
     pub dir: Direction,
 }
 
@@ -120,26 +131,37 @@ impl Receiver {
 /// KEXINITs, curve25519-sha256, the host key checked against
 /// known_hosts, NEWKEYS, "ssh-userauth", and Kavya's key.
 pub fn login(opts: &Options) -> Result<Connection, String> {
-    let e = |x: std::io::Error| x.to_string();
-    let user_key = keyfile::load(&opts.identity)?.1;
-    let mut rng = Random::from_env().map_err(e)?;
     let addr = format!("{}:{}", opts.host, opts.port);
     let stream = TcpStream::connect(&addr)
         .map_err(|x| format!("connect to {addr}: {x}"))?;
+    let name = |a: std::io::Result<std::net::SocketAddr>| {
+        a.map(|a| a.to_string()).unwrap_or_default()
+    };
+    let (me, peer) = (name(stream.local_addr()), name(stream.peer_addr()));
+    let out = stream.try_clone().map_err(|x| x.to_string())?;
+    login_over(opts, Box::new(stream), Box::new(out), me, peer)
+}
+
+/// Chapter 10: the same login over any two byte streams: `inp` from the
+/// box, `out` to it. `me` and `peer` name the two ends for the log.
+pub fn login_over(
+    opts: &Options,
+    inp: Box<dyn Read + Send>,
+    mut out: Box<dyn Write + Send>,
+    me: String,
+    peer: String,
+) -> Result<Connection, String> {
+    let e = |x: std::io::Error| x.to_string();
+    let user_key = keyfile::load(&opts.identity)?.1;
+    let mut rng = Random::from_env().map_err(e)?;
     let log = Log {
         on: opts.log,
         start: Instant::now(),
-        me: stream
-            .local_addr()
-            .map(|a| a.to_string())
-            .unwrap_or_default(),
-        peer: stream
-            .peer_addr()
-            .map(|a| a.to_string())
-            .unwrap_or_default(),
+        me,
+        peer,
+        watcher: opts.watcher,
     };
-    let mut out = stream.try_clone().map_err(e)?;
-    let mut inp = BufReader::new(stream);
+    let mut inp = BufReader::new(inp);
     if log.on {
         let source = if rng.is_seeded() {
             "CONCH_SEED"

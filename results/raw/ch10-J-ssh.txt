@@ -1,0 +1,7 @@
+# ssh -F lab/sshd/ssh_config -o UserKnownHostsFile=lab/out/ch10/known_hosts -o HostKeyAlias=sanwer-box -i lab/sshd/kavya_ed25519 -J lab -p 2291 lakhan@127.0.0.1 'head -2 ledger-2026-12-14.csv'   (OpenSSH's own ssh, the same way)
+# macOS 27.2.1, Apple M4 Pro, rustc 1.100.1 (20ddd0171 2026-11-25), OpenSSH_10.5p1, LibreSSL 3.3.6, 2026-12-14
+** WARNING: connection is not using a post-quantum key exchange algorithm.
+** This session may be vulnerable to "store now, decrypt later" attacks.
+** The server may need to be upgraded. See https://openssh.com/pq.html
+# Sanwer collection centre, morning milk, Monday 2026-12-14
+slip,farmer,litres,fat %,rate (Rs/litre),amount (Rs)

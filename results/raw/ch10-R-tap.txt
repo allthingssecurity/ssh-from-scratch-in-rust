@@ -1,0 +1,220 @@
+# conch tap 2230 2222 --capture R.cap   (Nikhil, between the box and head office)
+# macOS 27.2.1, Apple M4 Pro, rustc 1.100.1 (20ddd0171 2026-11-25), OpenSSH_10.5p1, LibreSSL 3.3.6, 2026-12-14
+tap: 127.0.0.1:2230 to 127.0.0.1:2222, one connection
+Nikhil saw: packet 1, +0 ms, K to L, 20 bytes, version line SSH-2.0-conch_0.10
+Nikhil saw: packet 2, +17 ms, L to K, 22 bytes, version line SSH-2.0-OpenSSH_10.5
+Nikhil saw: packet 3, +17 ms, L to K, 1040 bytes, type 20 (KEXINIT)
+Nikhil saw: packet 4, +17 ms, K to L, 176 bytes, type 20 (KEXINIT)
+Nikhil saw: packet 5, +17 ms, K to L, 48 bytes, type 30 (KEX_ECDH_INIT)
+Nikhil saw: packet 6, +19 ms, L to K, 192 bytes, type 31 (KEX_ECDH_REPLY)
+Nikhil saw: packet 7, +19 ms, L to K, 16 bytes, type 21 (NEWKEYS)
+Nikhil saw: +19 ms, L to K, 348 sealed bytes in one read:
+    92 bd 8c f3 0d 57 94 0c 39 ee e0 9c 6f e3 dd d4
+    02 7c 55 b2 86 d8 e1 4a ef 05 91 af 91 7a 0a 68
+    d7 0b ac 5a 21 dd 09 ff b2 6c 4b 39 5f 1d 9c 8c
+    88 0e b5 aa 35 d5 ff 49 63 88 06 b1 ea 0e 62 cc
+    ... (284 more)
+Nikhil saw: packet 8, +20 ms, K to L, 16 bytes, type 21 (NEWKEYS)
+Nikhil saw: +20 ms, K to L, 44 sealed bytes in one read:
+    df 1d ad a4 4e bc 4c be cc b5 81 87 54 ae 32 8a
+    56 58 79 34 db 60 40 4e 88 0f be db 0f d6 ca 8c
+    49 f6 76 6a b6 03 84 9f 61 ac 91 dc
+Nikhil saw: +20 ms, L to K, 44 sealed bytes in one read:
+    d0 1c b9 d4 90 7d 67 27 96 ec af a1 9c 21 7c 4b
+    10 38 8e 25 d6 fc af 08 59 63 b9 81 7e e1 72 28
+    0b dc de 92 ff 84 ed ff 20 87 04 45
+Nikhil saw: +21 ms, K to L, 228 sealed bytes in one read:
+    16 de 48 1f d8 6a f5 60 b5 ff 1b b8 5e 1a 5e c7
+    1f ed 14 a9 2c 07 92 f8 1d 9b 36 07 4c fb a5 9b
+    73 0d 6a 8b 78 55 ec bd 68 30 d1 b5 bc d6 3c 28
+    fe db 03 33 24 63 1f d2 43 65 08 2a f0 95 d0 ef
+    ... (164 more)
+Nikhil saw: +28 ms, L to K, 28 sealed bytes in one read:
+    3c 0b cd 08 d7 51 c8 3f 09 3e 18 0f af 98 07 ec
+    6d 43 e6 54 f7 e3 43 b3 9f 2a d9 da
+Nikhil saw: +28 ms, K to L, 68 sealed bytes in one read:
+    fe 65 57 36 7e fb 91 ae 25 b9 2c da 26 6d 56 a5
+    cc 4c 56 90 b2 f9 18 c1 5b 00 a3 fd d4 ec 01 64
+    02 01 d7 5c 2d 47 ba cf 79 b0 c3 92 8f ff 54 01
+    e8 03 44 ce 5a b8 10 2b 37 1a c0 24 e0 b8 98 e1
+    ... (4 more)
+Nikhil saw: +32 ms, L to K, 800 sealed bytes in one read:
+    8c 0f 7b 85 72 d4 30 73 16 36 6d 65 e1 1f 00 96
+    35 66 6d d1 20 57 51 e9 9c 98 49 00 14 d8 70 94
+    3e 5e 56 66 0d 85 52 dc 9b 12 9c d7 22 88 2b e6
+    01 bb c6 55 c7 95 95 b9 77 41 7d fc fa 79 22 1c
+    ... (736 more)
+Nikhil saw: +32 ms, L to K, 28 sealed bytes in one read:
+    18 57 0e fa bd f4 8a fb d9 c6 a5 e1 5a a5 71 85
+    a9 99 22 e3 cd 71 77 16 12 a7 dd 64
+Nikhil saw: +686 ms, L to K, 92 sealed bytes in one read:
+    4d 5b 26 85 ee 82 30 0b 8f 9a aa 2a 4d 01 19 42
+    34 21 c6 f3 45 b0 68 5c 99 9a b7 d8 30 4c d2 a6
+    83 21 1c 6c c8 e0 30 38 b0 a2 61 95 a8 8a 69 63
+    65 77 63 50 60 c7 5c 28 54 70 53 1c a1 35 43 ad
+    ... (28 more)
+Nikhil saw: +686 ms, K to L, 44 sealed bytes in one read:
+    65 ef 32 2e aa 85 0f de e0 02 c5 66 1f 38 d6 8f
+    f7 e2 aa ef 95 09 bc e1 e3 5d 03 69 94 3b e5 1a
+    49 f2 83 4c 3e 24 5d 19 42 47 74 58
+Nikhil saw: +687 ms, L to K, 60 sealed bytes in one read:
+    ae db 1e b4 42 de 4c 8b a3 03 e6 6a 32 dc eb 1e
+    d5 f4 d5 6e ec 1b 23 5f e6 89 e2 33 27 39 80 dd
+    72 81 6c a4 e7 5f c1 d2 57 26 8b cd ce c7 7e b1
+    c9 76 63 dc 6d 6e 26 29 d2 d5 30 9f
+Nikhil saw: +687 ms, K to L, 60 sealed bytes in one read:
+    f7 74 fb e1 b1 a5 14 1a 4c 6f 2c 61 75 3c c7 97
+    e3 5f c7 20 44 e4 93 1f 82 96 b7 ee 54 df 7b 2d
+    62 c6 f3 53 08 4d 0e 08 ae 0c 8d 04 21 57 1f fd
+    3c 85 b1 fa 3c 08 cb 81 bf 7b f7 4f
+Nikhil saw: +687 ms, K to L, 204 sealed bytes in one read:
+    13 bd f3 07 40 cc 1d ac 44 8a 4b 48 2f 1d b7 82
+    d0 8a d4 16 94 76 23 e7 d5 ff f8 91 13 17 d3 6b
+    d6 e0 a5 4f fa 32 cb aa cd 0d 2e 33 7d 9d eb 5b
+    2e f0 e9 f4 f4 35 5d db ee 3a a6 6f ed ad 2d 85
+    ... (140 more)
+Nikhil saw: +687 ms, L to K, 212 sealed bytes in one read:
+    44 83 91 bd 08 0b 44 a3 a6 ea 4b 7c 14 f4 df 2e
+    a1 df 5a 66 94 83 8d 93 c0 d4 70 36 d4 42 a3 9b
+    1a 7f 33 11 f7 cb e5 0a 35 51 e2 90 b1 92 a8 05
+    bb 4b a8 99 1e b3 f2 6f bb 50 e3 6c 21 bf 01 7e
+    ... (148 more)
+Nikhil saw: +687 ms, L to K, 84 sealed bytes in one read:
+    50 d2 56 93 fc b6 23 1c ac 0f d2 30 9f 80 bc 91
+    e2 a2 da c0 8a 89 20 8a 6d 09 2d b4 9a 93 5a 3c
+    6f 1b ee 8e 53 0d 89 b3 26 29 ea d7 56 c3 39 2c
+    91 50 ee dc 9a 15 55 b2 95 56 33 56 58 3b 22 0d
+    ... (20 more)
+Nikhil saw: +738 ms, K to L, 228 sealed bytes in one read:
+    eb e7 1c 99 f6 c0 9e 4e 4d be 6f e6 2e cb cf 86
+    31 c5 d5 76 53 20 de 2f 33 c5 bf 4d 6e 7e 99 17
+    66 3a 5b 9a 61 f6 fd f7 78 02 5c db 78 85 b6 58
+    b2 b8 43 f4 fd d9 c8 60 92 8e c9 95 05 36 8d 24
+    ... (164 more)
+Nikhil saw: +740 ms, L to K, 52 sealed bytes in one read:
+    f7 11 a2 b8 44 78 d2 ec aa 8b ee ec 3d 0b 5f 9d
+    c5 50 fd 16 9b 2d b3 3b c5 ae 5a c1 35 66 cb d0
+    76 c8 88 70 08 29 ce ab 8c 4f f4 62 b7 48 bf e5
+    06 2e 5f ef
+Nikhil saw: +740 ms, K to L, 52 sealed bytes in one read:
+    c9 75 72 8c bc 86 99 70 58 de d4 af cd 42 7f 87
+    5c 58 3a ab d3 fa 69 6d 58 06 9f f3 29 2f 47 02
+    d6 c4 26 33 45 c5 98 8c 5c b3 83 be 3f 70 e7 51
+    6a 44 fe 24
+Nikhil saw: +740 ms, L to K, 84 sealed bytes in one read:
+    43 b1 30 82 1a 2e 8a 6d ab c1 c4 ea 03 21 5a 6b
+    d4 65 33 bd 41 28 fb b4 ab 71 64 95 2d 90 fa c4
+    f6 69 25 38 a2 11 78 b2 2b 10 bb 3f 65 99 55 0e
+    0b 7a 93 d6 fb d8 58 a9 87 4c d1 3c 35 bc 98 c3
+    ... (20 more)
+Nikhil saw: +741 ms, K to L, 84 sealed bytes in one read:
+    bf 33 4a 0e a2 5a 0e fb be ad 6a 20 48 11 eb 8d
+    50 05 17 f7 50 a3 d7 49 0c c5 af 28 9f 09 cc 25
+    25 9a 21 08 d6 13 58 5d 4c 80 af 3b 59 9f bd 73
+    96 8e 77 41 5f 71 b4 6e 1b 08 b6 2a 56 12 3e 55
+    ... (20 more)
+Nikhil saw: +741 ms, L to K, 268 sealed bytes in one read:
+    20 0e 80 97 33 54 da c4 22 ce 8a 37 12 21 8f e4
+    cb 03 b1 9b 0e ae e1 d4 38 34 22 ea f8 af d1 3a
+    92 13 60 43 75 87 bd 0a 01 3a 3e 79 79 b9 7d 2d
+    67 e1 dc 10 32 c5 a8 28 e5 32 88 c6 2e 60 90 5a
+    ... (204 more)
+Nikhil saw: +741 ms, K to L, 68 sealed bytes in one read:
+    e8 23 fc 38 a8 df 58 6e db e4 12 ac 57 56 37 a4
+    27 2d ee dc b4 28 56 20 6a 0b 7a 0e a9 32 a2 eb
+    12 5a 8f f3 3e 83 ac c2 f7 13 89 ee 37 23 0c 49
+    da 01 ab 86 f7 a1 df 5f 8f 3e 59 cb 10 26 e3 26
+    ... (4 more)
+Nikhil saw: +742 ms, L to K, 92 sealed bytes in one read:
+    cd 15 b2 e1 c1 40 89 43 2e 7d 52 6e e2 c0 1b 1b
+    ce 7b e8 43 75 ab 50 f1 b3 2c 42 4e 80 19 f2 75
+    cd ab 6f df aa 8a 6e 1e 23 65 e8 d7 4a c8 ba 57
+    e6 8c e8 cb a1 ac 58 06 44 88 26 ab f5 4e 27 51
+    ... (28 more)
+Nikhil saw: +742 ms, K to L, 84 sealed bytes in one read:
+    95 e5 c5 7d 9a 15 5c 02 2f 08 1f ba 98 f0 a1 bd
+    85 76 ad 13 17 ca d6 d9 4d 79 a6 a6 cd f9 ce 90
+    05 f2 06 9d ad 3f 92 fc d4 64 37 04 8f 10 06 9e
+    1a 17 06 03 8c 0a c7 ac 1e 76 6f 33 00 31 ae b5
+    ... (20 more)
+Nikhil saw: +742 ms, L to K, 124 sealed bytes in one read:
+    1d e7 c5 5e c0 d3 09 00 de 29 b6 3c 26 23 9e 5e
+    19 2d 4b 72 bd 2f 3f 52 5d 1d 00 f7 6b a9 d2 19
+    56 2a 30 d3 6f 77 c7 b4 58 c0 3d d3 a6 e1 cd b6
+    d8 f1 01 12 f6 7c 74 34 f9 89 a5 24 33 c5 da d5
+    ... (60 more)
+Nikhil saw: +743 ms, K to L, 76 sealed bytes in one read:
+    fd 71 8c 94 ba 32 78 74 ae 22 7a aa 94 79 5a 71
+    dc 1a 7f 1d ca ed 4e f8 a8 78 00 6d 73 db 5b bc
+    81 d0 0b f1 d3 32 9c 2b ea 7e 60 3a 8b bd 64 79
+    ee 61 75 07 a3 94 5c 8c f5 53 bb ac 68 eb 72 f5
+    ... (12 more)
+Nikhil saw: +743 ms, L to K, 76 sealed bytes in one read:
+    b1 a3 e0 9c 3b 9a f8 a8 68 26 5e 9d 73 bc b2 a3
+    8d 8b 61 14 31 7f 5d 97 3b 5f 19 f1 a3 5c dd ec
+    2f 43 02 65 af fa cf 89 60 5f 14 e6 1a 9e 36 aa
+    cc 30 75 ec 64 c8 9e 58 47 ab 01 73 37 70 01 8f
+    ... (12 more)
+Nikhil saw: +744 ms, K to L, 92 sealed bytes in one read:
+    e4 20 4a d9 28 82 a4 05 19 f6 be 48 43 33 7b 07
+    ba 03 46 54 dd 67 86 6e 0c 55 db b3 0e b1 26 69
+    a0 57 a0 fa 98 5c d1 01 26 0c f5 97 17 8a fb a0
+    2f 81 b6 5a 7d ae 2c 6d 55 c1 37 68 af 31 ad e4
+    ... (28 more)
+Nikhil saw: +791 ms, K to L, 388 sealed bytes in one read:
+    b4 03 bb 83 52 45 36 d5 a5 ab 14 e8 b2 50 6d 03
+    d0 6d e4 0b 38 ff 65 46 67 21 bf 67 16 19 71 20
+    ae d5 2a 5b 8b e9 df 40 1f 17 95 45 85 ae 0d 96
+    b4 d6 50 79 93 12 c4 8f 7d 6e a2 15 e1 92 df 88
+    ... (324 more)
+Nikhil saw: +792 ms, L to K, 76 sealed bytes in one read:
+    46 68 d4 64 89 cf 65 b7 6a 49 d2 68 10 66 7f ce
+    25 41 52 a1 06 fb 07 26 5f 0a 60 9d 6a ea f0 58
+    44 81 42 61 df 9f 18 ec 80 29 ef 41 f8 c3 09 60
+    ba 16 d2 95 bb 2d c5 61 e4 d1 c8 ca 23 48 07 d6
+    ... (12 more)
+Nikhil saw: +792 ms, L to K, 84 sealed bytes in one read:
+    55 0a 51 07 20 23 ee d0 24 51 0e 36 e3 47 1f ab
+    54 1f 07 25 11 16 26 76 90 a6 b9 ea 85 dd 72 05
+    52 17 51 a7 15 3c d2 a6 2a d5 dd 79 c9 36 95 14
+    32 42 10 22 bc b0 7e b8 0c 84 a8 ea 5e 94 bb 23
+    ... (20 more)
+Nikhil saw: +792 ms, L to K, 36 sealed bytes in one read:
+    56 31 9e 98 94 30 63 01 f7 32 d3 3c 95 a4 74 5e
+    27 47 34 91 f3 cb 9f 1a 0f d0 c9 93 0b 5b 0e c1
+    2e 51 3e a1
+Nikhil saw: +793 ms, K to L, 36 sealed bytes in one read:
+    ee e1 ee 24 a7 06 2e eb ba df 20 09 ac 12 f3 6a
+    49 06 d1 ee 19 14 14 08 5c bb 11 ed 6a e2 5f 47
+    e6 9c b3 0f
+Nikhil saw: +793 ms, K to L, 36 sealed bytes in one read:
+    f4 3c 37 ee 30 92 00 33 ad 1a 90 28 c6 ce 4f 81
+    89 dd d8 2e d1 ad 1f 35 6e 6a ce 18 9a 3e 71 40
+    d3 28 0f 02
+Nikhil saw: +793 ms, L to K, 36 sealed bytes in one read:
+    cc 64 8c 18 98 c2 0f 92 fb b3 b9 0b ea ce 40 9c
+    1b 9b c5 71 a3 e6 fe 40 24 a1 08 fb 22 8f e7 1e
+    4a 0f 7b 46
+
+The login table
+ row  time      dir     bytes  what
+   1  +0 ms    K to L     20  version line SSH-2.0-conch_0.10
+   2  +17 ms   L to K     22  version line SSH-2.0-OpenSSH_10.5
+   3  +17 ms   L to K   1040  type 20 (KEXINIT)
+   4  +17 ms   K to L    176  type 20 (KEXINIT)
+   5  +17 ms   K to L     48  type 30 (KEX_ECDH_INIT)
+   6  +19 ms   L to K    192  type 31 (KEX_ECDH_REPLY)
+   7  +19 ms   L to K     16  type 21 (NEWKEYS)
+   8  +20 ms   K to L     16  type 21 (NEWKEYS)
+   9  +20 ms   K to L   1792  sealed (packet borders unseen)
+  10  +19 ms   L to K   2624  sealed (packet borders unseen)
+K to L: rows add up to 2052, the tap counted 2052: match
+L to K: rows add up to 3894, the tap counted 3894: match
+# grep -c -a 'Ramkali' R.cap
+0
+# grep -c -a '387.63' R.cap
+0
+# grep -c -a 'ledger-2026-12-14' R.cap
+0
+# grep -c -a 'uname' R.cap
+0

@@ -1,0 +1,5 @@
+# sh code/ch10-tunnels/sanwer-box.sh setup   (conch built inside the VM, then the keys)
+# macOS 27.2.1, Apple M4 Pro, rustc 1.100.1 (20ddd0171 2026-11-25), OpenSSH_10.5p1, LibreSSL 3.3.6, 2026-12-14
+conch 0.10.0
+sanwer-box: the box's tunnel key, in the lab sshd's authorized_keys: restrict,port-forwarding,permitlisten="127.0.0.1:2291",permitopen="127.0.0.1:2291",command="echo this key only opens a tunnel"
+sanwer-box: conch-server's key, as Kavya knows it: SHA256:sxaVBz/9aivJgNgtt+y8uvR1U7EUSeeJ61OElI47M5o

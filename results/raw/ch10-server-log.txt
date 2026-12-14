@@ -1,0 +1,53 @@
+# conch server --log --host-key lab/out/ch10/host_ed25519 --authorized-keys lab/out/ch10/authorized_keys --port 2298 --calls 2 2>server.log (its log, the lines that are not packets)
+# macOS 27.2.1, Apple M4 Pro, rustc 1.100.1 (20ddd0171 2026-11-25), OpenSSH_10.5p1, LibreSSL 3.3.6, 2026-12-14
+conch-server 0.10.0: the Sanwer box, listening on 127.0.0.1:2298, as <you> (uid 501, shell /bin/zsh)
+host key SHA256:D8ZaaIAcwMYE5VZwKFi3f+q7OsQY5UTbzW9ixtlj2bs (lab/out/ch10/host_ed25519)
+authorized_keys: 2 key(s) for <you> (lab/out/ch10/authorized_keys)
+Connection from 127.0.0.1 port ... on 127.0.0.1 port 2298
+(-> the box sends, <- the box receives)
+  agreed: curve25519-sha256, ssh-ed25519, chacha20-poly1305@openssh.com
+  K, first byte fe, hashed as 37 bytes (an mpint); H 69 f8 09 5d 6f 95 4d da...
+  H signed with the host key SHA256:D8ZaaIAcwMYE5VZwKFi3f+q7OsQY5UTbzW9ixtlj2bs
+Accepted publickey for <you> from 127.0.0.1 port ... ssh-ed25519 SHA256:iqoCshJ/PdwxJ5YnzK64V01c6+G87tSYLr16uHFIICE
+<- type 90 (CHANNEL_OPEN): "direct-tcpip", Kavya's channel 2, to 127.0.0.1:2290, from 127.0.0.1:...
+conch-server: direct-tcpip from 127.0.0.1:... to 127.0.0.1:2290
+-> type 91 (CHANNEL_OPEN_CONFIRMATION): Kavya's channel 2 is the box's channel 0
+<- type 94 (CHANNEL_DATA): the box's channel 0, 86 bytes
+-> type 94 (CHANNEL_DATA): Kavya's channel 2, 182 bytes
+-> type 94 (CHANNEL_DATA): Kavya's channel 2, 59 bytes
+-> type 96 (CHANNEL_EOF): Kavya's channel 2
+<- type 96 (CHANNEL_EOF): the box's channel 0
+-> type 97 (CHANNEL_CLOSE): Kavya's channel 2
+<- type 97 (CHANNEL_CLOSE): the box's channel 0
+<- type 1 (DISCONNECT): reason 11, "disconnected by user"
+the box closes the connection at +106 ms
+Connection from 127.0.0.1 port ... on 127.0.0.1 port 2298
+(-> the box sends, <- the box receives)
+  agreed: curve25519-sha256, ssh-ed25519, chacha20-poly1305@openssh.com
+  K, first byte 0e, hashed as 36 bytes (an mpint); H bb f1 ec 6d f8 96 7e cc...
+  H signed with the host key SHA256:D8ZaaIAcwMYE5VZwKFi3f+q7OsQY5UTbzW9ixtlj2bs
+Accepted publickey for <you> from 127.0.0.1 port ... ssh-ed25519 SHA256:iqoCshJ/PdwxJ5YnzK64V01c6+G87tSYLr16uHFIICE
+<- type 80 (GLOBAL_REQUEST): "tcpip-forward", want reply yes, localhost:2295
+conch-server: tcpip-forward: the client asked for localhost:2295; listening on 127.0.0.1:2295 only
+-> type 81 (REQUEST_SUCCESS)
+conch-server: a call on localhost:2295 from 127.0.0.1:..., for the client
+-> type 90 (CHANNEL_OPEN): "forwarded-tcpip", the box's channel 0, localhost:2295, from 127.0.0.1:...
+<- type 91 (CHANNEL_OPEN_CONFIRMATION): the box's channel 0 is Kavya's channel 0
+-> type 94 (CHANNEL_DATA): Kavya's channel 0, 86 bytes
+<- type 94 (CHANNEL_DATA): the box's channel 0, 182 bytes
+<- type 94 (CHANNEL_DATA): the box's channel 0, 59 bytes
+<- type 96 (CHANNEL_EOF): the box's channel 0
+-> type 96 (CHANNEL_EOF): Kavya's channel 0
+-> type 97 (CHANNEL_CLOSE): Kavya's channel 0
+<- type 97 (CHANNEL_CLOSE): the box's channel 0
+<- type 1 (DISCONNECT): reason 11, "disconnected by user"
+the box closes the connection at +517 ms
+# the same log: the forwarding messages, with what Nikhil saw of each
+<- type 90 (CHANNEL_OPEN): "direct-tcpip", Kavya's channel 2, to 127.0.0.1:2290, from 127.0.0.1:...
+   Nikhil saw: 127.0.0.1:... to 127.0.0.1:2298, 92 bytes, sealed, packet 7, at +82 ms
+<- type 80 (GLOBAL_REQUEST): "tcpip-forward", want reply yes, localhost:2295
+   Nikhil saw: 127.0.0.1:... to 127.0.0.1:2298, 68 bytes, sealed, packet 7, at +4 ms
+-> type 81 (REQUEST_SUCCESS)
+   Nikhil saw: 127.0.0.1:2298 to 127.0.0.1:..., 28 bytes, sealed, packet 7, at +4 ms
+-> type 90 (CHANNEL_OPEN): "forwarded-tcpip", the box's channel 0, localhost:2295, from 127.0.0.1:...
+   Nikhil saw: 127.0.0.1:2298 to 127.0.0.1:..., 92 bytes, sealed, packet 8, at +180 ms

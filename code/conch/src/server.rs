@@ -18,6 +18,7 @@ use crate::authorized;
 use crate::channel::{self, Inbound, Outbound};
 use crate::connect::{Log, Receiver, Sender};
 use crate::ed25519;
+use crate::forward::{self, HostPort};
 use crate::hostkey::{self, ED25519, HostKey};
 use crate::kex::{self, KAs};
 use crate::kexinit::{self, KexInit};
@@ -34,9 +35,10 @@ use crate::{version, x25519};
 use std::collections::VecDeque;
 use std::fs::File;
 use std::io::{BufReader, Read, Write};
-use std::net::{SocketAddr, TcpListener, TcpStream};
+use std::net::{Shutdown, SocketAddr, TcpListener, TcpStream};
 use std::os::unix::process::{CommandExt, ExitStatusExt};
 use std::process::{Command, Stdio};
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, mpsc};
 use std::time::{Duration, Instant};
 
@@ -139,6 +141,7 @@ fn connection(stream: TcpStream, b: &TheBox) -> Result<(), String> {
             .peer_addr()
             .map(|a| a.to_string())
             .unwrap_or_default(),
+        watcher: "Nikhil",
     };
     eprintln!(
         "Connection from 127.0.0.1 port {} on 127.0.0.1 port {}",
@@ -231,12 +234,12 @@ fn connection(stream: TcpStream, b: &TheBox) -> Result<(), String> {
     // Chapter 5: NEWKEYS both ways, then the box seals with key D and
     // opens with key C.
     let mut up = Sender {
-        out,
+        out: Box::new(out),
         dir: Direction::new(2),
         rng,
     };
     let mut down = Receiver {
-        inp,
+        inp: BufReader::new(Box::new(inp)),
         dir: Direction::new(2),
     };
     let (seq, n) = up.send(&[msg::NEWKEYS])?;
@@ -505,6 +508,11 @@ struct Chan {
     eof_sent: bool,
     close_sent: bool,
     close_received: bool,
+    /// Chapter 10: a forwarded TCP call in place of a program.
+    tcp: Option<TcpStream>,
+    /// Chapter 10: a "forwarded-tcpip" the client has not answered yet.
+    opening: bool,
+    eof_received: bool,
 }
 
 enum Event {
@@ -526,7 +534,16 @@ enum Event {
         chan: u32,
         exit: Exit,
     },
+    /// Chapter 10: a call came in on a port the client asked for (-R).
+    Accepted {
+        at: HostPort,
+        stream: TcpStream,
+        from: HostPort,
+    },
 }
+
+/// Chapter 10: the ports this connection listens on for the client.
+type Listeners = Vec<(HostPort, Arc<AtomicBool>)>;
 
 /// After a program on a pty has ended, how long to wait for the last of
 /// its screen before closing the call anyway (a job it left running in
@@ -565,6 +582,7 @@ fn sessions(
     });
     let mut chans: Vec<Chan> = Vec::new();
     let mut next_number = 0;
+    let mut listeners: Listeners = Vec::new();
     let result = loop {
         let ev = match rx.recv_timeout(Duration::from_millis(50)) {
             Ok(ev) => Some(ev),
@@ -586,10 +604,16 @@ fn sessions(
                 &mut chans,
                 &mut next_number,
                 &tx,
+                &mut listeners,
                 seq,
                 wire,
                 &payload,
             ),
+            Some(Event::Accepted { at, stream, from }) => {
+                let ours = next_number;
+                next_number += 1;
+                accepted(&mut up, log, &mut chans, ours, at, stream, from)
+            }
             Some(Event::Output { chan, code, bytes }) => {
                 if let Some(c) = chans.iter_mut().find(|c| c.ours == chan) {
                     c.pending.push_back((code, bytes));
@@ -626,6 +650,9 @@ fn sessions(
             pty_session::hang_up(pid);
         }
     }
+    for (_, stop) in &listeners {
+        stop.store(true, Ordering::Relaxed);
+    }
     if log.on {
         eprintln!("the box closes the connection at +{} ms", log.ms());
     }
@@ -646,6 +673,9 @@ fn send(
 /// Output as far as the client's window allows; when the program has
 /// ended and its output is all sent: EOF, its exit code, CLOSE.
 fn flush(up: &mut Sender, log: &Log, c: &mut Chan) -> Result<(), String> {
+    if c.opening {
+        return Ok(());
+    }
     if c.close_sent {
         c.pending.clear();
         return Ok(());
@@ -685,6 +715,9 @@ fn flush(up: &mut Sender, log: &Log, c: &mut Chan) -> Result<(), String> {
         if bytes.is_empty() {
             c.pending.pop_front();
         }
+    }
+    if c.tcp.is_some() {
+        return tcp_ends(up, log, c);
     }
     let Some((exit, when)) = c.exit.clone() else {
         return Ok(());
@@ -742,6 +775,7 @@ fn packet(
     chans: &mut Vec<Chan>,
     next_number: &mut u32,
     tx: &mpsc::Sender<Event>,
+    listeners: &mut Listeners,
     seq: u32,
     wire: usize,
     payload: &[u8],
@@ -763,6 +797,80 @@ fn packet(
                 String::from_utf8_lossy(text)
             ));
             return Ok(false);
+        }
+        msg::GLOBAL_REQUEST
+            if forward::decode_forward_request(payload)
+                .map_err(bad)?
+                .is_some() =>
+        {
+            let (name, want, at) = forward::decode_forward_request(payload)
+                .map_err(bad)?
+                .expect("checked");
+            got(&format!(
+                "{}: \"{name}\", want reply {}, {at}",
+                msg::label(t),
+                yes(want)
+            ));
+            let reply = if name == forward::TCPIP_FORWARD {
+                listen_for_client(at, tx, listeners)
+            } else {
+                let found =
+                    listeners.iter().position(|(a, _)| a.port == at.port);
+                found.map(|i| {
+                    listeners.remove(i).1.store(true, Ordering::Relaxed);
+                    None
+                })
+            };
+            if want {
+                let (p, what) = match reply {
+                    Some(port) => (
+                        forward::request_success(port),
+                        msg::label(msg::REQUEST_SUCCESS),
+                    ),
+                    None => (
+                        channel::request_failure(),
+                        msg::label(msg::REQUEST_FAILURE),
+                    ),
+                };
+                send(up, log, &p, &what)?;
+            }
+        }
+        msg::CHANNEL_OPEN_CONFIRMATION | msg::CHANNEL_OPEN_FAILURE => {
+            let ours = r.uint32("recipient channel").map_err(bad)?;
+            let Some(i) =
+                chans.iter().position(|c| c.ours == ours && c.opening)
+            else {
+                got(&msg::label(t));
+                return Err(format!("{}: no channel {ours}", msg::label(t)));
+            };
+            if t == msg::CHANNEL_OPEN_FAILURE {
+                got(&format!("{}: the box's channel {ours}", msg::label(t)));
+                chans.remove(i);
+                return Ok(true);
+            }
+            let c = &mut chans[i];
+            c.theirs = r.uint32("sender channel").map_err(bad)?;
+            let window = r.uint32("initial window size").map_err(bad)?;
+            let max_packet = r.uint32("maximum packet size").map_err(bad)?;
+            got(&format!(
+                "{}: the box's channel {ours} is Kavya's channel {}",
+                msg::label(t),
+                c.theirs
+            ));
+            c.outbound = Outbound {
+                left: window,
+                max_packet: max_packet.min(channel::MAX_PACKET),
+            };
+            c.opening = false;
+            join_tcp(c, tx)?;
+        }
+        msg::CHANNEL_OPEN if payload.get(5..17) == Some(b"direct-tcpip") => {
+            let open = forward::Open::decode(payload)
+                .map_err(bad)?
+                .expect("type 90");
+            let ours = *next_number;
+            *next_number += 1;
+            direct(up, log, chans, tx, ours, open, &got)?;
         }
         msg::GLOBAL_REQUEST => {
             let name = String::from_utf8_lossy(r.string("name").map_err(bad)?)
@@ -839,6 +947,9 @@ fn packet(
                 eof_sent: false,
                 close_sent: false,
                 close_received: false,
+                tcp: None,
+                opening: false,
+                eof_received: false,
             });
         }
         msg::CHANNEL_WINDOW_ADJUST..=msg::CHANNEL_REQUEST => {
@@ -908,6 +1019,7 @@ fn channel_message(
         }
         msg::CHANNEL_EOF => {
             got(&format!("{}: the box's channel {ours}", msg::label(t)));
+            c.eof_received = true;
             // Without a pty: the end of the program's standard input.
             if c.pty.is_none()
                 && let Some(input) = c.input.take()
@@ -919,6 +1031,9 @@ fn channel_message(
             got(&format!("{}: the box's channel {ours}", msg::label(t)));
             c.close_received = true;
             c.input = None;
+            if let Some(s) = &c.tcp {
+                let _ = s.shutdown(Shutdown::Both);
+            }
             if c.exit.is_none()
                 && let Some(pid) = c.pid
             {
@@ -1202,4 +1317,229 @@ fn reader(
         }
         let _ = tx.send(Event::OutputEnd { chan });
     });
+}
+
+// Chapter 10: port forwarding, the box's half (RFC 4254 7).
+
+/// A new channel for a forwarded call: no program, a TCP socket.
+fn tcp_chan(
+    ours: u32,
+    theirs: u32,
+    window: u32,
+    max_packet: u32,
+    stream: TcpStream,
+) -> Chan {
+    Chan {
+        ours,
+        theirs,
+        inbound: Inbound::new(channel::WINDOW),
+        outbound: Outbound {
+            left: window,
+            max_packet: max_packet.min(channel::MAX_PACKET),
+        },
+        pty: None,
+        started: true,
+        input: None,
+        term: None,
+        pid: None,
+        pending: VecDeque::new(),
+        streams: 0,
+        exit: None,
+        eof_sent: false,
+        close_sent: false,
+        close_received: false,
+        tcp: Some(stream),
+        opening: false,
+        eof_received: false,
+    }
+}
+
+/// Starts passing bytes between the channel and its socket: one thread
+/// reads the socket into events, one writes the client's data to it.
+fn join_tcp(c: &mut Chan, tx: &mpsc::Sender<Event>) -> Result<(), String> {
+    let s = c.tcp.as_ref().ok_or("no socket")?;
+    let mut from = s.try_clone().map_err(|e| e.to_string())?;
+    let mut to = s.try_clone().map_err(|e| e.to_string())?;
+    reader(tx.clone(), c.ours, 0, move |buf| from.read(buf));
+    let (input, bytes) = mpsc::channel::<Option<Vec<u8>>>();
+    std::thread::spawn(move || {
+        while let Ok(Some(b)) = bytes.recv() {
+            if to.write_all(&b).is_err() {
+                break;
+            }
+        }
+        // the client's EOF: the program at the other end reads its end
+        let _ = to.shutdown(Shutdown::Write);
+    });
+    c.input = Some(input);
+    c.streams = 1;
+    Ok(())
+}
+
+/// A forwarded call's end: EOF when the socket has nothing more, CLOSE
+/// once both sides have sent EOF.
+fn tcp_ends(up: &mut Sender, log: &Log, c: &mut Chan) -> Result<(), String> {
+    if c.streams == 0 && c.pending.is_empty() && !c.eof_sent {
+        let what = format!(
+            "{}: Kavya's channel {}",
+            msg::label(msg::CHANNEL_EOF),
+            c.theirs
+        );
+        send(up, log, &channel::only(msg::CHANNEL_EOF, c.theirs), &what)?;
+        c.eof_sent = true;
+    }
+    if c.eof_sent && c.eof_received && !c.close_sent {
+        let what = format!(
+            "{}: Kavya's channel {}",
+            msg::label(msg::CHANNEL_CLOSE),
+            c.theirs
+        );
+        send(up, log, &channel::only(msg::CHANNEL_CLOSE, c.theirs), &what)?;
+        c.close_sent = true;
+    }
+    Ok(())
+}
+
+/// Where conch-server will connect for a client: its own machine only.
+/// OpenSSH's sshd connects anywhere unless PermitOpen says otherwise.
+fn loopback(host: &str) -> bool {
+    host == "127.0.0.1" || host == "localhost"
+}
+
+/// RFC 4254 7.2: "direct-tcpip": connect, then confirm or refuse.
+fn direct(
+    up: &mut Sender,
+    log: &Log,
+    chans: &mut Vec<Chan>,
+    tx: &mpsc::Sender<Event>,
+    ours: u32,
+    open: forward::Open,
+    got: &dyn Fn(&str),
+) -> Result<(), String> {
+    let (to, from) = open.ends.clone().ok_or("direct-tcpip without ends")?;
+    got(&format!(
+        "{}: \"direct-tcpip\", Kavya's channel {}, to {to}, from {from}",
+        msg::label(msg::CHANNEL_OPEN),
+        open.theirs
+    ));
+    let refuse = |up: &mut Sender, reason: u32, text: &str| {
+        eprintln!("conch-server: direct-tcpip to {to} refused: {text}");
+        let what = format!(
+            "{}: Kavya's channel {}, reason {reason}",
+            msg::label(msg::CHANNEL_OPEN_FAILURE),
+            open.theirs
+        );
+        let p = forward::open_failure(open.theirs, reason, text);
+        send(up, log, &p, &what)
+    };
+    if !loopback(&to.host) {
+        let text = "conch-server connects only to its own machine";
+        return refuse(up, forward::PROHIBITED, text);
+    }
+    let addr = SocketAddr::from(([127, 0, 0, 1], to.port as u16));
+    let stream = match TcpStream::connect_timeout(&addr, Duration::from_secs(5))
+    {
+        Ok(s) => s,
+        Err(e) => {
+            return refuse(up, forward::CONNECT_FAILED, &e.to_string());
+        }
+    };
+    eprintln!("conch-server: direct-tcpip from {from} to {to}");
+    let what = format!(
+        "{}: Kavya's channel {} is the box's channel {ours}",
+        msg::label(msg::CHANNEL_OPEN_CONFIRMATION),
+        open.theirs
+    );
+    let p = forward::open_confirmation(
+        open.theirs,
+        ours,
+        channel::WINDOW,
+        channel::MAX_PACKET,
+    );
+    send(up, log, &p, &what)?;
+    let mut c =
+        tcp_chan(ours, open.theirs, open.window, open.max_packet, stream);
+    join_tcp(&mut c, tx)?;
+    chans.push(c);
+    Ok(())
+}
+
+/// RFC 4254 7.1: "tcpip-forward". conch-server listens on 127.0.0.1
+/// whatever address the client names, as OpenSSH's sshd does with its
+/// default GatewayPorts no. Returns the answer: Some(port to report) or
+/// None for "no".
+fn listen_for_client(
+    at: HostPort,
+    tx: &mpsc::Sender<Event>,
+    listeners: &mut Listeners,
+) -> Option<Option<u32>> {
+    let l = TcpListener::bind(("127.0.0.1", at.port as u16));
+    let l = match l {
+        Ok(l) => l,
+        Err(e) => {
+            eprintln!("conch-server: tcpip-forward {at}: {e}");
+            return None;
+        }
+    };
+    let port = l.local_addr().ok()?.port();
+    eprintln!(
+        "conch-server: tcpip-forward: the client asked for {}; listening \
+         on 127.0.0.1:{port} only",
+        at
+    );
+    l.set_nonblocking(true).ok()?;
+    let stop = Arc::new(AtomicBool::new(false));
+    let (tx, flag) = (tx.clone(), stop.clone());
+    let asked = HostPort {
+        host: at.host.clone(),
+        port: port as u32,
+    };
+    listeners.push((asked.clone(), stop));
+    std::thread::spawn(move || {
+        while !flag.load(Ordering::Relaxed) {
+            match l.accept() {
+                Ok((stream, peer)) => {
+                    let _ = stream.set_nonblocking(false);
+                    let from =
+                        HostPort::new(&peer.ip().to_string(), peer.port());
+                    let at = asked.clone();
+                    if tx.send(Event::Accepted { at, stream, from }).is_err() {
+                        return;
+                    }
+                }
+                Err(_) => std::thread::sleep(Duration::from_millis(50)),
+            }
+        }
+    });
+    // RFC 4254 7.1: the port goes back only when the client asked for 0
+    Some((at.port == 0).then_some(port as u32))
+}
+
+/// A call came in on a client's port: "forwarded-tcpip" to the client.
+fn accepted(
+    up: &mut Sender,
+    log: &Log,
+    chans: &mut Vec<Chan>,
+    ours: u32,
+    at: HostPort,
+    stream: TcpStream,
+    from: HostPort,
+) -> Result<bool, String> {
+    eprintln!("conch-server: a call on {at} from {from}, for the client");
+    let p = forward::forwarded_tcpip(
+        ours,
+        channel::WINDOW,
+        channel::MAX_PACKET,
+        &at,
+        &from,
+    );
+    let what = format!(
+        "{}: \"forwarded-tcpip\", the box's channel {ours}, {at}, from {from}",
+        msg::label(msg::CHANNEL_OPEN)
+    );
+    send(up, log, &p, &what)?;
+    let mut c = tcp_chan(ours, 0, 0, 0, stream);
+    c.opening = true;
+    chans.push(c);
+    Ok(true)
 }

@@ -1,0 +1,22 @@
+# conch plain tap --port 2297 --to 2290 --calls 1   (chapter 1's tap, standing past the tunnel's far end)
+# macOS 27.2.1, Apple M4 Pro, rustc 1.100.1 (20ddd0171 2026-11-25), OpenSSH_10.5p1, LibreSSL 3.3.6, 2026-12-14
+tap: Nikhil's shop, listening on 127.0.0.1:2297, passing calls on to 127.0.0.1:2290
+Nikhil saw: a call from 127.0.0.1:... to 127.0.0.1:2297, passed on to 127.0.0.1:2290
+Nikhil saw: K to L, 86 bytes, at 0.3 ms
+    GET /rates.txt HTTP/1.1\r\n
+    Host: 127.0.0.1:2292\r\n
+    User-Agent: curl/8.7.1\r\n
+    Accept: */*\r\n
+    \r\n
+Nikhil saw: L to K, 182 bytes, at 0.6 ms
+    HTTP/1.0 200 OK\r\n
+    Server: SimpleHTTP Python/3.15.2\r\n
+    Date: Mon, 14 Dec 2026 04:24:45 GMT\r\n
+    Content-type: text/plain\r\n
+    Content-Length: 59\r\n
+    Last-Modified: Mon, 14 Dec 2026 04:23:22 GMT\r\n
+    \r\n
+Nikhil saw: L to K, 59 bytes, at 0.6 ms
+    evening rates, 14 December 2026\n
+    fat 3.5%: Rs 31.50 a litre\n
+Nikhil saw: the call ended after 1.2 ms: K to L 86 bytes in 1 pieces, L to K 241 bytes in 2 pieces

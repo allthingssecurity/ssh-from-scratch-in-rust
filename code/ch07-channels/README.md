@@ -68,14 +68,23 @@ cargo run -q --release -- exec --log --known-hosts lab/sshd/known_hosts \
 grep -E 'Accepted publickey|channel_req|Starting session|Received disconnect' \
   lab/sshd/sshd.log | tail -n 5
 # Step 3 (7.5): a ledger that is not there: standard error, exit-status 1
+# (echo $? right after it prints conch's own exit code, 1)
 cargo run -q --release -- exec --log --known-hosts lab/sshd/known_hosts \
   -i lab/sshd/kavya_ed25519 -p 2222 127.0.0.1 \
   cat "$PWD/ch01-what-nikhil-sees/sanwer/ledger-2026-12-13.csv" </dev/null
+echo $?
 # ...and the two outputs in two files
 cargo run -q --release -- exec --known-hosts lab/sshd/known_hosts \
   -i lab/sshd/kavya_ed25519 -p 2222 127.0.0.1 \
   cat "$PWD/ch01-what-nikhil-sees/sanwer/ledger-2026-12-13.csv" \
   >out.txt 2>err.txt; echo "exit $?"; wc -c out.txt err.txt; cat err.txt
+# ...and the same for the ledger that is there; cmp prints nothing when
+# the two files are equal, so echo says same
+cargo run -q --release -- exec --known-hosts lab/sshd/known_hosts \
+  -i lab/sshd/kavya_ed25519 -p 2222 127.0.0.1 \
+  cat "$PWD/ch01-what-nikhil-sees/sanwer/ledger-2026-12-14.csv" \
+  >out.txt 2>err.txt; echo "exit $?"; wc -c out.txt err.txt
+cmp out.txt ch01-what-nikhil-sees/sanwer/ledger-2026-12-14.csv && echo same
 rm out.txt err.txt
 # Step 4 (7.6): a window of 1,000 bytes and a slow reader
 cargo run -q --release -- exec --log --window 1000 --slow 1000 \
@@ -96,10 +105,12 @@ cargo run -q --release -- exec --log --known-hosts lab/sshd/known_hosts \
 cargo run -q --release -- exec --log --ignore-window \
   --known-hosts lab/sshd/known_hosts -i lab/sshd/kavya_ed25519 -p 2222 \
   127.0.0.1 'sleep 2; wc -c' </tmp/update.bin
+echo $?
 grep -E 'rcvd too much|peer ignored' lab/sshd/sshd.log | tail -n 8
 # Step 7 (7.9): git through conch: a bare repository in the lab folder
 # (lab/out/ch07/git, not in git), a clone, a commit, a push. From the
-# code folder. GIT_CONFIG_GLOBAL=/dev/null keeps your own git settings out.
+# code folder. GIT_CONFIG_GLOBAL=/dev/null keeps your own git settings out;
+# the step's last line unsets the three variables it exports.
 cargo build -q --release
 export GIT_CONFIG_GLOBAL=/dev/null
 G=$PWD/lab/out/ch07/git
@@ -118,6 +129,8 @@ git -c user.name=Kavya -c user.email=kavya@head-office.example commit -m "evenin
 git push origin main
 git -C "$G/sanwer.git" log --format='%s'
 cd -
+# Your own git settings and SSH program back, for this terminal
+unset GIT_CONFIG_GLOBAL GIT_SSH_VARIANT GIT_SSH_COMMAND
 # GIT_TRACE=1 before git clone prints the command line git gave conch.
 # Step 8 (7.9, optional, needs the internet): GitHub's KEXINIT. conch
 # sends no key and no name; it reads the menus, does the key exchange and

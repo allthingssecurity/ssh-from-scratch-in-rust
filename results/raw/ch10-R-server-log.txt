@@ -1,0 +1,49 @@
+# conch-lab: ~lakhan/conch/server.log   (conch-server on the box's 127.0.0.1:2223)
+# macOS 27.2.1, Apple M4 Pro, rustc 1.100.1 (20ddd0171 2026-11-25), OpenSSH_10.5p1, LibreSSL 3.3.6, 2026-12-14
+conch-server 0.10.0: the Sanwer box, listening on 127.0.0.1:2223, as lakhan (uid 1000, shell /bin/bash)
+host key SHA256:sxaVBz/9aivJgNgtt+y8uvR1U7EUSeeJ61OElI47M5o (conch/host_ed25519)
+authorized_keys: 1 key(s) for lakhan (conch/authorized_keys)
+Connection from 127.0.0.1 port ... on 127.0.0.1 port 2223
+(-> the box sends, <- the box receives)
+  ->       20 bytes  version line SSH-2.0-conch_0.10
+  <-       20 bytes  version line SSH-2.0-conch_0.10
+  -> #0   168 bytes  type 20 (KEXINIT)
+  <- #0   176 bytes  type 20 (KEXINIT)
+  agreed: curve25519-sha256, ssh-ed25519, chacha20-poly1305@openssh.com
+  <- #1    48 bytes  type 30 (KEX_ECDH_INIT)
+  K, first byte 25, hashed as 36 bytes (an mpint); H ed 22 94 4f 34 79 5c 9b...
+  H signed with the host key SHA256:sxaVBz/9aivJgNgtt+y8uvR1U7EUSeeJ61OElI47M5o
+  -> #1   192 bytes  type 31 (KEX_ECDH_REPLY)
+  -> #2    16 bytes  type 21 (NEWKEYS)
+  <- #2    16 bytes  type 21 (NEWKEYS)
+  <- #3    44 bytes  type 5 (SERVICE_REQUEST) "ssh-userauth"
+  -> #3    44 bytes  type 6 (SERVICE_ACCEPT)
+  <- #4   228 bytes  type 50 (USERAUTH_REQUEST): "lakhan", "publickey", signed
+Accepted publickey for lakhan from 127.0.0.1 port ... ssh-ed25519 SHA256:mzkHjRhQCtjo9X3Jz8PmFvZ2eQib49I0yuOJsAZtl3Y
+  -> #4    28 bytes  type 52 (USERAUTH_SUCCESS)
+<- type 90 (CHANNEL_OPEN): "session", Kavya's channel 0, window 2097152, max packet 32768
+   Nikhil saw: 127.0.0.1:... to 127.0.0.1:2223, 52 bytes, sealed, packet 5, at +55 ms
+-> type 91 (CHANNEL_OPEN_CONFIRMATION): Kavya's channel 0 is the box's channel 0, window 2097152, max packet 32768
+   Nikhil saw: 127.0.0.1:2223 to 127.0.0.1:..., 44 bytes, sealed, packet 5, at +55 ms
+<- type 98 (CHANNEL_REQUEST): the box's channel 0, "exec", want reply yes, "uname -sm; head -4 ledger-2026-12-14.csv"
+   Nikhil saw: 127.0.0.1:... to 127.0.0.1:2223, 84 bytes, sealed, packet 6, at +56 ms
+Starting session: command "uname -sm; head -4 ledger-2026-12-14.csv" for lakhan
+-> type 99 (CHANNEL_SUCCESS): Kavya's channel 0: yes
+   Nikhil saw: 127.0.0.1:2223 to 127.0.0.1:..., 36 bytes, sealed, packet 6, at +56 ms
+<- type 96 (CHANNEL_EOF): the box's channel 0
+   Nikhil saw: 127.0.0.1:... to 127.0.0.1:2223, 36 bytes, sealed, packet 7, at +57 ms
+-> type 94 (CHANNEL_DATA): Kavya's channel 0, 14 bytes
+   Nikhil saw: 127.0.0.1:2223 to 127.0.0.1:..., 52 bytes, sealed, packet 7, at +57 ms
+-> type 94 (CHANNEL_DATA): Kavya's channel 0, 193 bytes
+   Nikhil saw: 127.0.0.1:2223 to 127.0.0.1:..., 228 bytes, sealed, packet 8, at +58 ms
+-> type 96 (CHANNEL_EOF): Kavya's channel 0
+   Nikhil saw: 127.0.0.1:2223 to 127.0.0.1:..., 36 bytes, sealed, packet 9, at +59 ms
+-> type 98 (CHANNEL_REQUEST): Kavya's channel 0, "exit-status", want reply no, status 0
+   Nikhil saw: 127.0.0.1:2223 to 127.0.0.1:..., 52 bytes, sealed, packet 10, at +59 ms
+-> type 97 (CHANNEL_CLOSE): Kavya's channel 0
+   Nikhil saw: 127.0.0.1:2223 to 127.0.0.1:..., 36 bytes, sealed, packet 11, at +59 ms
+<- type 97 (CHANNEL_CLOSE): the box's channel 0
+   Nikhil saw: 127.0.0.1:... to 127.0.0.1:2223, 36 bytes, sealed, packet 8, at +105 ms
+<- type 1 (DISCONNECT): reason 11, "done"
+   Nikhil saw: 127.0.0.1:... to 127.0.0.1:2223, 44 bytes, sealed, packet 9, at +106 ms
+the box closes the connection at +106 ms

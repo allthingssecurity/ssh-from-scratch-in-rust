@@ -1,0 +1,10 @@
+# head office's sshd log (code/lab/sshd/sshd.log) while the box's tunnel ran
+# macOS 27.2.1, Apple M4 Pro, rustc 1.100.1 (20ddd0171 2026-11-25), OpenSSH_10.5p1, LibreSSL 3.3.6, 2026-12-14
+debug1: <code folder>/lab/sshd/authorized_keys:3: forced command: "echo this key only opens a tunnel"
+Accepted publickey for <you> from 127.0.0.1 port ... ssh2: ED25519 SHA256:h7X/S9yZeCfcYxAVWr7dPfqLlzl3bwcHhJxIgYwDJsU
+debug1: active: forced command: "echo this key only opens a tunnel"
+debug1: server_input_global_request: tcpip-forward listen 127.0.0.1 port 2291
+debug1: Local forwarding listening on 127.0.0.1 port 2291.
+debug1: channel 0: new port-listener [port listener] (inactive timeout: 0)
+debug1: channel 1: new forwarded-tcpip [forwarded-tcpip] (inactive timeout: 0)
+debug1: channel 1: free: forwarded-tcpip: listening port 2291 for 127.0.0.1 port ..., connect from 127.0.0.1 port ... to 127.0.0.1 port 2291, nchannels 2

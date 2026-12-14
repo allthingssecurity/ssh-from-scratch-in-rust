@@ -65,13 +65,15 @@ sh code/ch06-user-auth/vm-host-key.sh
 # Step 3 (6.2, 6.3): log in to the VM as lakhan with the lab password
 cargo run -q --release -- client --log --known-hosts lab/sshd/known_hosts \
   --user lakhan --password 127.0.0.1:2250
-# Step 4 (6.4): the same, keeping the password request...
+# Step 4 (6.4): the same, keeping the password request in lab/out/ch06
+# (inside your copy of the code, not in git)...
+mkdir -p lab/out/ch06
 echo sanwer-milk-2026 | cargo run -q --release -- client \
   --known-hosts lab/sshd/known_hosts --user lakhan --password \
-  --save-request /tmp/lakhan-request.hex 127.0.0.1:2250
+  --save-request lab/out/ch06/lakhan-request.hex 127.0.0.1:2250
 # ...and sending it again, unchanged, in a new connection
 cargo run -q --release -- client --log --known-hosts lab/sshd/known_hosts \
-  --user lakhan --replay-request /tmp/lakhan-request.hex 127.0.0.1:2250
+  --user lakhan --replay-request lab/out/ch06/lakhan-request.hex 127.0.0.1:2250
 # Step 5 (6.4): the VM's own log of those logins
 limactl shell conch-lab sudo journalctl -u conch-lab-sshd -o cat |
   grep -E 'Accepted|Failed' | tail -n 3
@@ -81,17 +83,18 @@ ssh-keygen -t ed25519 -N '' -C kavya@head-office -f lab/sshd/kavya_ed25519
 cat lab/sshd/kavya_ed25519.pub >>lab/sshd/authorized_keys
 sed '1d;$d' lab/sshd/kavya_ed25519 | base64 -d | xxd | head -n 4
 # Step 7 (6.5): a key with a passphrase; conch refuses it
-ssh-keygen -q -t ed25519 -N lab-passphrase -f /tmp/locked_ed25519
+mkdir -p lab/out/ch06
+ssh-keygen -q -t ed25519 -N lab-passphrase -f lab/out/ch06/locked_ed25519
 cargo run -q --release -- client --user kavya \
-  --identity /tmp/locked_ed25519 127.0.0.1:2222
-time ssh-keygen -y -P lab-passphrase -f /tmp/locked_ed25519
+  --identity lab/out/ch06/locked_ed25519 127.0.0.1:2222
+time ssh-keygen -y -P lab-passphrase -f lab/out/ch06/locked_ed25519
 # Step 8 (6.7, 6.8): log in to the lab sshd with Kavya's key, keeping the request
 cargo run -q --release -- client --log --known-hosts lab/sshd/known_hosts \
   --user "$USER" --identity lab/sshd/kavya_ed25519 \
-  --save-request /tmp/kavya-request.hex 127.0.0.1:2222
+  --save-request lab/out/ch06/kavya-request.hex 127.0.0.1:2222
 # Step 9 (6.8): the signed request again, unchanged, in a new connection
 cargo run -q --release -- client --log --known-hosts lab/sshd/known_hosts \
-  --user "$USER" --replay-request /tmp/kavya-request.hex 127.0.0.1:2222
+  --user "$USER" --replay-request lab/out/ch06/kavya-request.hex 127.0.0.1:2222
 # Step 10 (6.8): what the lab sshd wrote about the last two logins
 grep -E 'Accepted publickey|Failed publickey' lab/sshd/sshd.log | tail -n 2
 # Step 11: stop both boxes (from the ssh-book folder). The VM keeps its
@@ -104,3 +107,8 @@ If step 3 says the host key for `[127.0.0.1]:2250` is not known, run
 step 2 (the VM was made again, or the lab sshd's `known_hosts` is new).
 If step 8 gets `the box said no (type 51)`, the key's public line is not
 in `lab/sshd/authorized_keys` (step 6).
+If step 1 says `linux-box: conch-lab was made from another copy of the
+code`, the VM was created from another folder (an earlier clone) and
+mounts that folder's `code/lab`. Run step 1 from that copy, or delete the
+VM with `sh code/lab/linux-box.sh delete` and run step 1 again here; then
+step 2, because the new VM has a new host key.

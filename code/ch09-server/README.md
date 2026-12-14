@@ -64,8 +64,7 @@ mkdir -p lab/out/ch09
 cargo run -q --release -- keygen -f lab/out/ch09/host_ed25519 -C sanwer-box
 ssh-keygen -lf lab/out/ch09/host_ed25519.pub
 ssh-keygen -y -f lab/out/ch09/host_ed25519
-# Step 2 (9.3, 9.6): who may log in, and the Mac's ssh's record of the box
-# (steps 4 to 9 need these two files)
+# Step 2 (9.6): who may log in, and the Mac's ssh's record of the box
 cat lab/sshd/client_ed25519.pub lab/sshd/kavya_ed25519.pub \
   >lab/out/ch09/authorized_keys
 echo "[127.0.0.1]:2223 $(cut -d ' ' -f 1,2 lab/out/ch09/host_ed25519.pub)" \
@@ -84,14 +83,13 @@ echo "[127.0.0.1]:2223 $(cut -d ' ' -f 1,2 lab/out/ch09/dhruv_host.pub)" \
   >lab/out/ch09/known_hosts_dhruv
 ssh -v -F lab/sshd/ssh_config -o UserKnownHostsFile=lab/out/ch09/known_hosts_dhruv \
   -p 2223 lab uname -sm 2>&1 | grep -E 'Server host key|is known|Authenticated|^Darwin|^Linux'
-# Step 5 (9.6): the box, with its own key. In window 2 (Ctrl-C the box that
-# is running there first: step 4's, or step 8's):
+# Step 5 (9.6): the box, with its own key. In window 2 (Ctrl-C step 4's first):
 cargo run -q --release -- server --log --host-key lab/out/ch09/host_ed25519 \
   --authorized-keys lab/out/ch09/authorized_keys 2>server.log
 # Step 6 (9.6, 9.7): the Mac's ssh runs one command; then read both logs
 ssh -v -F lab/sshd/ssh_config -o UserKnownHostsFile=lab/out/ch09/known_hosts \
   -p 2223 lab uname -sm 2>ssh-v.txt
-grep -E 'remote software|kex: |Server host key|is known|WARNING|Authenticated|Exit status' ssh-v.txt
+grep -E 'remote software|kex: |Server host key|Authenticated|Exit status' ssh-v.txt
 cat server.log
 # Step 7 (9.8): a shell, played by conch drive (no keyboard needed)
 cargo build -q --release
@@ -103,16 +101,12 @@ cargo run -q --release -- drive --size 64x12 \
 cargo run -q --release -- server --log --k-as-string \
   --host-key lab/out/ch09/host_ed25519 \
   --authorized-keys lab/out/ch09/authorized_keys 2>kstring.log
-# and in window 1, 20 logins, one line each: ok, or the first line of
-# ssh's complaint (its warnings and errors go to k.err)
-for i in $(seq 1 20); do
-  if ssh -F lab/sshd/ssh_config -o UserKnownHostsFile=lab/out/ch09/known_hosts \
-    -p 2223 lab true </dev/null 2>k.err; then echo "login $i: ok"
-  else echo "login $i: $(head -n 1 k.err)"; fi
-done
+# and in window 1, 20 logins:
+for i in $(seq 1 20); do ssh -F lab/sshd/ssh_config \
+  -o UserKnownHostsFile=lab/out/ch09/known_hosts -p 2223 lab true \
+  </dev/null 2>&1 && echo ok; done | sort | uniq -c
 grep 'K, first byte' kstring.log
-# Step 9 (9.9): conch's client and conch's server, the box from step 5 (if
-# step 8's box is running in window 2, Ctrl-C it and start step 5's again)
+# Step 9 (9.9): conch's client and conch's server (the server from step 5)
 cargo run -q --release -- exec --log --known-hosts lab/out/ch09/known_hosts \
   -i lab/sshd/kavya_ed25519 -p 2223 127.0.0.1 \
   cat $PWD/ch01-what-nikhil-sees/sanwer/ledger-2026-12-14.csv \

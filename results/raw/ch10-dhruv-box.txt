@@ -1,0 +1,41 @@
+# conch-lab$ sudo -u lakhan conch exec -N -R 0.0.0.0:2291:127.0.0.1:2223 --known-hosts conch/known_hosts -i conch/box_ed25519 -l <you> -p 2222 host.lima.internal   (in lakhan's home folder)
+# macOS 27.2.1, Apple M4 Pro, rustc 1.100.1 (20ddd0171 2026-11-25), OpenSSH_10.5p1, LibreSSL 3.3.6, 2026-12-14
+conch: error: the server would not listen on 0.0.0.0:2291 (REQUEST_FAILURE)
+(exit 255)
+# conch-lab$ sudo -u lakhan conch exec ... host.lima.internal uname -a   (the box's key, asked to run a command)
+this key only opens a tunnel
+# conch-lab$ sudo -u lakhan conch exec -N -L 2299:127.0.0.1:2290 ... host.lima.internal; curl -s -m 3 http://127.0.0.1:2299/rates.txt   (the box's key, asked for -L into head office)
+(curl exit 56)
+conch: -L: listening on 127.0.0.1:2299; each call goes to 127.0.0.1:2290 from the server's side
+conch: the server would not connect -L, to 127.0.0.1:2290 (reason 1): open failed
+# head office's sshd log (code/lab/sshd/sshd.log), the lines about it
+debug1: <code folder>/lab/sshd/authorized_keys:3: key options: command permitopen permitlisten port-forwarding
+debug1: <code folder>/lab/sshd/authorized_keys:3: forced command: "echo this key only opens a tunnel"
+debug1: <code folder>/lab/sshd/authorized_keys:3: permitted open: 127.0.0.1:2291
+debug1: <code folder>/lab/sshd/authorized_keys:3: permitted listen: 127.0.0.1:2291
+Accepted publickey for <you> from 127.0.0.1 port ... ssh2: ED25519 SHA256:h7X/S9yZeCfcYxAVWr7dPfqLlzl3bwcHhJxIgYwDJsU
+debug1: active: key options: command permitopen permitlisten port-forwarding
+debug1: active: forced command: "echo this key only opens a tunnel"
+debug1: active: permitted open: 127.0.0.1:2291
+debug1: active: permitted listen: 127.0.0.1:2291
+debug1: server_input_global_request: tcpip-forward listen 0.0.0.0 port 2291
+Received request from 127.0.0.1 port ... to remote forward to host 0.0.0.0 port 2291, but the request was denied.
+debug1: <code folder>/lab/sshd/authorized_keys:3: key options: command permitopen permitlisten port-forwarding
+debug1: <code folder>/lab/sshd/authorized_keys:3: forced command: "echo this key only opens a tunnel"
+debug1: <code folder>/lab/sshd/authorized_keys:3: permitted open: 127.0.0.1:2291
+debug1: <code folder>/lab/sshd/authorized_keys:3: permitted listen: 127.0.0.1:2291
+Accepted publickey for <you> from 127.0.0.1 port ... ssh2: ED25519 SHA256:h7X/S9yZeCfcYxAVWr7dPfqLlzl3bwcHhJxIgYwDJsU
+debug1: active: key options: command permitopen permitlisten port-forwarding
+debug1: active: forced command: "echo this key only opens a tunnel"
+debug1: active: permitted open: 127.0.0.1:2291
+debug1: active: permitted listen: 127.0.0.1:2291
+debug1: <code folder>/lab/sshd/authorized_keys:3: key options: command permitopen permitlisten port-forwarding
+debug1: <code folder>/lab/sshd/authorized_keys:3: forced command: "echo this key only opens a tunnel"
+debug1: <code folder>/lab/sshd/authorized_keys:3: permitted open: 127.0.0.1:2291
+debug1: <code folder>/lab/sshd/authorized_keys:3: permitted listen: 127.0.0.1:2291
+Accepted publickey for <you> from 127.0.0.1 port ... ssh2: ED25519 SHA256:h7X/S9yZeCfcYxAVWr7dPfqLlzl3bwcHhJxIgYwDJsU
+debug1: active: key options: command permitopen permitlisten port-forwarding
+debug1: active: forced command: "echo this key only opens a tunnel"
+debug1: active: permitted open: 127.0.0.1:2291
+debug1: active: permitted listen: 127.0.0.1:2291
+Received request from 127.0.0.1 port ... to connect to host 127.0.0.1 port 2290, but the request was denied.

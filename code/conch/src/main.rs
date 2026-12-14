@@ -17,6 +17,8 @@
 //! operating system's random numbers, in OpenSSH's file formats),
 //! `conch keysearch` (Nikhil's search of Dhruv's 32,767 keys) and
 //! `conch server`.
+//! Chapter 10 adds tunnels to `conch exec`: `-N` with `-L`, `-R` and
+//! `-D`, as OpenSSH's `ssh` spells them, and `-J`, a jump host.
 
 use conch::plain::{self, Account};
 use std::net::{SocketAddr, TcpListener};
@@ -40,7 +42,10 @@ const USAGE: &str = "usage:
              [-o OPTION]... [--log] [--host-key-alias NAME]
              [--window BYTES] [--slow MS] [--ignore-window]
              [--parallel] [-t] [--cooked] [--ctrl-c-as-signal]
-             [--panic-after MS] [USER@]HOST [COMMAND...]
+             [--panic-after MS] [-J [USER@]HOST[:PORT]]
+             [-N [-L SPEC]... [-R SPEC]... [-D [BIND:]PORT]...]
+             [USER@]HOST [COMMAND...]
+       (SPEC is [BIND:]PORT:HOST:HOSTPORT)
   conch drive --keys SCRIPT [--size 80x24] [--term TERM]
               [--stderr FILE] [--record FILE] [--mask TEXT=WITH]...
               -- PROGRAM [ARGS...]
@@ -351,14 +356,24 @@ fn exec(args: &[String]) -> ExitCode {
         eprintln!("conch: error: {e}");
         ExitCode::from(255)
     };
-    let (login, opts, tty) = match exec_options(args) {
+    let (login, opts, tty, more) = match exec_options(args) {
         Ok(x) => x,
         Err(e) => return fail(e),
     };
-    let conn = match conch::connect::login(&login) {
+    let conn = match &more.jump {
+        None => conch::connect::login(&login),
+        Some(j) => jump(&login, j),
+    };
+    let conn = match conn {
         Ok(c) => c,
         Err(e) => return fail(e),
     };
+    if let Some(t) = &more.tunnel {
+        return match conch::tunnel::run(conn, t) {
+            Ok(()) => ExitCode::SUCCESS,
+            Err(e) => fail(e),
+        };
+    }
     let done = match &tty {
         Some(t) => conch::terminal::run(conn, t),
         None => conch::exec::run(conn, &opts),
@@ -369,10 +384,50 @@ fn exec(args: &[String]) -> ExitCode {
     }
 }
 
+/// Chapter 10, -J: log in to the jump host, open one "direct-tcpip"
+/// channel to the target's SSH port, and run the target's whole login
+/// inside it. The same key and known_hosts file serve both logins.
+fn jump(
+    target: &conch::connect::Options,
+    j: &(Option<String>, String, u16),
+) -> Result<conch::connect::Connection, String> {
+    let (user, host, port) = j;
+    let outer = conch::connect::Options {
+        host: host.clone(),
+        port: *port,
+        user: user.clone().unwrap_or_else(|| target.user.clone()),
+        host_key_alias: None,
+        ..target.clone()
+    };
+    let conn = conch::connect::login(&outer)?;
+    let to = conch::forward::HostPort::new(&target.host, target.port);
+    let pipe = conch::tunnel::jump(conn, to.clone())?;
+    let back = pipe.try_clone().map_err(|e| e.to_string())?;
+    let inner = conch::connect::Options {
+        watcher: "head office",
+        ..target.clone()
+    };
+    let me = format!("Kavya (inside {host}:{port})");
+    conch::connect::login_over(
+        &inner,
+        Box::new(pipe),
+        Box::new(back),
+        me,
+        to.to_string(),
+    )
+}
+
+/// Chapter 10: what `exec` does besides a command: tunnels, a jump host.
+struct More {
+    tunnel: Option<conch::tunnel::Options>,
+    jump: Option<(Option<String>, String, u16)>,
+}
+
 type ExecOptions = (
     conch::connect::Options,
     conch::exec::Options,
     Option<conch::terminal::Options>,
+    More,
 );
 
 fn exec_options(args: &[String]) -> Result<ExecOptions, String> {
@@ -384,7 +439,18 @@ fn exec_options(args: &[String]) -> Result<ExecOptions, String> {
         known_hosts: String::new(),
         host_key_alias: None,
         log: false,
+        watcher: "Nikhil",
     };
+    let mut more = More {
+        tunnel: None,
+        jump: None,
+    };
+    let mut t = conch::tunnel::Options {
+        local: Vec::new(),
+        remote: Vec::new(),
+        socks: Vec::new(),
+    };
+    let mut no_command = false;
     let mut opts = conch::exec::Options {
         commands: Vec::new(),
         window: conch::channel::WINDOW,
@@ -414,6 +480,24 @@ fn exec_options(args: &[String]) -> Result<ExecOptions, String> {
             "-t" => want_tty = true,
             "--cooked" => tty.cooked = true,
             "--ctrl-c-as-signal" => tty.ctrl_c_as_signal = true,
+            "-N" => no_command = true,
+            "-L" | "-R" | "-D" | "-J" => {
+                let v = value(i)?;
+                use conch::forward::{parse_jump, parse_socks, parse_spec};
+                match args[i].as_str() {
+                    "-L" => t.local.push(parse_spec(v)?),
+                    "-R" => {
+                        let spec = parse_spec(v)?;
+                        if spec.listen.port == 0 {
+                            return Err("-R: conch needs a port number".into());
+                        }
+                        t.remote.push(spec)
+                    }
+                    "-D" => t.socks.push(parse_socks(v)?),
+                    _ => more.jump = Some(parse_jump(v)?),
+                }
+                i += 1;
+            }
             "-p" | "-l" | "-i" | "-o" | "--known-hosts"
             | "--host-key-alias" | "--window" | "--slow" | "--panic-after" => {
                 let v = value(i)?;
@@ -463,6 +547,17 @@ fn exec_options(args: &[String]) -> Result<ExecOptions, String> {
             "-i KEYFILE and --known-hosts FILE are needed\n{USAGE}"
         ));
     }
+    let forwards = t.local.len() + t.remote.len() + t.socks.len();
+    if no_command {
+        if !rest.is_empty() || forwards == 0 {
+            return Err("-N needs -L, -R or -D, and no command".into());
+        }
+        more.tunnel = Some(t);
+        return Ok((login, opts, None, more));
+    }
+    if forwards > 0 {
+        return Err("conch forwards ports only with -N (no command)".into());
+    }
     // Like ssh: no command means the shell, with a terminal; -t asks
     // for a terminal for a command too.
     if rest.is_empty() || want_tty {
@@ -470,7 +565,7 @@ fn exec_options(args: &[String]) -> Result<ExecOptions, String> {
             return Err("--parallel runs commands without a terminal".into());
         }
         tty.command = (!rest.is_empty()).then(|| rest.join(" "));
-        return Ok((login, opts, Some(tty)));
+        return Ok((login, opts, Some(tty), more));
     }
     if parallel {
         // one command per argument, one channel each
@@ -481,7 +576,7 @@ fn exec_options(args: &[String]) -> Result<ExecOptions, String> {
         // like ssh: the words joined by spaces, run by the box's shell
         opts.commands = vec![rest.join(" ")];
     }
-    Ok((login, opts, None))
+    Ok((login, opts, None, more))
 }
 
 /// Chapter 8: `conch drive`: plays the person at the keyboard.

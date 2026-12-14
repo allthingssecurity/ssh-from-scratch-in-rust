@@ -1,0 +1,4 @@
+# lsof -nP -iTCP:2291 -sTCP:LISTEN   (on the Mac, with the box's tunnel up)
+# macOS 27.2.1, Apple M4 Pro, rustc 1.100.1 (20ddd0171 2026-11-25), OpenSSH_10.5p1, LibreSSL 3.3.6, 2026-12-14
+COMMAND NODE NAME 
+sshd-sess TCP 127.0.0.1:2291 (LISTEN)

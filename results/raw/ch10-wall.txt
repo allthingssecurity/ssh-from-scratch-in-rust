@@ -1,0 +1,11 @@
+# nc -v -z -w 3 192.168.5.15 2223   (on the Mac: the box's own address)
+# macOS 27.2.1, Apple M4 Pro, rustc 1.100.1 (20ddd0171 2026-11-25), OpenSSH_10.5p1, LibreSSL 3.3.6, 2026-12-14
+nc: connectx to 192.168.5.15 port 2223 (tcp) failed: Operation timed out
+(exit 1)
+# conch-lab$ ss -ltn | grep 2223   (in the VM: conch-server, as lakhan)
+LISTEN 0      128        127.0.0.1:2223      0.0.0.0:*   
+# conch-lab$ getent hosts host.lima.internal
+192.168.5.2     host.lima.internal
+# conch-lab$ the first 22 bytes from host.lima.internal:2222
+0000000   S   S   H   -   2   .   0   -   O   p   e   n   S   S   H   _
+0000020   1   0   .   5  \r  \n

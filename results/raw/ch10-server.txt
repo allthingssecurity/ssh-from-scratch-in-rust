@@ -1,0 +1,9 @@
+# ssh -F lab/sshd/ssh_config -o UserKnownHostsFile=lab/out/ch10/known_hosts_server -p 2298 -f -N -o ExitOnForwardFailure=yes -L 2294:127.0.0.1:2290 lab; curl -s http://127.0.0.1:2294/rates.txt
+# macOS 27.2.1, Apple M4 Pro, rustc 1.100.1 (20ddd0171 2026-11-25), OpenSSH_10.5p1, LibreSSL 3.3.6, 2026-12-14
+evening rates, 14 December 2026
+fat 3.5%: Rs 31.50 a litre
+# ssh ... -f -N -o ExitOnForwardFailure=yes -R 2295:127.0.0.1:2290 lab; lsof -nP -iTCP:2295 -sTCP:LISTEN; curl -s http://127.0.0.1:2295/rates.txt
+COMMAND NODE NAME 
+conch TCP 127.0.0.1:2295 (LISTEN)
+evening rates, 14 December 2026
+fat 3.5%: Rs 31.50 a litre

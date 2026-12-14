@@ -149,3 +149,13 @@ pub mod pty_session;
 
 /// Chapter 9: `conch server`, the box's half of chapters 1 to 8.
 pub mod server;
+
+/// Chapter 10: the forwarding messages (RFC 4254 7): direct-tcpip,
+/// tcpip-forward and forwarded-tcpip.
+pub mod forward;
+
+/// Chapter 10: a small SOCKS5 server (RFC 1928), for -D.
+pub mod socks;
+
+/// Chapter 10: Kavya's side of -L, -R, -D and the jump host.
+pub mod tunnel;

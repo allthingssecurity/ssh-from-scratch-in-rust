@@ -1,0 +1,83 @@
+# conch-lab: ~lakhan/conch/tunnel.log   (sudo -u lakhan conch exec -N --log -R 2291:127.0.0.1:2223 ... -p 2230 host.lima.internal: the box's side, through Nikhil's tap)
+# macOS 27.2.1, Apple M4 Pro, rustc 1.100.1 (20ddd0171 2026-11-25), OpenSSH_10.5p1, LibreSSL 3.3.6, 2026-12-14
+conch 0.10.0 exec: 192.168.5.15:... to 192.168.5.2:2230 (random bytes from the OS)
+The login (chapters 1 to 6), one line a packet:
+  ->       20 bytes  version line
+  <-       22 bytes  version line
+  <- #0  1040 bytes  type 20 (KEXINIT)
+  -> #0   176 bytes  type 20 (KEXINIT)
+  -> #1    48 bytes  type 30 (KEX_ECDH_INIT)
+  <- #1   192 bytes  type 31 (KEX_ECDH_REPLY)
+  -> #2    16 bytes  type 21 (NEWKEYS)
+  <- #2    16 bytes  type 21 (NEWKEYS)
+  -> #3    44 bytes  type 5 (SERVICE_REQUEST)
+  <- #3   348 bytes  type 7 (EXT_INFO)
+  <- #4    44 bytes  type 6 (SERVICE_ACCEPT)
+  -> #4   228 bytes  type 50 (USERAUTH_REQUEST)
+  <- #5    28 bytes  type 52 (USERAUTH_SUCCESS)
+Logged in as "<you>" at +28 ms.
+-> type 80 (GLOBAL_REQUEST): "tcpip-forward", want reply yes, listen on 127.0.0.1:2291
+   Nikhil saw: 192.168.5.15:... to 192.168.5.2:2230, 68 bytes, sealed, packet 5, at +28 ms
+<- type 80 (GLOBAL_REQUEST): "hostkeys-00@openssh.com": passed over
+   Nikhil saw: 192.168.5.2:2230 to 192.168.5.15:..., 628 bytes, sealed, packet 6, at +32 ms
+<- type 4 (DEBUG): passed over
+   Nikhil saw: 192.168.5.2:2230 to 192.168.5.15:..., 172 bytes, sealed, packet 7, at +32 ms
+<- type 81 (REQUEST_SUCCESS)
+   Nikhil saw: 192.168.5.2:2230 to 192.168.5.15:..., 28 bytes, sealed, packet 8, at +32 ms
+conch: -R: the server said yes to 127.0.0.1:2291; each call there comes to 127.0.0.1:2223 on this side
+<- type 90 (CHANNEL_OPEN): "forwarded-tcpip", their channel 1
+   Nikhil saw: 192.168.5.2:2230 to 192.168.5.15:..., 92 bytes, sealed, packet 9, at +686 ms
+   a call came in on the server's 127.0.0.1:2291 from 127.0.0.1:...: our channel 0, connected to 127.0.0.1:2223
+-> type 91 (CHANNEL_OPEN_CONFIRMATION): their channel 1 is our channel 0
+   Nikhil saw: 192.168.5.15:... to 192.168.5.2:2230, 44 bytes, sealed, packet 6, at +686 ms
+-> type 94 (CHANNEL_DATA): their channel 1, 20 bytes from -R 127.0.0.1:2291, to 127.0.0.1:2223
+   Nikhil saw: 192.168.5.15:... to 192.168.5.2:2230, 60 bytes, sealed, packet 7, at +686 ms
+<- type 94 (CHANNEL_DATA): our channel 0, 20 bytes for -R 127.0.0.1:2291, to 127.0.0.1:2223
+   Nikhil saw: 192.168.5.2:2230 to 192.168.5.15:..., 60 bytes, sealed, packet 10, at +687 ms
+-> type 94 (CHANNEL_DATA): their channel 1, 168 bytes from -R 127.0.0.1:2291, to 127.0.0.1:2223
+   Nikhil saw: 192.168.5.15:... to 192.168.5.2:2230, 204 bytes, sealed, packet 8, at +687 ms
+<- type 94 (CHANNEL_DATA): our channel 0, 176 bytes for -R 127.0.0.1:2291, to 127.0.0.1:2223
+   Nikhil saw: 192.168.5.2:2230 to 192.168.5.15:..., 212 bytes, sealed, packet 11, at +687 ms
+<- type 94 (CHANNEL_DATA): our channel 0, 48 bytes for -R 127.0.0.1:2291, to 127.0.0.1:2223
+   Nikhil saw: 192.168.5.2:2230 to 192.168.5.15:..., 84 bytes, sealed, packet 12, at +687 ms
+-> type 94 (CHANNEL_DATA): their channel 1, 192 bytes from -R 127.0.0.1:2291, to 127.0.0.1:2223
+   Nikhil saw: 192.168.5.15:... to 192.168.5.2:2230, 228 bytes, sealed, packet 9, at +738 ms
+<- type 94 (CHANNEL_DATA): our channel 0, 16 bytes for -R 127.0.0.1:2291, to 127.0.0.1:2223
+   Nikhil saw: 192.168.5.2:2230 to 192.168.5.15:..., 52 bytes, sealed, packet 13, at +740 ms
+-> type 94 (CHANNEL_DATA): their channel 1, 16 bytes from -R 127.0.0.1:2291, to 127.0.0.1:2223
+   Nikhil saw: 192.168.5.15:... to 192.168.5.2:2230, 52 bytes, sealed, packet 10, at +740 ms
+<- type 94 (CHANNEL_DATA): our channel 0, 44 bytes for -R 127.0.0.1:2291, to 127.0.0.1:2223
+   Nikhil saw: 192.168.5.2:2230 to 192.168.5.15:..., 84 bytes, sealed, packet 14, at +740 ms
+-> type 94 (CHANNEL_DATA): their channel 1, 44 bytes from -R 127.0.0.1:2291, to 127.0.0.1:2223
+   Nikhil saw: 192.168.5.15:... to 192.168.5.2:2230, 84 bytes, sealed, packet 11, at +740 ms
+<- type 94 (CHANNEL_DATA): our channel 0, 228 bytes for -R 127.0.0.1:2291, to 127.0.0.1:2223
+   Nikhil saw: 192.168.5.2:2230 to 192.168.5.15:..., 268 bytes, sealed, packet 15, at +741 ms
+-> type 94 (CHANNEL_DATA): their channel 1, 28 bytes from -R 127.0.0.1:2291, to 127.0.0.1:2223
+   Nikhil saw: 192.168.5.15:... to 192.168.5.2:2230, 68 bytes, sealed, packet 12, at +741 ms
+<- type 94 (CHANNEL_DATA): our channel 0, 52 bytes for -R 127.0.0.1:2291, to 127.0.0.1:2223
+   Nikhil saw: 192.168.5.2:2230 to 192.168.5.15:..., 92 bytes, sealed, packet 16, at +742 ms
+-> type 94 (CHANNEL_DATA): their channel 1, 44 bytes from -R 127.0.0.1:2291, to 127.0.0.1:2223
+   Nikhil saw: 192.168.5.15:... to 192.168.5.2:2230, 84 bytes, sealed, packet 13, at +742 ms
+<- type 94 (CHANNEL_DATA): our channel 0, 84 bytes for -R 127.0.0.1:2291, to 127.0.0.1:2223
+   Nikhil saw: 192.168.5.2:2230 to 192.168.5.15:..., 124 bytes, sealed, packet 17, at +742 ms
+-> type 94 (CHANNEL_DATA): their channel 1, 36 bytes from -R 127.0.0.1:2291, to 127.0.0.1:2223
+   Nikhil saw: 192.168.5.15:... to 192.168.5.2:2230, 76 bytes, sealed, packet 14, at +743 ms
+<- type 94 (CHANNEL_DATA): our channel 0, 36 bytes for -R 127.0.0.1:2291, to 127.0.0.1:2223
+   Nikhil saw: 192.168.5.2:2230 to 192.168.5.15:..., 76 bytes, sealed, packet 18, at +743 ms
+-> type 94 (CHANNEL_DATA): their channel 1, 52 bytes from -R 127.0.0.1:2291, to 127.0.0.1:2223
+   Nikhil saw: 192.168.5.15:... to 192.168.5.2:2230, 92 bytes, sealed, packet 15, at +744 ms
+-> type 94 (CHANNEL_DATA): their channel 1, 352 bytes from -R 127.0.0.1:2291, to 127.0.0.1:2223
+   Nikhil saw: 192.168.5.15:... to 192.168.5.2:2230, 388 bytes, sealed, packet 16, at +791 ms
+<- type 94 (CHANNEL_DATA): our channel 0, 36 bytes for -R 127.0.0.1:2291, to 127.0.0.1:2223
+   Nikhil saw: 192.168.5.2:2230 to 192.168.5.15:..., 76 bytes, sealed, packet 19, at +792 ms
+<- type 94 (CHANNEL_DATA): our channel 0, 44 bytes for -R 127.0.0.1:2291, to 127.0.0.1:2223
+   Nikhil saw: 192.168.5.2:2230 to 192.168.5.15:..., 84 bytes, sealed, packet 20, at +792 ms
+<- type 96 (CHANNEL_EOF): our channel 0
+   Nikhil saw: 192.168.5.2:2230 to 192.168.5.15:..., 36 bytes, sealed, packet 21, at +792 ms
+-> type 96 (CHANNEL_EOF): their channel 1
+   Nikhil saw: 192.168.5.15:... to 192.168.5.2:2230, 36 bytes, sealed, packet 17, at +793 ms
+-> type 97 (CHANNEL_CLOSE): their channel 1
+   Nikhil saw: 192.168.5.15:... to 192.168.5.2:2230, 36 bytes, sealed, packet 18, at +793 ms
+<- type 97 (CHANNEL_CLOSE): our channel 0
+   Nikhil saw: 192.168.5.2:2230 to 192.168.5.15:..., 36 bytes, sealed, packet 22, at +793 ms
+   channel 0 closed: 952 bytes to the server, 784 from it (-R 127.0.0.1:2291, to 127.0.0.1:2223)

@@ -1,0 +1,11 @@
+# conch exec -N -R 0.0.0.0:2296:127.0.0.1:2290 --known-hosts lab/sshd/known_hosts -i lab/sshd/kavya_ed25519 -p 2222 127.0.0.1   (Kavya's own key, no limits on it)
+# macOS 27.2.1, Apple M4 Pro, rustc 1.100.1 (20ddd0171 2026-11-25), OpenSSH_10.5p1, LibreSSL 3.3.6, 2026-12-14
+conch: -R: the server said yes to 0.0.0.0:2296; each call there comes to 127.0.0.1:2290 on this side
+# lsof -nP -iTCP:2296 -sTCP:LISTEN   (who listens, and where)
+COMMAND NODE NAME 
+sshd-sess TCP [::1]:2296 (LISTEN)
+sshd-sess TCP 127.0.0.1:2296 (LISTEN)
+# head office's sshd log, the lines about it
+debug1: server_input_global_request: tcpip-forward listen 0.0.0.0 port 2296
+debug1: Local forwarding listening on ::1 port 2296.
+debug1: Local forwarding listening on 127.0.0.1 port 2296.
