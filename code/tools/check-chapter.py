@@ -83,7 +83,7 @@ EMPTY = re.compile(
     r"honest(ly)?|genuine(ly)?|truly|crucial(ly)?|seamless(ly)?|robust(ly|ness)?|powerful|journey|"
     r"dive into|diving into|dive in|deep dive|delve[sd]?|delving|let[’']s|let us|it[’']s worth noting|worth noting|"
     r"important to note|simply|trust me|rest assured|make no mistake|needless to say|it goes without saying|"
-    r"really works|actually works|byte[- ]for[- ]byte|bit[- ]for[- ]bit|word[- ]for[- ]word|letter[- ]for[- ]letter|to the (last )?byte|down to the (last )?(byte|bit)|every single)\b", re.I)
+    r"really works|actually works|byte[- ]for[- ]byte|bit[- ]for[- ]bit|word[- ]for[- ]word|letter[- ]for[- ]letter|to the (last )?byte|down to the (last )?(byte|bit)|every single|read aloud|reads? aloud|said aloud|out loud)\b", re.I)
 QUOTED = re.compile(r'"[^"\n]*"|\u201c[^\u201d\n]*\u201d')
 # Calm, not a thriller (STYLE.md): a timer is a habit, a watcher does her job, nobody lurks. A quoted,
 # attributed source in a blockquote may keep its own words.

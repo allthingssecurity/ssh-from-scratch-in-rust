@@ -1,0 +1,26 @@
+# cargo run -q --release -- tap 2236 2226 (and README step 6's ssh -o KexAlgorithms=curve25519-sha256)
+# macOS 27.2.1, Apple M4 Pro, rustc 1.100.1 (20ddd0171 2026-11-25), OpenSSH_10.5p1, LibreSSL 3.3.6, 2026-12-14
+tap: 127.0.0.1:2236 to 127.0.0.1:2226, one connection
+Nikhil saw: packet 1, +0 ms, K to L, 22 bytes, version line SSH-2.0-OpenSSH_10.5
+Nikhil saw: packet 2, +20 ms, L to K, 22 bytes, version line SSH-2.0-OpenSSH_10.5
+Nikhil saw: packet 3, +21 ms, L to K, 1040 bytes, type 20 (KEXINIT)
+Nikhil saw: packet 4, +21 ms, K to L, 1376 bytes, type 20 (KEXINIT)
+Nikhil saw: packet 5, +22 ms, K to L, 48 bytes, type 30 (KEX_ECDH_INIT)
+Nikhil saw: packet 6, +24 ms, L to K, 192 bytes, type 31 (KEX_ECDH_REPLY)
+Nikhil saw: packet 7, +24 ms, L to K, 16 bytes, type 21
+Nikhil saw: packet 8, +26 ms, K to L, 16 bytes, type 21
+
+The login table
+ row  time      dir     bytes  what
+   1  +0 ms    K to L     22  version line SSH-2.0-OpenSSH_10.5
+   2  +20 ms   L to K     22  version line SSH-2.0-OpenSSH_10.5
+   3  +21 ms   L to K   1040  type 20 (KEXINIT)
+   4  +21 ms   K to L   1376  type 20 (KEXINIT)
+   5  +22 ms   K to L     48  type 30 (KEX_ECDH_INIT)
+   6  +24 ms   L to K    192  type 31 (KEX_ECDH_REPLY)
+   7  +24 ms   L to K     16  type 21
+   8  +26 ms   K to L     16  type 21
+   9  +26 ms   K to L   1012  sealed (packet borders unseen)
+  10  +24 ms   L to K   3920  sealed (packet borders unseen)
+K to L: rows add up to 2474, the tap counted 2474: match
+L to K: rows add up to 5190, the tap counted 5190: match

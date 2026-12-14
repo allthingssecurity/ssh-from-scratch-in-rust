@@ -42,6 +42,13 @@ pub mod client;
 /// Chapter 2: `conch tap`, a tap that reads packets: what Nikhil sees.
 pub mod tap;
 
+/// Chapter 3: SHA-256 (FIPS 180-4), built from scratch.
+pub mod sha256;
+
+/// Chapter 3: curve25519-sha256 (RFC 8731): the exchange hash H, the
+/// session id and the six keys A to F.
+pub mod kex;
+
 /// Chapter 3: X25519 key agreement (RFC 7748), copied unchanged from the
 /// VPN book's pouch (conch/NOTE.md) and taught again in chapter 3.
 pub mod x25519;

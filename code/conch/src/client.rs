@@ -1,12 +1,17 @@
 //! `conch client`: Kavya's side. In chapter 2 it trades version lines,
 //! reads the server's KEXINIT and prints its menus, sends conch's own,
-//! and prints the names both sides agree on. Then it listens for a few
-//! seconds, to see what the server sends next.
+//! and prints the names both sides agree on. Chapter 3 adds the key
+//! exchange: conch sends its public key, reads the server's reply, and
+//! works out the shared secret, the exchange hash H, the session id and
+//! the six keys. It cannot check the server's signature yet, so it
+//! prints it and hangs up.
 
+use crate::kex::{self, KAs};
 use crate::kexinit::{self, KexInit};
 use crate::packet::{self, PacketError};
 use crate::random::Random;
-use crate::{msg, version};
+use crate::wire::hex;
+use crate::{msg, version, x25519};
 use std::io::{BufReader, Write};
 use std::net::TcpStream;
 use std::time::{Duration, Instant};
@@ -19,6 +24,14 @@ pub struct Options {
     pub wait: Duration,
     /// Dhruv's idea: send our KEXINIT with no padding at all.
     pub no_padding: bool,
+    /// How K goes into the hashes: an mpint (RFC 8731), or Dhruv's
+    /// plain string.
+    pub k_as: KAs,
+    /// Print the secrets in full: conch's private key, K and the keys.
+    /// Test sessions only.
+    pub show_secrets: bool,
+    /// Write every value of the exchange, as hex, to this file.
+    pub transcript: Option<String>,
 }
 
 struct Log {
@@ -85,6 +98,8 @@ pub fn run(opts: &Options) -> Result<(), String> {
     let p = packet::read(&mut inp, 0).map_err(|e| e.to_string())?;
     log.line(false, &msg::label(p.msg_type()), p.wire_len(), &sizes(&p));
     let server = KexInit::decode(&p.payload).map_err(|e| e.to_string())?;
+    // I_S in the exchange hash: the server's payload as it arrived.
+    let server_payload = p.payload.clone();
     println!();
     println!(
         "The server's KEXINIT: {} bytes on the wire, payload {}",
@@ -124,7 +139,8 @@ pub fn run(opts: &Options) -> Result<(), String> {
 
     // What both sides can now work out, each on its own.
     println!();
-    match kexinit::negotiate(&ours, &server) {
+    let agreed = kexinit::negotiate(&ours, &server);
+    match &agreed {
         Ok(a) => {
             println!(
                 "Agreed (the first name on conch's list that the server has):"
@@ -146,14 +162,176 @@ pub fn run(opts: &Options) -> Result<(), String> {
         }
         Err(e) => println!("No agreement: {e}"),
     }
+    let agreed_kex = matches!(&agreed, Ok(a) if a.kex == kexinit::CONCH_KEX);
+    if opts.no_padding || !agreed_kex {
+        return listen(opts, &log, &mut inp);
+    }
 
-    // Listen: does the server answer?
+    // Chapter 3: the key exchange. conch's private key for this one
+    // exchange: 32 random bytes (from CONCH_SEED in the book's runs).
+    let mut private = [0u8; x25519::LEN];
+    rng.fill(&mut private).map_err(|e| e.to_string())?;
+    let q_c = x25519::public_key(&private);
+    let init = kex::init_payload(&q_c);
+    let wire = packet::build(&init, &mut rng).map_err(|e| e.to_string())?;
+    out.write_all(&wire).map_err(|e| e.to_string())?;
+    println!();
+    let detail = format!(
+        " (length {}, padding {}, payload {}, MAC 0)",
+        wire.len() - 4,
+        wire[4],
+        init.len()
+    );
+    log.line(true, &msg::label(msg::KEX_ECDH_INIT), wire.len(), &detail);
+    if opts.show_secrets {
+        print_hex("   conch's private key (TEST) ", &private);
+    }
+    print_hex("   Q_C, conch's public key    ", &q_c);
+
+    let p = packet::read(&mut inp, 0).map_err(|e| e.to_string())?;
+    log.line(false, &msg::label(p.msg_type()), p.wire_len(), &sizes(&p));
+    let reply = kex::Reply::decode(&p.payload).map_err(|e| e.to_string())?;
+    let (key_name, host_key) =
+        kex::split_blob(&reply.host_key).map_err(|e| e.to_string())?;
+    let (sig_name, sig) =
+        kex::split_blob(&reply.signature).map_err(|e| e.to_string())?;
+    println!();
+    println!(
+        "The server's reply, payload {} = 1 + (4 + {}) + (4 + {}) + (4 + {})",
+        p.payload.len(),
+        reply.host_key.len(),
+        reply.q_s.len(),
+        reply.signature.len()
+    );
+    let n = (reply.host_key.len(), host_key.len());
+    println!("  K_S, host key   {} bytes: {key_name}, then {}", n.0, n.1);
+    print_hex("                  ", &host_key);
+    println!("  Q_S, public key {} bytes", reply.q_s.len());
+    print_hex("                  ", &reply.q_s);
+    let n = (reply.signature.len(), sig.len());
+    println!("  signature       {} bytes: {sig_name}, then {}", n.0, n.1);
+    print_hex("                  ", &sig);
+    println!("  NOT CHECKED: conch has no way yet to check this signature.");
+
+    // The shared secret, and how it goes into the hashes.
+    let x = x25519::shared_secret(&private, &reply.q_s)
+        .map_err(|e| e.to_string())?;
+    let k = kex::encode_k(&x, opts.k_as);
+    let how = match opts.k_as {
+        KAs::Mpint => "an mpint (RFC 8731)",
+        KAs::String => "a string (Dhruv's way)",
+    };
+    println!();
+    println!("The shared secret, worked out on Kavya's side alone:");
+    if opts.show_secrets {
+        print_hex("  X25519(private key, Q_S) (TEST) ", &x);
+        println!("  K as {how}, {} bytes:", k.len());
+        print_hex("    ", &k);
+    } else {
+        println!(
+            "  X25519(private key, Q_S)  32 bytes, first byte {:02x}",
+            x[0]
+        );
+        println!("  K as {how}: {} bytes on its way into H", k.len());
+    }
+
+    // The exchange hash: everything both sides said, in one SHA-256.
+    let v_c = version::line();
+    let e = kex::Exchange {
+        v_c: &v_c,
+        v_s: &theirs,
+        i_c: &payload,
+        i_s: &server_payload,
+        k_s: &reply.host_key,
+        q_c: &q_c,
+        q_s: &reply.q_s,
+        k: &k,
+    };
+    let hashed = e.hashed();
+    let h = e.hash();
+    let session_id = h; // the first exchange of this connection
+    println!();
+    println!(
+        "The exchange hash H: SHA-256 of {} bytes \
+         (4 + {}) + (4 + {}) + (4 + {}) + (4 + {}) + (4 + {}) + (4 + 32) \
+         + (4 + 32) + {}",
+        hashed.len(),
+        v_c.len(),
+        theirs.len(),
+        e.i_c.len(),
+        e.i_s.len(),
+        reply.host_key.len(),
+        k.len()
+    );
+    print_hex("  H           ", &h);
+    println!("  session id  = H, kept for the whole connection");
+
+    let keys = kex::keys(&k, &h, &session_id, kex::NEED);
+    println!();
+    println!("The six keys (RFC 4253 7.2), {} bytes each:", kex::NEED);
+    for (i, (letter, job)) in kex::LETTERS.iter().enumerate() {
+        if opts.show_secrets {
+            println!("  {}  {job} (TEST)", *letter as char);
+            print_hex("     ", &keys[i]);
+        } else {
+            let shown = hex(&keys[i][..8]);
+            println!("  {}  {job:<29} {shown} ...", *letter as char);
+        }
+    }
+
+    if let Some(path) = &opts.transcript {
+        let mut t = String::new();
+        let mut put = |name: &str, b: &[u8]| {
+            let h: String = b.iter().map(|x| format!("{x:02x}")).collect();
+            t.push_str(&format!("{name} {h}\n"));
+        };
+        put("V_C", v_c.as_bytes());
+        put("V_S", theirs.as_bytes());
+        put("I_C", e.i_c);
+        put("I_S", e.i_s);
+        put("PRIVATE_C", &private);
+        put("Q_C", &q_c);
+        put("REPLY", &p.payload);
+        put("Q_S", &reply.q_s);
+        put("X", &x);
+        put("K", &k);
+        put("HASHED", &hashed);
+        put("H", &h);
+        for (i, (letter, _)) in kex::LETTERS.iter().enumerate() {
+            put(&(*letter as char).to_string(), &keys[i]);
+        }
+        std::fs::write(path, t).map_err(|e| format!("{path}: {e}"))?;
+    }
+
+    println!();
+    println!(
+        "conch hangs up at +{} ms: it cannot yet tell whose key signed H.",
+        log.ms()
+    );
+    Ok(())
+}
+
+/// Bytes as hex, 16 to a line, every line after the first indented.
+fn print_hex(first: &str, b: &[u8]) {
+    let pad = " ".repeat(first.len());
+    for (i, chunk) in b.chunks(16).enumerate() {
+        let lead = if i == 0 { first } else { &pad };
+        println!("{lead}{}", hex(chunk));
+    }
+}
+
+/// Chapter 2's ending: listen a while, to see what the server sends.
+fn listen(
+    opts: &Options,
+    log: &Log,
+    inp: &mut BufReader<TcpStream>,
+) -> Result<(), String> {
     println!();
     let waited = Instant::now();
     inp.get_ref()
         .set_read_timeout(Some(opts.wait))
         .map_err(|e| e.to_string())?;
-    match packet::read(&mut inp, 0) {
+    match packet::read(inp, 0) {
         Ok(p) => {
             log.line(
                 false,

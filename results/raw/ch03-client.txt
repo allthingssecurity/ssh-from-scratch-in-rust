@@ -1,0 +1,112 @@
+# CONCH_SEED=20261214 cargo run -q --release -- client --log 127.0.0.1:2224
+# macOS 27.2.1, Apple M4 Pro, rustc 1.100.1 (20ddd0171 2026-11-25), OpenSSH_10.5p1, LibreSSL 3.3.6, 2026-12-14
+conch 0.3.0 client: 127.0.0.1:54905 to 127.0.0.1:2224 (random bytes from CONCH_SEED)
+-> version line SSH-2.0-conch_0.3, 19 bytes
+   Nikhil saw: 127.0.0.1:54905 to 127.0.0.1:2224, 19 bytes, version line SSH-2.0-conch_0.3, at +0 ms
+<- version line SSH-2.0-OpenSSH_10.5, 22 bytes
+   Nikhil saw: 127.0.0.1:2224 to 127.0.0.1:54905, 22 bytes, version line SSH-2.0-OpenSSH_10.5, at +13 ms
+<- type 20 (KEXINIT), 1040 bytes (length 1036, padding 9, payload 1026, MAC 0)
+   Nikhil saw: 127.0.0.1:2224 to 127.0.0.1:54905, 1040 bytes, type 20 (KEXINIT), at +13 ms
+
+The server's KEXINIT: 1040 bytes on the wire, payload 1026
+  cookie         d0 22 e3 e1 28 6d 60 dc e6 23 1e e7 5f 52 51 05
+  key exchange: 10 names
+    mlkem768x25519-sha256, sntrup761x25519-sha512,
+    sntrup761x25519-sha512@openssh.com, curve25519-sha256,
+    curve25519-sha256@libssh.org, ecdh-sha2-nistp256, ecdh-sha2-nistp384,
+    ecdh-sha2-nistp521, ext-info-s, kex-strict-s-v00@openssh.com
+  host key: 4 names
+    ssh-ed25519, rsa-sha2-512, rsa-sha2-256, ecdsa-sha2-nistp256
+  cipher, client to server: 6 names
+    chacha20-poly1305@openssh.com, aes128-gcm@openssh.com,
+    aes256-gcm@openssh.com, aes128-ctr, aes192-ctr, aes256-ctr
+  cipher, server to client: 6 names
+    chacha20-poly1305@openssh.com, aes128-gcm@openssh.com,
+    aes256-gcm@openssh.com, aes128-ctr, aes192-ctr, aes256-ctr
+  MAC, client to server: 10 names
+    umac-64-etm@openssh.com, umac-128-etm@openssh.com,
+    hmac-sha2-256-etm@openssh.com, hmac-sha2-512-etm@openssh.com,
+    hmac-sha1-etm@openssh.com, umac-64@openssh.com, umac-128@openssh.com,
+    hmac-sha2-256, hmac-sha2-512, hmac-sha1
+  MAC, server to client: 10 names
+    umac-64-etm@openssh.com, umac-128-etm@openssh.com,
+    hmac-sha2-256-etm@openssh.com, hmac-sha2-512-etm@openssh.com,
+    hmac-sha1-etm@openssh.com, umac-64@openssh.com, umac-128@openssh.com,
+    hmac-sha2-256, hmac-sha2-512, hmac-sha1
+  compression, client to server: 2 names
+    none, zlib@openssh.com
+  compression, server to client: 2 names
+    none, zlib@openssh.com
+  language, client to server: (empty)
+  language, server to client: (empty)
+  first_kex_packet_follows 0, reserved 0
+
+conch's KEXINIT: 168 bytes on the wire, payload 156
+  cookie         20 8a e8 4c 33 67 c6 75 2b 8d 21 06 6b 99 9b 94
+  key exchange: 1 name
+    curve25519-sha256
+  host key: 1 name
+    ssh-ed25519
+  cipher, client to server: 1 name
+    chacha20-poly1305@openssh.com
+  cipher, server to client: 1 name
+    chacha20-poly1305@openssh.com
+  MAC, client to server: (empty)
+  MAC, server to client: (empty)
+  compression, client to server: 1 name
+    none
+  compression, server to client: 1 name
+    none
+  language, client to server: (empty)
+  language, server to client: (empty)
+  first_kex_packet_follows 0, reserved 0
+
+-> type 20 (KEXINIT), 168 bytes (length 164, padding 7, payload 156, MAC 0)
+   Nikhil saw: 127.0.0.1:54905 to 127.0.0.1:2224, 168 bytes, type 20 (KEXINIT), at +13 ms
+
+Agreed (the first name on conch's list that the server has):
+  key exchange   curve25519-sha256
+  host key       ssh-ed25519
+  cipher         chacha20-poly1305@openssh.com, both ways
+  MAC            none chosen: the cipher checks its own packets
+  compression    none, both ways
+
+-> type 30 (KEX_ECDH_INIT), 48 bytes (length 44, padding 6, payload 37, MAC 0)
+   Nikhil saw: 127.0.0.1:54905 to 127.0.0.1:2224, 48 bytes, type 30 (KEX_ECDH_INIT), at +13 ms
+   Q_C, conch's public key    93 ef 13 53 fa ca 3a 8a 29 d3 40 9f b2 f2 2b 1a
+                              35 30 9b 12 15 f8 7c 53 4a d4 08 ec e7 ef c2 60
+<- type 31 (KEX_ECDH_REPLY), 192 bytes (length 188, padding 8, payload 179, MAC 0)
+   Nikhil saw: 127.0.0.1:2224 to 127.0.0.1:54905, 192 bytes, type 31 (KEX_ECDH_REPLY), at +15 ms
+
+The server's reply, payload 179 = 1 + (4 + 51) + (4 + 32) + (4 + 83)
+  K_S, host key   51 bytes: ssh-ed25519, then 32
+                  ad c7 e3 92 43 61 90 19 59 68 1b c4 77 12 60 67
+                  93 3a 5e a0 68 da 2b aa 42 55 c8 8c cb 58 ea 1e
+  Q_S, public key 32 bytes
+                  d5 57 7c 19 4b 2c bb 33 75 8b 99 9e 4a 41 f7 3f
+                  f8 3e 0b e8 7b 39 81 94 e4 6f a2 a2 e3 ad 66 71
+  signature       83 bytes: ssh-ed25519, then 64
+                  d3 07 59 79 d5 ba ac a0 d6 1d 7c e1 84 5b 3c e6
+                  e9 54 1c 1d 85 e4 34 1b 8c 0c 00 9c 74 7f 20 40
+                  2a 9a 5f 7d 2f b3 01 4c 9a 22 bc 61 0f 31 7d 73
+                  aa c1 8a 10 32 c5 09 77 58 87 c7 e1 8a ff a0 0d
+  NOT CHECKED: conch has no way yet to check this signature.
+
+The shared secret, worked out on Kavya's side alone:
+  X25519(private key, Q_S)  32 bytes, first byte 7a
+  K as an mpint (RFC 8731): 36 bytes on its way into H
+
+The exchange hash H: SHA-256 of 1398 bytes (4 + 17) + (4 + 20) + (4 + 156) + (4 + 1026) + (4 + 51) + (4 + 32) + (4 + 32) + 36
+  H           d3 27 f1 66 ad cc e8 c4 6f 99 75 5b bd e6 a3 00
+              6a 69 20 c5 58 62 6b c4 d5 2d e4 63 c3 ad 43 cd
+  session id  = H, kept for the whole connection
+
+The six keys (RFC 4253 7.2), 64 bytes each:
+  A  IV, client to server          0f 9c e4 be 81 47 72 46 ...
+  B  IV, server to client          29 ad d0 e2 40 aa b1 d5 ...
+  C  cipher key, client to server  45 fd a8 9d 74 ed bd cb ...
+  D  cipher key, server to client  31 e3 88 c6 c0 ed b3 7c ...
+  E  MAC key, client to server     fa 39 fb 2e d2 d4 11 98 ...
+  F  MAC key, server to client     c4 73 a2 a2 47 8a 39 de ...
+
+conch hangs up at +16 ms: it cannot yet tell whose key signed H.

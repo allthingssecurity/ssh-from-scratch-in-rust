@@ -1,0 +1,134 @@
+# the debug sshd's standard error for the golden login (compare.sh, code/lab/out/ch03/debug-sshd/login-1.log): its dumps
+# macOS 27.2.1, Apple M4 Pro, rustc 1.100.1 (20ddd0171 2026-11-25), OpenSSH_10.5p1, LibreSSL 3.3.6, 2026-12-14
+client public key 25519:
+0000: 93 ef 13 debug1: SSH2_MSG_KEX_ECDH_INIT received [preauth]
+53 fa ca 3a 8a 29 d3 40 9f b2 f2 2b 1a  ...S..:.).@...+.
+0016: 35 30 9b 12 15 f8 7c 53 4a d4 08 ec e7 ef c2 60  50....|SJ......`
+shared secret 25519
+0000: e7 da d4 6f 79 55 07 ce 63 4b 66 ec 94 fe 28 bb  ...oyU..cKf...(.
+0016: 8f ba 4b e7 dc e4 f4 77 19 31 3d c7 d2 b8 b5 76  ..K....w.1=....v
+server public key 25519:
+0000: 2e b3 f9 4c 71 7a f1 42 fd cf 67 27 74 7c 88 4d  ...Lqz.B..g't|.M
+0016: 2d 29 62 c0 77 6f f4 a0 6f e4 79 08 3b be d5 5c  -)b.wo..o.y.;..\
+encoded shared secret:
+0000: 00 00 00 21 00 e7 da d4 6f 79 55 07 ce 63 4b 66  ...!....oyU..cKf
+0016: ec 94 fe 28 bb 8f ba 4b e7 dc e4 f4 77 19 31 3d  ...(...K....w.1=
+0032: c7 d2 b8 b5 76                                   ....v
+buffer len = 1204
+0000: 00 00 00 11 53 53 48 2d 32 2e 30 2d 63 6f 6e 63  ....SSH-2.0-conc
+0016: 68 5f 30 2e 33 00 00 00 14 53 53 48 2d 32 2e 30  h_0.3....SSH-2.0
+0032: 2d 4f 70 65 6e 53 53 48 5f 31 30 2e 35 00 00 00  -OpenSSH_10.5...
+0048: 9c 14 20 8a e8 4c 33 67 c6 75 2b 8d 21 06 6b 99  .. ..L3g.u+.!.k.
+0064: 9b 94 00 00 00 11 63 75 72 76 65 32 35 35 31 39  ......curve25519
+0080: 2d 73 68 61 32 35 36 00 00 00 0b 73 73 68 2d 65  -sha256....ssh-e
+0096: 64 32 35 35 31 39 00 00 00 1d 63 68 61 63 68 61  d25519....chacha
+0112: 32 30 2d 70 6f 6c 79 31 33 30 35 40 6f 70 65 6e  20-poly1305@open
+0128: 73 73 68 2e 63 6f 6d 00 00 00 1d 63 68 61 63 68  ssh.com....chach
+0144: 61 32 30 2d 70 6f 6c 79 31 33 30 35 40 6f 70 65  a20-poly1305@ope
+0160: 6e 73 73 68 2e 63 6f 6d 00 00 00 00 00 00 00 00  nssh.com........
+0176: 00 00 00 04 6e 6f 6e 65 00 00 00 04 6e 6f 6e 65  ....none....none
+0192: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 03  ................
+0208: 3f 14 c6 25 47 09 1e 29 53 32 1e 59 44 8d 85 09  ?..%G..)S2.YD...
+0224: 25 56 00 00 00 a6 6d 6c 6b 65 6d 37 36 38 78 32  %V....mlkem768x2
+0240: 35 35 31 39 2d 73 68 61 32 35 36 2c 73 6e 74 72  5519-sha256,sntr
+0256: 75 70 37 36 31 78 32 35 35 31 39 2d 73 68 61 35  up761x25519-sha5
+0272: 31 32 2c 73 6e 74 72 75 70 37 36 31 78 32 35 35  12,sntrup761x255
+0288: 31 39 2d 73 68 61 35 31 32 40 6f 70 65 6e 73 73  19-sha512@openss
+0304: 68 2e 63 6f 6d 2c 63 75 72 76 65 32 35 35 31 39  h.com,curve25519
+0320: 2d 73 68 61 32 35 36 2c 63 75 72 76 65 32 35 35  -sha256,curve255
+0336: 31 39 2d 73 68 61 32 35 36 40 6c 69 62 73 73 68  19-sha256@libssh
+0352: 2e 6f 72 67 2c 65 78 74 2d 69 6e 66 6f 2d 73 2c  .org,ext-info-s,
+0368: 6b 65 78 2d 73 74 72 69 63 74 2d 73 2d 76 30 30  kex-strict-s-v00
+0384: 40 6f 70 65 6e 73 73 68 2e 63 6f 6d 00 00 00 0b  @openssh.com....
+0400: 73 73 68 2d 65 64 32 35 35 31 39 00 00 00 3e 63  ssh-ed25519...>c
+0416: 68 61 63 68 61 32 30 2d 70 6f 6c 79 31 33 30 35  hacha20-poly1305
+0432: 40 6f 70 65 6e 73 73 68 2e 63 6f 6d 2c 61 65 73  @openssh.com,aes
+0448: 31 32 38 2d 63 74 72 2c 61 65 73 31 39 32 2d 63  128-ctr,aes192-c
+0464: 74 72 2c 61 65 73 32 35 36 2d 63 74 72 00 00 00  tr,aes256-ctr...
+0480: 3e 63 68 61 63 68 61 32 30 2d 70 6f 6c 79 31 33  >chacha20-poly13
+0496: 30 35 40 6f 70 65 6e 73 73 68 2e 63 6f 6d 2c 61  05@openssh.com,a
+0512: 65 73 31 32 38 2d 63 74 72 2c 61 65 73 31 39 32  es128-ctr,aes192
+0528: 2d 63 74 72 2c 61 65 73 32 35 36 2d 63 74 72 00  -ctr,aes256-ctr.
+0544: 00 00 d5 75 6d 61 63 2d 36 34 2d 65 74 6d 40 6f  ...umac-64-etm@o
+0560: 70 65 6e 73 73 68 2e 63 6f 6d 2c 75 6d 61 63 2d  penssh.com,umac-
+0576: 31 32 38 2d 65 74 6d 40 6f 70 65 6e 73 73 68 2e  128-etm@openssh.
+0592: 63 6f 6d 2c 68 6d 61 63 2d 73 68 61 32 2d 32 35  com,hmac-sha2-25
+0608: 36 2d 65 74 6d 40 6f 70 65 6e 73 73 68 2e 63 6f  6-etm@openssh.co
+0624: 6d 2c 68 6d 61 63 2d 73 68 61 32 2d 35 31 32 2d  m,hmac-sha2-512-
+0640: 65 74 6d 40 6f 70 65 6e 73 73 68 2e 63 6f 6d 2c  etm@openssh.com,
+0656: 68 6d 61 63 2d 73 68 61 31 2d 65 74 6d 40 6f 70  hmac-sha1-etm@op
+0672: 65 6e 73 73 68 2e 63 6f 6d 2c 75 6d 61 63 2d 36  enssh.com,umac-6
+0688: 34 40 6f 70 65 6e 73 73 68 2e 63 6f 6d 2c 75 6d  4@openssh.com,um
+0704: 61 63 2d 31 32 38 40 6f 70 65 6e 73 73 68 2e 63  ac-128@openssh.c
+0720: 6f 6d 2c 68 6d 61 63 2d 73 68 61 32 2d 32 35 36  om,hmac-sha2-256
+0736: 2c 68 6d 61 63 2d 73 68 61 32 2d 35 31 32 2c 68  ,hmac-sha2-512,h
+0752: 6d 61 63 2d 73 68 61 31 00 00 00 d5 75 6d 61 63  mac-sha1....umac
+0768: 2d 36 34 2d 65 74 6d 40 6f 70 65 6e 73 73 68 2e  -64-etm@openssh.
+0784: 63 6f 6d 2c 75 6d 61 63 2d 31 32 38 2d 65 74 6d  com,umac-128-etm
+0800: 40 6f 70 65 6e 73 73 68 2e 63 6f 6d 2c 68 6d 61  @openssh.com,hma
+0816: 63 2d 73 68 61 32 2d 32 35 36 2d 65 74 6d 40 6f  c-sha2-256-etm@o
+0832: 70 65 6e 73 73 68 2e 63 6f 6d 2c 68 6d 61 63 2d  penssh.com,hmac-
+0848: 73 68 61 32 2d 35 31 32 2d 65 74 6d 40 6f 70 65  sha2-512-etm@ope
+0864: 6e 73 73 68 2e 63 6f 6d 2c 68 6d 61 63 2d 73 68  nssh.com,hmac-sh
+0880: 61 31 2d 65 74 6d 40 6f 70 65 6e 73 73 68 2e 63  a1-etm@openssh.c
+0896: 6f 6d 2c 75 6d 61 63 2d 36 34 40 6f 70 65 6e 73  om,umac-64@opens
+0912: 73 68 2e 63 6f 6d 2c 75 6d 61 63 2d 31 32 38 40  sh.com,umac-128@
+0928: 6f 70 65 6e 73 73 68 2e 63 6f 6d 2c 68 6d 61 63  openssh.com,hmac
+0944: 2d 73 68 61 32 2d 32 35 36 2c 68 6d 61 63 2d 73  -sha2-256,hmac-s
+0960: 68 61 32 2d 35 31 32 2c 68 6d 61 63 2d 73 68 61  ha2-512,hmac-sha
+0976: 31 00 00 00 15 6e 6f 6e 65 2c 7a 6c 69 62 40 6f  1....none,zlib@o
+0992: 70 65 6e 73 73 68 2e 63 6f 6d 00 00 00 15 6e 6f  penssh.com....no
+1008: 6e 65 2c 7a 6c 69 62 40 6f 70 65 6e 73 73 68 2e  ne,zlib@openssh.
+1024: 63 6f 6d 00 00 00 00 00 00 00 00 00 00 00 00 00  com.............
+1040: 00 00 00 33 00 00 00 0b 73 73 68 2d 65 64 32 35  ...3....ssh-ed25
+1056: 35 31 39 00 00 00 20 7b 92 52 d5 9c cc 53 c4 cf  519... {.R...S..
+1072: 36 39 9c 37 82 ed de 11 09 c6 57 19 bd 3c 71 40  69.7......W..<q@
+1088: 5a cc e0 e4 51 33 af 00 00 00 20 93 ef 13 53 fa  Z...Q3.... ...S.
+1104: ca 3a 8a 29 d3 40 9f b2 f2 2b 1a 35 30 9b 12 15  .:.).@...+.50...
+1120: f8 7c 53 4a d4 08 ec e7 ef c2 60 00 00 00 20 2e  .|SJ......`... .
+1136: b3 f9 4c 71 7a f1 42 fd cf 67 27 74 7c 88 4d 2d  ..Lqz.B..g't|.M-
+1152: 29 62 c0 77 6f f4 a0 6f e4 79 08 3b be d5 5c 00  )b.wo..o.y.;..\.
+1168: 00 00 21 00 e7 da d4 6f 79 55 07 ce 63 4b 66 ec  ..!....oyU..cKf.
+1184: 94 fe 28 bb 8f ba 4b e7 dc e4 f4 77 19 31 3d c7  ..(...K....w.1=.
+1200: d2 b8 b5 76                                      ...v
+hash
+0000: 1c 0d 2f ee 08 c8 86 5e 34 79 63 5a fa 86 eb d3  ../....^4ycZ....
+0016: 20 71 ae 30 f0 46 14 4d aa 44 f0 7f db 26 12 96   q.0.F.M.D...&..
+debug1: mm_answer_sign: hostkey ssh-ed25519 index 0
+key 'A'== key
+0000: 4b 20 2c 2e ac bd 1b 29 c3 7b 55 6f 89 75 d2 31  K ,....).{Uo.u.1
+0016: 3c 40 38 80 6c e4 4f 9d 4b d2 9e a9 ea 4f b9 36  <@8.l.O.K....O.6
+0032: 85 3a be 4e f6 b3 14 f9 52 64 14 ea 96 1b 2a e8  .:.N....Rd....*.
+0048: d0 63 7a 79 9f 41 6b 18 d5 24 1c 73 a3 0e 71 02  .czy.Ak..$.s..q.
+key 'B'== key
+0000: 92 1e 5c 61 eb 35 92 83 87 fa a5 01 40 e6 fe 9a  ..\a.5......@...
+0016: 72 c1 a5 33 12 d3 72 d9 d3 02 88 e4 2e 7b fb ba  r..3..r......{..
+0032: 70 86 e2 e8 10 a9 68 b9 2a c4 03 14 92 b2 cb b8  p.....h.*.......
+0048: ec 20 b6 fb 6c 52 e9 be 0d 56 24 4a a8 6e ed 58  . ..lR...V$J.n.X
+key 'C'== key
+0000: bd cf 8e 09 ee 23 fc 20 35 e2 fc 48 25 f8 59 b1  .....#. 5..H%.Y.
+0016: ee 25 b0 54 8f be 10 89 aa 4d cd 50 53 8f 54 03  .%.T.....M.PS.T.
+0032: 84 a9 b5 84 4b b6 57 47 3e 9f ca 8b cb cc e6 20  ....K.WG>...... 
+0048: 89 d7 3d 52 5d e8 e1 ec 13 95 6b da d1 b9 63 96  ..=R].....k...c.
+key 'D'== key
+0000: 7e 74 47 f9 4b 55 0b 14 82 c7 e8 58 f9 75 8c 69  ~tG.KU.....X.u.i
+0016: 6c 7e f2 f7 9e 86 1f af b0 a4 43 ff 0a f3 ff cd  l~........C.....
+0032: dd 30 77 48 25 34 b4 19 2e d3 a7 7e a2 03 22 8d  .0wH%4.....~..".
+0048: ed 01 3e 22 3b 6f 84 e1 38 ed 8b 6c 5e 46 a0 8f  ..>";o..8..l^F..
+key 'E'== key
+0000: f4 10 e0 16 14 17 cc 99 0d e1 9e 9a 1c 0f bd 5b  ...............[
+0016: 39 17 47 55 e0 10 ae c9 a6 c2 0f c8 36 f8 df 19  9.GU........6...
+0032: 32 21 a2 e0 d2 42 c3 55 6e b9 ab c5 bc 61 a3 2f  2!...B.Un....a./
+0048: 10 01 68 95 08 b6 32 f8 be b1 8d 32 a1 3f 3a af  ..h...2....2.?:.
+key 'F'== key
+0000: 93 a6 34 3b 29 db 67 80 b6 40 92 25 75 d9 35 03  ..4;).g..@.%u.5.
+0016: 36 cc ee c7 54 81 b2 d0 a5 c4 19 42 3c 49 7e ba  6...T......B<I~.
+0032: a7 e3 10 d4 bf a9 ee fd 60 47 f4 c6 f6 73 34 06  ........`G...s4.
+0048: 63 45 65 91 92 f7 ac 02 45 5e 82 db bc 44 eb 41  cEe.....E^...D.A
+debug1: rekey out after 134217728 blocks [preauth]
+debug1: SSH2_MSG_NEWKEYS sent [preauth]
+debug1: expecting SSH2_MSG_NEWKEYS [preauth]
+Connection closed by 127.0.0.1 port 54387 [preauth]
+debug1: mm_reap: child exited with status 255
+debug1: do_cleanup
+debug1: Killing privsep child 18081

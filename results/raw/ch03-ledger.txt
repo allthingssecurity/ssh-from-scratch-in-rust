@@ -1,0 +1,5 @@
+# wc -c (the ledger before and after the trip)
+# macOS 27.2.1, Apple M4 Pro, rustc 1.100.1 (20ddd0171 2026-11-25), OpenSSH_10.5p1, LibreSSL 3.3.6, 2026-12-14
+sent by the box: 1832 bytes
+arrived: 1832 bytes
+the same bytes: yes

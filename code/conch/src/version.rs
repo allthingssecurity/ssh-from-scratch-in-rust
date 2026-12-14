@@ -5,7 +5,7 @@
 
 use std::io::{BufRead, Read, Write};
 
-/// conch's line without its CR LF: `SSH-2.0-conch_0.2` at tag ch02.
+/// conch's line without its CR LF: `SSH-2.0-conch_0.3` at tag ch03.
 pub fn line() -> String {
     format!(
         "SSH-2.0-conch_{}.{}",

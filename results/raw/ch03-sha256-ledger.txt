@@ -1,0 +1,7 @@
+# cargo run -q --release -- sha256 ch01-what-nikhil-sees/sanwer/ledger-2026-12-14.csv; shasum -a 256 ...; python3 hashlib
+# macOS 27.2.1, Apple M4 Pro, rustc 1.100.1 (20ddd0171 2026-11-25), OpenSSH_10.5p1, LibreSSL 3.3.6, 2026-12-14
+ffa46e476c73cdd1852790a2187ffd07eea9cd6b6f16d857beb3d4391c75d564  ch01-what-nikhil-sees/sanwer/ledger-2026-12-14.csv
+ffa46e476c73cdd1852790a2187ffd07eea9cd6b6f16d857beb3d4391c75d564  ch01-what-nikhil-sees/sanwer/ledger-2026-12-14.csv
+ffa46e476c73cdd1852790a2187ffd07eea9cd6b6f16d857beb3d4391c75d564  ch01-what-nikhil-sees/sanwer/ledger-2026-12-14.csv (python3 hashlib)
+Nikhil's copy (387.63 -> 187.63, 16573.32 -> 16373.32):
+7e6f0ff3e6a3b119ce2b338dca326a43af56ec2c487fded94265bd96e6176da4  ledger-changed.csv

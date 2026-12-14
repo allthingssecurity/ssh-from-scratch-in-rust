@@ -1,7 +1,7 @@
 //! The `conch` command. Chapter 1 adds `conch plain`: a remote shell with
 //! no lock (serve, run) and Nikhil's tap. Chapter 2 adds `conch client`
-//! (up to the agreed names) and `conch tap` (a tap that reads packets);
-//! the chapters add the rest.
+//! (up to the agreed names) and `conch tap` (a tap that reads packets).
+//! Chapter 3 adds the key exchange to `conch client`, and `conch sha256`.
 
 use conch::plain::{self, Account};
 use std::net::{SocketAddr, TcpListener};
@@ -15,8 +15,10 @@ const USAGE: &str = "usage:
                     [--dir ch01-what-nikhil-sees/sanwer]
   conch plain run --user U --password P [--port 2201] COMMAND...
   conch plain tap [--port 2230] [--to 2201] [--change OLD=NEW]...
-  conch client [--log] [--wait MS] [--no-padding] HOST:PORT
-  conch tap LISTEN_PORT TARGET_PORT";
+  conch client [--log] [--wait MS] [--no-padding] [--k-as-string]
+               [--show-secrets] [--transcript FILE] HOST:PORT
+  conch tap LISTEN_PORT TARGET_PORT
+  conch sha256 [FILE...]";
 
 fn main() -> ExitCode {
     let args: Vec<String> = std::env::args().skip(1).collect();
@@ -28,6 +30,7 @@ fn main() -> ExitCode {
         Some("plain") => plain_command(&args[1..]),
         Some("client") => client(&args[1..]),
         Some("tap") => tap(&args[1..]),
+        Some("sha256") => sha256(&args[1..]),
         _ => Err(USAGE.to_string()),
     };
     match result {
@@ -180,12 +183,21 @@ fn client(args: &[String]) -> Result<(), String> {
         log: false,
         wait: Duration::from_millis(3000),
         no_padding: false,
+        k_as: conch::kex::KAs::Mpint,
+        show_secrets: false,
+        transcript: None,
     };
     let mut it = args.iter();
     while let Some(a) = it.next() {
         match a.as_str() {
             "--log" => opts.log = true,
             "--no-padding" => opts.no_padding = true,
+            "--k-as-string" => opts.k_as = conch::kex::KAs::String,
+            "--show-secrets" => opts.show_secrets = true,
+            "--transcript" => {
+                let f = it.next().ok_or("--transcript needs a file")?;
+                opts.transcript = Some(f.clone());
+            }
             "--wait" => {
                 let ms = it.next().and_then(|s| s.parse().ok());
                 let ms = ms.ok_or("--wait needs milliseconds")?;
@@ -213,4 +225,26 @@ fn tap(args: &[String]) -> Result<(), String> {
         return Err(USAGE.to_string());
     }
     conch::tap::run(port(0)?, port(1)?)
+}
+
+/// Like `shasum -a 256`: each file's SHA-256, or standard input's.
+fn sha256(args: &[String]) -> Result<(), String> {
+    use std::io::Read;
+    let one = |name: &str, data: Vec<u8>| {
+        let h = conch::sha256::sha256(&data);
+        let hex: String = h.iter().map(|b| format!("{b:02x}")).collect();
+        println!("{hex}  {name}");
+    };
+    if args.is_empty() || args == ["-"] {
+        let mut data = Vec::new();
+        std::io::stdin()
+            .read_to_end(&mut data)
+            .map_err(|e| e.to_string())?;
+        one("-", data);
+        return Ok(());
+    }
+    for f in args {
+        one(f, std::fs::read(f).map_err(|e| format!("{f}: {e}"))?);
+    }
+    Ok(())
 }

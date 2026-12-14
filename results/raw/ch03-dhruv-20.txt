@@ -1,0 +1,23 @@
+# sh ch03-shared-secret/compare.sh 20 --k-as-string
+# macOS 27.2.1, Apple M4 Pro, rustc 1.100.1 (20ddd0171 2026-11-25), OpenSSH_10.5p1, LibreSSL 3.3.6, 2026-12-14
+login  1: X25519 result starts f4, K 36 bytes into H: H DIFFERENT
+login  2: X25519 result starts 58, K 36 bytes into H: H and keys A to F the same
+login  3: X25519 result starts c3, K 36 bytes into H: H DIFFERENT
+login  4: X25519 result starts 41, K 36 bytes into H: H and keys A to F the same
+login  5: X25519 result starts 10, K 36 bytes into H: H and keys A to F the same
+login  6: X25519 result starts 47, K 36 bytes into H: H and keys A to F the same
+login  7: X25519 result starts 49, K 36 bytes into H: H and keys A to F the same
+login  8: X25519 result starts e2, K 36 bytes into H: H DIFFERENT
+login  9: X25519 result starts 86, K 36 bytes into H: H DIFFERENT
+login 10: X25519 result starts ac, K 36 bytes into H: H DIFFERENT
+login 11: X25519 result starts 69, K 36 bytes into H: H and keys A to F the same
+login 12: X25519 result starts f4, K 36 bytes into H: H DIFFERENT
+login 13: X25519 result starts 9b, K 36 bytes into H: H DIFFERENT
+login 14: X25519 result starts fe, K 36 bytes into H: H DIFFERENT
+login 15: X25519 result starts 6d, K 36 bytes into H: H and keys A to F the same
+login 16: X25519 result starts 3a, K 36 bytes into H: H and keys A to F the same
+login 17: X25519 result starts fa, K 36 bytes into H: H DIFFERENT
+login 18: X25519 result starts ea, K 36 bytes into H: H DIFFERENT
+login 19: X25519 result starts 8a, K 36 bytes into H: H DIFFERENT
+login 20: X25519 result starts a4, K 36 bytes into H: H DIFFERENT
+8 of 20 logins: conch's H and keys the same as OpenSSH's
