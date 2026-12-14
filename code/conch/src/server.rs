@@ -16,6 +16,9 @@
 //! program, and carries each call to it back to the client as an
 //! "auth-agent@openssh.com" channel (RFC 9987 7).
 //!
+//! Chapter 16: strict KEX (strict.rs), and a time limit for the login
+//! (sshd's LoginGraceTime), kept by a thread rather than a signal.
+//!
 //! It runs as you and logs in only you. It has none of what a server
 //! for other people needs (see the chapter): it is for learning, on
 //! 127.0.0.1, never for real machines or real secrets.
@@ -31,11 +34,11 @@ use crate::kex::{self, KAs};
 use crate::kexinit::{self, KexInit};
 use crate::keyfile::{self, UserKey};
 use crate::msg;
-use crate::packet;
 use crate::pty::{self, WinSize};
 use crate::pty_session::{self, Account, Exit};
 use crate::random::Random;
 use crate::rekey;
+use crate::strict;
 use crate::transport::Direction;
 use crate::userauth::USERAUTH_60;
 use crate::wire::{Reader, Writer, hex};
@@ -65,6 +68,11 @@ pub struct Options {
     pub k_as: Option<KAs>,
     /// Chapter 14: offer this one key exchange instead of conch's menu.
     pub kex: Option<String>,
+    /// Chapter 16: offer strict KEX (on unless `--no-strict`).
+    pub strict: bool,
+    /// Chapter 16: seconds a client has to log in (sshd's
+    /// LoginGraceTime, 120 by default); 0 for no limit.
+    pub login_grace: u64,
     /// Stop after this many connections (for the book's scripted runs).
     pub calls: Option<usize>,
     /// Chapter 11: the folder the "sftp" subsystem serves (none: the
@@ -187,6 +195,49 @@ pub fn run(opts: Options) -> Result<(), String> {
     Ok(())
 }
 
+/// Chapter 16: sshd's LoginGraceTime, without a signal handler. A
+/// thread waits on a channel for the grace time; if the login has not
+/// finished by then, it writes one log line and shuts the socket. The
+/// connection's own thread then finds its next read failing and ends in
+/// the ordinary way, on its own stack, holding its own locks.
+struct Grace {
+    done: Option<mpsc::Sender<()>>,
+}
+
+impl Grace {
+    fn start(
+        stream: &TcpStream,
+        secs: u64,
+        peer: &str,
+    ) -> Result<Grace, String> {
+        if secs == 0 {
+            return Ok(Grace { done: None });
+        }
+        let s = stream.try_clone().map_err(|e| e.to_string())?;
+        let (tx, rx) = mpsc::channel::<()>();
+        let port = port_of(peer).to_string();
+        std::thread::spawn(move || {
+            if rx.recv_timeout(Duration::from_secs(secs))
+                == Err(mpsc::RecvTimeoutError::Timeout)
+            {
+                eprintln!(
+                    "conch-server: no login from 127.0.0.1 port {port} \
+                     within {secs} s; closing"
+                );
+                let _ = s.shutdown(Shutdown::Both);
+            }
+        });
+        Ok(Grace { done: Some(tx) })
+    }
+
+    /// The login finished: the timer thread ends at once.
+    fn done(&self) {
+        if let Some(tx) = &self.done {
+            let _ = tx.send(());
+        }
+    }
+}
+
 /// The port of an address, for log lines in OpenSSH's own words.
 fn port_of(a: &str) -> &str {
     a.rsplit(':').next().unwrap_or("")
@@ -216,6 +267,8 @@ fn connection(stream: TcpStream, b: &TheBox) -> Result<(), String> {
     if log.on {
         eprintln!("(-> the box sends, <- the box receives)");
     }
+    // Chapter 16: the time limit for the login, kept by a thread.
+    let grace = Grace::start(&stream, b.opts.login_grace, &log.peer)?;
     let mut out = stream.try_clone().map_err(e)?;
     let mut inp = BufReader::new(stream);
 
@@ -237,27 +290,49 @@ fn connection(stream: TcpStream, b: &TheBox) -> Result<(), String> {
     if let Some(name) = &b.opts.kex {
         menu = menu.kex_only(name);
     }
+    if b.opts.strict {
+        menu = strict::offer(menu, false);
+    }
+    // Chapter 16: each direction counts its packets from the first, an
+    // IGNORE included (RFC 4253 6.4 and 11.2).
+    let (mut up_dir, mut down_dir) = (Direction::new(0), Direction::new(0));
     let i_s = menu.encode();
-    let wire = packet::build(&i_s, &mut rng).map_err(e)?;
-    out.write_all(&wire).map_err(e)?;
-    log.short(true, Some(0), wire.len(), &msg::label(msg::KEXINIT));
-    let p = packet::read(&mut inp, 0).map_err(|x| x.to_string())?;
-    log.short(false, Some(0), p.wire_len(), &msg::label(p.msg_type()));
-    let i_c = p.payload;
+    let s = up_dir.send(&mut out, &i_s, &mut rng).map_err(e)?;
+    log.short(true, Some(s.seq), s.wire.len(), &msg::label(msg::KEXINIT));
+    let mut passed = 0;
+    let r = strict::kex_read(&mut down_dir, &mut inp, None, &mut passed, &log)?;
+    log.short(
+        false,
+        Some(r.seq),
+        r.packet.wire_len(),
+        &msg::label(r.packet.msg_type()),
+    );
+    let i_c = r.packet.payload;
     let theirs = KexInit::decode(&i_c).map_err(|x| x.to_string())?;
     let agreed =
         kexinit::negotiate(&theirs, &menu).map_err(|x| x.to_string())?;
+    let strict = strict::agreed(&theirs, &menu);
+    strict::first_was_kexinit(strict, passed)?;
     if log.on {
         eprintln!(
             "  agreed: {}, {}, {}",
             agreed.kex, agreed.host_key, agreed.cipher[0]
         );
+        eprintln!("  strict KEX: {}", if strict { "yes" } else { "no" });
     }
 
     // Chapter 3, the other half: the client's Q_C in, the box's reply out.
     // Chapter 14: the same two messages carry the hybrid's shares.
-    let p = packet::read(&mut inp, 0).map_err(|x| x.to_string())?;
-    log.short(false, Some(1), p.wire_len(), &msg::label(p.msg_type()));
+    let mut skip = 0;
+    let r = strict::kex_read(
+        &mut down_dir,
+        &mut inp,
+        Some(strict),
+        &mut skip,
+        &log,
+    )?;
+    let p = r.packet;
+    log.short(false, Some(r.seq), p.wire_len(), &msg::label(p.msg_type()));
     let q_c = pqkex::init_share(&p.payload).map_err(|x| x.to_string())?;
     let (q_s, agreed_k) =
         pqkex::answer(&agreed.kex, &q_c, &mut rng, b.opts.k_as)
@@ -286,8 +361,9 @@ fn connection(stream: TcpStream, b: &TheBox) -> Result<(), String> {
         q_s,
         signature: sig,
     };
-    let wire = packet::build(&reply.encode(), &mut rng).map_err(e)?;
-    out.write_all(&wire).map_err(e)?;
+    let sent = up_dir
+        .send(&mut out, &reply.encode(), &mut rng)
+        .map_err(e)?;
     if log.on {
         let rule = if agreed.kex == pqkex::NAME {
             KAs::String
@@ -311,20 +387,28 @@ fn connection(stream: TcpStream, b: &TheBox) -> Result<(), String> {
             b.host.public.fingerprint()
         );
     }
-    log.short(true, Some(1), wire.len(), &msg::label(msg::KEX_ECDH_REPLY));
+    let t = msg::label(msg::KEX_ECDH_REPLY);
+    log.short(true, Some(sent.seq), sent.wire.len(), &t);
     let keys = kex::keys(&k, &h, &h, kex::NEED);
 
     // Chapter 5: NEWKEYS both ways, then the box seals with key D and
     // opens with key C.
     let closer = out.try_clone().map_err(e)?;
-    let mut up = Sender::new(Box::new(out), Direction::new(2), rng);
+    let mut up = Sender::new(Box::new(out), up_dir, rng);
     let mut down: Receiver =
-        up.receiver(BufReader::new(Box::new(inp)), Direction::new(2));
+        up.receiver(BufReader::new(Box::new(inp)), down_dir);
     let (seq, n) = up.send(&[msg::NEWKEYS])?;
     log.short(true, Some(seq), n, &msg::label(msg::NEWKEYS));
-    let r = down
-        .read()
-        .map_err(|x| format!("waiting for NEWKEYS: {x}"))?;
+    // Chapter 16: under strict KEX, both counts start again at 0.
+    strict::reset(&mut rekey::lock(&up.link).dir, strict);
+    let r = strict::kex_read(
+        &mut down.dir,
+        &mut down.inp,
+        Some(strict),
+        &mut skip,
+        &log,
+    )
+    .map_err(|x| format!("waiting for NEWKEYS: {x}"))?;
     log.short(
         false,
         Some(r.seq),
@@ -337,6 +421,7 @@ fn connection(stream: TcpStream, b: &TheBox) -> Result<(), String> {
             msg::label(r.packet.msg_type())
         ));
     }
+    strict::reset(&mut down.dir, strict);
     // Chapter 15: the agreed cipher, chacha20-poly1305 or AES-GCM.
     let (seal_up, seal_down) = crate::connect::seals(&agreed, &keys, false)?;
     up.start(seal_up);
@@ -364,6 +449,7 @@ fn connection(stream: TcpStream, b: &TheBox) -> Result<(), String> {
 
     // Chapter 6, the other half.
     login(&mut up, &mut down, &log, b, &h)?;
+    grace.done();
     // Chapter 15: new keys and keepalives from here on.
     let ctx = rekey::Context {
         role: rekey::Role::Server {
@@ -374,6 +460,7 @@ fn connection(stream: TcpStream, b: &TheBox) -> Result<(), String> {
         v_s: version::line(),
         session_id: h.to_vec(),
         menu: menu.clone(),
+        strict,
         limits: b.opts.long.limits,
         alive: b.opts.long.alive(),
         log: b.opts.long.log,

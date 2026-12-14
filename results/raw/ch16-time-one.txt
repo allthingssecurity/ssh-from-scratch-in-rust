@@ -1,0 +1,4 @@
+# zsh: README step 13, one login of each
+# macOS 27.2.1, Apple M4 Pro, rustc 1.100.1 (20ddd0171 2026-11-25), OpenSSH_10.5p1, LibreSSL 3.3.6, 2026-12-14
+../target/release/conch exec --known-hosts lab/sshd/known_hosts -i  -p 2222    0.00s user 0.00s system 10% cpu 0.040 total
+ssh -F lab/sshd/ssh_config lab true  0.01s user 0.00s system 14% cpu 0.053 total

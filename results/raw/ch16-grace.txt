@@ -1,0 +1,15 @@
+# the caller who says nothing, against conch-server with --login-grace 0 and 2 (README step 11)
+# macOS 27.2.1, Apple M4 Pro, rustc 1.100.1 (20ddd0171 2026-11-25), OpenSSH_10.5p1, LibreSSL 3.3.6, 2026-12-14
+# cargo run -q --release -- server --login-grace 0 ...; then python3 ch16-what-goes-wrong/quiet.py 2223 5
+the box sent 19 bytes: SSH-2.0-conch_1.0
+still open after 5.0 s; the caller gives up
+# conch-server's log
+Connection from 127.0.0.1 port ... on 127.0.0.1 port ...
+conch-server: 127.0.0.1:...: closed before a version line
+# cargo run -q --release -- server --login-grace 2 ...; then python3 ch16-what-goes-wrong/quiet.py 2223 5
+the box sent 19 bytes: SSH-2.0-conch_1.0
+the box closed the line after 2.0 s
+# conch-server's log
+Connection from 127.0.0.1 port ... on 127.0.0.1 port ...
+conch-server: no login from 127.0.0.1 port ... within 2 s; closing
+conch-server: 127.0.0.1:...: closed before a version line

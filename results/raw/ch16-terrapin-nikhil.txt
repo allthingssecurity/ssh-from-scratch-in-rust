@@ -1,0 +1,35 @@
+# cargo run -q --release -- terrapin 2231 2222 --drop 348
+# macOS 27.2.1, Apple M4 Pro, rustc 1.100.1 (20ddd0171 2026-11-25), OpenSSH_10.5p1, LibreSSL 3.3.6, 2026-12-14
+terrapin: Nikhil's shop, 127.0.0.1:... to 127.0.0.1:..., one connection; toward K: one IGNORE after the KEXINIT, then drop 348 sealed bytes
+Nikhil saw: packet 1, +0 ms, K to L, 19 bytes, version line SSH-2.0-conch_1.0
+Nikhil saw: packet 2, +15 ms, L to K, 22 bytes, version line SSH-2.0-OpenSSH_10.5
+Nikhil saw: packet 3, +15 ms, L to K, 1040 bytes, type 20 (KEXINIT), the receiver's packet 0
+Nikhil added: packet 4, +15 ms, L to K, 16 bytes, type 2 (IGNORE), written by Nikhil: the receiver's packet 1
+    00 00 00 0c 06 02 00 00 00 00 69 b8 30 b8 d4 83
+Nikhil saw: packet 5, +15 ms, K to L, 200 bytes, type 20 (KEXINIT), the receiver's packet 0
+Nikhil saw: packet 6, +16 ms, K to L, 1232 bytes, type 30 (KEX_ECDH_INIT), the receiver's packet 1
+Nikhil saw: packet 7, +18 ms, L to K, 1280 bytes, type 31 (KEX_ECDH_REPLY), the receiver's packet 2
+Nikhil saw: packet 8, +18 ms, L to K, 16 bytes, type 21 (NEWKEYS), the receiver's packet 3
+Nikhil dropped: +18 ms, L to K, 348 sealed bytes, never passed on to K
+    05 27 12 ae 57 15 4a 4b fa 46 d4 19 7d d2 ae 9c
+    90 fa e7 ec 61 f1 db 8a 50 8a a3 d1 65 10 2c ba
+Nikhil dropped: 348 sealed bytes in all, L to K
+Nikhil saw: packet 9, +18 ms, K to L, 16 bytes, type 21 (NEWKEYS), the receiver's packet 2
+Nikhil saw: +19 ms, K to L, 44 sealed bytes, passed on
+Nikhil saw: +19 ms, L to K, 44 sealed bytes, passed on
+Nikhil saw: +19 ms, K to L, 228 sealed bytes, passed on
+Nikhil saw: +27 ms, L to K, 28 sealed bytes, passed on
+Nikhil saw: +27 ms, K to L, 52 sealed bytes, passed on
+Nikhil saw: +30 ms, L to K, 808 sealed bytes, passed on
+Nikhil saw: +30 ms, L to K, 44 sealed bytes, passed on
+Nikhil saw: +31 ms, K to L, 52 sealed bytes, passed on
+Nikhil saw: +31 ms, L to K, 72 sealed bytes, passed on
+Nikhil saw: +32 ms, K to L, 36 sealed bytes, passed on
+Nikhil saw: +40 ms, L to K, 52 sealed bytes, passed on
+Nikhil saw: +41 ms, L to K, 36 sealed bytes, passed on
+Nikhil saw: +41 ms, L to K, 88 sealed bytes, passed on
+Nikhil saw: +41 ms, K to L, 36 sealed bytes, passed on
+Nikhil saw: +41 ms, K to L, 44 sealed bytes, passed on
+
+K sent 1959 bytes; L received 1959 (+0)
+L sent 3878 bytes; K received 3546 (-332)

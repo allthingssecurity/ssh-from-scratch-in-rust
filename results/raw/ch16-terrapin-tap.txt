@@ -1,0 +1,43 @@
+# cargo run -q --release -- tap 2230 2231
+# macOS 27.2.1, Apple M4 Pro, rustc 1.100.1 (20ddd0171 2026-11-25), OpenSSH_10.5p1, LibreSSL 3.3.6, 2026-12-14
+tap: 127.0.0.1:... to 127.0.0.1:..., one connection
+Nikhil saw: packet 1, +0 ms, K to L, 19 bytes, version line SSH-2.0-conch_1.0
+Nikhil saw: packet 2, +15 ms, L to K, 22 bytes, version line SSH-2.0-OpenSSH_10.5
+Nikhil saw: packet 3, +15 ms, L to K, 1040 bytes, type 20 (KEXINIT)
+Nikhil saw: packet 4, +15 ms, L to K, 16 bytes, type 2 (IGNORE)
+Nikhil saw: packet 5, +16 ms, K to L, 200 bytes, type 20 (KEXINIT)
+Nikhil saw: packet 6, +16 ms, K to L, 1232 bytes, type 30 (KEX_ECDH_INIT)
+Nikhil saw: packet 7, +18 ms, L to K, 1280 bytes, type 31 (KEX_ECDH_REPLY)
+Nikhil saw: packet 8, +18 ms, L to K, 16 bytes, type 21 (NEWKEYS)
+Nikhil saw: packet 9, +18 ms, K to L, 16 bytes, type 21 (NEWKEYS)
+Nikhil saw: +19 ms, K to L, 44 sealed bytes in one read:
+Nikhil saw: +19 ms, L to K, 44 sealed bytes in one read:
+Nikhil saw: +19 ms, K to L, 228 sealed bytes in one read:
+Nikhil saw: +27 ms, L to K, 28 sealed bytes in one read:
+Nikhil saw: +27 ms, K to L, 52 sealed bytes in one read:
+Nikhil saw: +30 ms, L to K, 808 sealed bytes in one read:
+Nikhil saw: +31 ms, L to K, 44 sealed bytes in one read:
+Nikhil saw: +31 ms, K to L, 52 sealed bytes in one read:
+Nikhil saw: +31 ms, L to K, 72 sealed bytes in one read:
+Nikhil saw: +32 ms, K to L, 36 sealed bytes in one read:
+Nikhil saw: +41 ms, L to K, 52 sealed bytes in one read:
+Nikhil saw: +41 ms, L to K, 36 sealed bytes in one read:
+Nikhil saw: +41 ms, L to K, 88 sealed bytes in one read:
+Nikhil saw: +41 ms, K to L, 36 sealed bytes in one read:
+Nikhil saw: +41 ms, K to L, 44 sealed bytes in one read:
+
+The login table
+ row  time      dir     bytes  what
+   1  +0 ms    K to L     19  version line SSH-2.0-conch_1.0
+   2  +15 ms   L to K     22  version line SSH-2.0-OpenSSH_10.5
+   3  +15 ms   L to K   1040  type 20 (KEXINIT)
+   4  +15 ms   L to K     16  type 2 (IGNORE)
+   5  +16 ms   K to L    200  type 20 (KEXINIT)
+   6  +16 ms   K to L   1232  type 30 (KEX_ECDH_INIT)
+   7  +18 ms   L to K   1280  type 31 (KEX_ECDH_REPLY)
+   8  +18 ms   L to K     16  type 21 (NEWKEYS)
+   9  +18 ms   K to L     16  type 21 (NEWKEYS)
+  10  +19 ms   K to L    492  sealed (packet borders unseen)
+  11  +19 ms   L to K   1172  sealed (packet borders unseen)
+K to L: rows add up to 1959, the tap counted 1959: match
+L to K: rows add up to 3546, the tap counted 3546: match

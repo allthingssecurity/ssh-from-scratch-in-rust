@@ -1,5 +1,0 @@
-# cargo run -q --release -- speed (one run, as the command prints it)
-# macOS 27.2.1, Apple M4 Pro, rustc 1.100.1 (20ddd0171 2026-11-25), OpenSSH_10.5p1, LibreSSL 3.3.6, 2026-12-14
-conch speed: 2048 packets of 32777 bytes of payload (64 MiB), --release, one thread
-  chacha20-poly1305@openssh.com  67182592 bytes sealed and opened in 0.157 s: 408.1 MiB/s
-  aes256-gcm@openssh.com         67182592 bytes sealed and opened in 1.669 s: 38.3 MiB/s

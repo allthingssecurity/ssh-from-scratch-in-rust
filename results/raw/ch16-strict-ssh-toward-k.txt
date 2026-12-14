@@ -1,0 +1,8 @@
+# cargo run -q --release -- terrapin 2231 2223; then ssh -F lab/sshd/ssh_config -o UserKnownHostsFile=lab/out/ch16/known_hosts -o HostKeyAlias='[127.0.0.1]:...' -p 2231 lab uname -sm
+# macOS 27.2.1, Apple M4 Pro, rustc 1.100.1 (20ddd0171 2026-11-25), OpenSSH_10.5p1, LibreSSL 3.3.6, 2026-12-14
+Disconnecting 127.0.0.1 port ...: strict KEX violation: unexpected packet type 2 (seqnr 1)
+# Nikhil's tamperer
+Nikhil added: packet 4, +0 ms, L to K, 16 bytes, type 2 (IGNORE), written by Nikhil: the receiver's packet 1
+# grep -E 'strict KEX|conch-server:' server.log
+  strict KEX: yes
+conch-server: 127.0.0.1:...: waiting for NEWKEYS: the other side hung up before NEWKEYS: reason 2, "strict KEX violation: unexpected packet type 2 (seqnr 1)"

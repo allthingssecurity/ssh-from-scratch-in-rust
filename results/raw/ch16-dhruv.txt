@@ -1,0 +1,18 @@
+# cargo run -q --release -- exec --log --reset-alone --known-hosts lab/sshd/known_hosts -i lab/sshd/kavya_ed25519 -p 2222 127.0.0.1 uname -sm
+# macOS 27.2.1, Apple M4 Pro, rustc 1.100.1 (20ddd0171 2026-11-25), OpenSSH_10.5p1, LibreSSL 3.3.6, 2026-12-14
+conch 1.0.0 exec: 127.0.0.1:... to 127.0.0.1:... (random bytes from the OS)
+The login (chapters 1 to 6), one line a packet:
+  ->       19 bytes  version line
+  <-       22 bytes  version line
+  <- #0  1040 bytes  type 20 (KEXINIT)
+  -> #0   200 bytes  type 20 (KEXINIT)
+  strict KEX: no (conch's KEXINIT does not ask), but conch's counts start again at 0 after NEWKEYS anyway: Dhruv's way
+  -> #1  1232 bytes  type 30 (KEX_ECDH_INIT)
+  <- #1  1280 bytes  type 31 (KEX_ECDH_REPLY)
+  -> #2    16 bytes  type 21 (NEWKEYS)
+  <- #2    16 bytes  type 21 (NEWKEYS)
+  -> #0    44 bytes  type 5 (SERVICE_REQUEST)
+conch: error: bad packet: sealed length 27144338: more than 35000
+# the lab sshd's log: grep -E 'Bad packet|corrupt|Accepted' lab/sshd/sshd.log
+Bad packet length 311386749. [preauth]
+ssh_dispatch_run_fatal: Connection from 127.0.0.1 port ...: Connection corrupted [preauth]

@@ -1,0 +1,30 @@
+# python3 code/ch16-what-goes-wrong/byhand.py --answers (Python 3.15.2)
+# macOS 27.2.1, Apple M4 Pro, rustc 1.100.1 (20ddd0171 2026-11-25), OpenSSH_10.5p1, LibreSSL 3.3.6, 2026-12-14
+§16.2 IGNORE: payload 1 (type 2) + 4 (an empty string) = 5; 4 + 1 + 5 = 10; padding 6: 16 bytes
+§16.2 the box counts what it sends: KEXINIT 0, KEX_ECDH_REPLY 1, NEWKEYS 2, EXT_INFO 3, SERVICE_ACCEPT 4
+§16.2 Kavya counts what she reads, with Nikhil's IGNORE: KEXINIT 0, IGNORE 1, KEX_ECDH_REPLY 2, NEWKEYS 3; next sealed one 4
+§16.2 the box seals EXT_INFO as 3 and SERVICE_ACCEPT as 4; Kavya opens her first sealed packet as 4
+§16.3 EXT_INFO payload (chapter 6): four pairs 226 + 40 + 25 + 22 = 313; 1 + 4 + 313 = 318
+§16.3 sealed: 1 + 318 = 319, padding 9 makes 328; 4 + 328 + 16 = 348 bytes on the wire
+§16.3 what reached Kavya, against what the box sent: + 16 (the IGNORE) - 348 (EXT_INFO) = -332 bytes
+§16.4 EXT_INFO under aes256-gcm (chapter 15: a multiple of 16): 1 + 318 = 319, padding 17 makes 336; 4 + 336 + 16 = 356 bytes
+§16.4 GCM's invocation counter: the box seals EXT_INFO at the counter's first value and SERVICE_ACCEPT at the next; Kavya opens the first packet that reaches her at the first value, so its tag fails
+§16.4 the paper's scan, early October 2023: 15.164 million servers; 71.6% of them is 10.86 million
+§16.4 ChaCha20-Poly1305 supported by 67.58%: 10.25 million; CBC-EtM by 17.24%: 2.61 million
+§16.5 conch's client KEXINIT: payload 189 + 13 (",kex-strict-c") + 29 (",kex-strict-c-v00@openssh.com") = 231
+§16.5 on the wire: 4 + 1 + 231 = 236, padding 4: 240 bytes (chapter 14: 200, padding 6)
+§16.5 conch-server's KEXINIT: payload 178 + 13 + 29 = 220; 4 + 1 + 220 = 225, padding 7: 232 bytes
+§16.5 under strict KEX, both counts after NEWKEYS: Kavya's SERVICE_REQUEST 0, the box's EXT_INFO 0, SERVICE_ACCEPT 1
+§16.5 with Nikhil's IGNORE: Kavya refuses it as her packet 1, before NEWKEYS; had she passed it over, she would open SERVICE_ACCEPT (the box's 1) as 0
+§16.5 to move a count back by 1 instead: 2^32 - 1 = 4,294,967,295 IGNOREs of 16 bytes = 68,719,476,720 bytes, about 68.7 GB
+§16.7 LoginGraceTime 120 s by default; the lab run: 2 s; Qualys: about 10,000 tries, 6 to 8 hours
+§16.7 6 hours = 21600 s; 8 hours = 28800 s; a try every 2.2 to 2.9 s
+§16.8 Freund's ssh login: 0.807 s - 0.299 s = 0.508 s more; 0.807 / 0.299 = 2.7 times as long
+§16.8 the spread here: conch 96.9 - 57.5 = 39.4 ms, ssh 104.2 - 70.3 = 33.9 ms
+§16.8 conch's median + Freund's 0.508 s: 67.6 + 508 = 575.6 ms, 5.9 times the slowest of the 21
+§16.11 in clear from Kavya: 19 + 240 + 1232 + 16 = 1507; from the box: 22 + 1040 + 1280 + 16 = 2358
+§16.11 sealed: 2283 - 1507 = 776 from Kavya, 6226 - 2358 = 3868 from the box; Nikhil's copy: 2283 + 6226 = 8509
+-- answers --
+§16.12 1. 348 + 44 = 392 sealed bytes dropped; the counts agree again, but Kavya waits for a SERVICE_ACCEPT that never comes and the box waits for her login request: nothing moves until the box's LoginGraceTime (120 s) closes the line
+§16.12 2. payload 189 + 29 = 218; 4 + 1 + 218 = 223, padding 9: 232 bytes; OpenSSH 10.5p1 sends only that name, so strict KEX still comes on
+§16.12 3. 1,000 sealed packets, then KEXINIT 1000, KEX_ECDH_INIT 1001, NEWKEYS 1002: next packet 0 under strict KEX, 1003 without

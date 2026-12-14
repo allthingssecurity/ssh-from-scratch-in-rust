@@ -1,0 +1,24 @@
+# cargo run -q --release -- exec --log --log-rekey -o RekeyLimit=1M -c CIPHER --known-hosts lab/sshd/known_hosts -i lab/sshd/kavya_ed25519 -p 2222 127.0.0.1 cat "$PWD/lab/out/ch16/big3.bin" >lab/out/ch16/copy.bin
+# macOS 27.2.1, Apple M4 Pro, rustc 1.100.1 (20ddd0171 2026-11-25), OpenSSH_10.5p1, LibreSSL 3.3.6, 2026-12-14
+# -c chacha20-poly1305@openssh.com
+  strict KEX: yes (both KEXINITs ask); the counts start again at 0 after NEWKEYS
+  -> #2    16 bytes  type 21 (NEWKEYS)
+  <- #2    16 bytes  type 21 (NEWKEYS)
+   -> #7      NEWKEYS 28 bytes; packets from here are sealed with the new keys A and C
+   1 packet waited for NEWKEYS, sent now as #0
+   <- #45     NEWKEYS 28 bytes; packets from here are opened with the new keys
+   new keys 1 in place after 3 ms
+   -> #3      NEWKEYS 28 bytes; packets from here are sealed with the new keys A and C
+   1 packet waited for NEWKEYS, sent now as #0
+   <- #38     NEWKEYS 28 bytes; packets from here are opened with the new keys
+   new keys 2 in place after 3 ms
+the copy and the file: same
+# -c aes256-gcm@openssh.com
+  strict KEX: yes (both KEXINITs ask); the counts start again at 0 after NEWKEYS
+  -> #2    16 bytes  type 21 (NEWKEYS)
+  <- #2    16 bytes  type 21 (NEWKEYS)
+   -> #7      NEWKEYS 36 bytes; packets from here are sealed with the new keys A and C
+   1 packet waited for NEWKEYS, sent now as #0
+   <- #66     NEWKEYS 36 bytes; packets from here are opened with the new keys
+   new keys 1 in place after 12 ms
+the copy and the file: same

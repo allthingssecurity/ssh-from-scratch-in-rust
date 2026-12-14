@@ -1,0 +1,37 @@
+# cargo run -q --release -- server --log --log-rekey -o RekeyLimit=1M -o Ciphers=chacha20-poly1305@openssh.com,aes256-gcm@openssh.com ... 2>server.log; then ssh -F lab/sshd/ssh_config -o UserKnownHostsFile=lab/out/ch16/known_hosts -p 2223 -c CIPHER lab cat "$PWD/lab/out/ch16/big3.bin" >lab/out/ch16/copy.bin
+# macOS 27.2.1, Apple M4 Pro, rustc 1.100.1 (20ddd0171 2026-11-25), OpenSSH_10.5p1, LibreSSL 3.3.6, 2026-12-14
+# -c chacha20-poly1305@openssh.com
+the copy and the file: same
+# -c aes256-gcm@openssh.com
+the copy and the file: same
+# grep -E 'strict KEX|NEWKEYS|waited|in place' server.log
+  strict KEX: yes
+  -> #2    16 bytes  type 21 (NEWKEYS)
+  <- #2    16 bytes  type 21 (NEWKEYS)
+   -> #45     NEWKEYS 28 bytes; packets from here are sealed with the new keys B and D
+   12 packets waited for NEWKEYS, sent now as #0 to #11
+   <- #17     NEWKEYS 28 bytes; packets from here are opened with the new keys
+   new keys 1 in place after 3 ms
+   -> #39     NEWKEYS 28 bytes; packets from here are sealed with the new keys B and D
+   14 packets waited for NEWKEYS, sent now as #0 to #13
+   <- #7      NEWKEYS 28 bytes; packets from here are opened with the new keys
+   new keys 2 in place after 3 ms
+   -> #45     NEWKEYS 28 bytes; packets from here are sealed with the new keys B and D
+   3 packets waited for NEWKEYS, sent now as #0 to #2
+   <- #7      NEWKEYS 28 bytes; packets from here are opened with the new keys
+   new keys 3 in place after 3 ms
+  strict KEX: yes
+  -> #2    16 bytes  type 21 (NEWKEYS)
+  <- #2    16 bytes  type 21 (NEWKEYS)
+   -> #45     NEWKEYS 36 bytes; packets from here are sealed with the new keys B and D
+   13 packets waited for NEWKEYS, sent now as #0 to #12
+   <- #17     NEWKEYS 36 bytes; packets from here are opened with the new keys
+   new keys 1 in place after 6 ms
+   -> #39     NEWKEYS 36 bytes; packets from here are sealed with the new keys B and D
+   11 packets waited for NEWKEYS, sent now as #0 to #10
+   <- #10     NEWKEYS 36 bytes; packets from here are opened with the new keys
+   new keys 2 in place after 5 ms
+   -> #50     NEWKEYS 36 bytes; packets from here are sealed with the new keys B and D
+   3 packets waited for NEWKEYS, sent now as #0 to #2
+   <- #10     NEWKEYS 36 bytes; packets from here are opened with the new keys
+   new keys 3 in place after 4 ms

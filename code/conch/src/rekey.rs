@@ -84,6 +84,10 @@ pub struct Context {
     pub session_id: Vec<u8>,
     /// This side's menu, offered again with a fresh cookie.
     pub menu: KexInit,
+    /// Chapter 16: strict KEX was agreed in the first exchange, so the
+    /// sequence numbers start again at 0 after every NEWKEYS, each
+    /// direction on its own (draft-ietf-sshm-strict-kex-03, 3.3).
+    pub strict: bool,
     pub limits: Limits,
     pub alive: Option<Alive>,
     /// Print each key change and each keepalive on standard error.
@@ -243,7 +247,13 @@ impl Link {
                 ) => 1,
                 _ => 2,
             };
-            let seq = self.dir.seq + ahead + self.held.len() as u32;
+            let strict = self.ctx.as_ref().is_some_and(|c| c.strict);
+            // Chapter 16: under strict KEX the count is 0 after NEWKEYS
+            let seq = if strict {
+                self.held.len() as u32
+            } else {
+                self.dir.seq + ahead + self.held.len() as u32
+            };
             self.held.push_back((payload.to_vec(), alive));
             k.held += 1;
             return Ok((seq, self.dir.sealed_size(payload.len())));
@@ -280,6 +290,9 @@ impl Link {
                 let k = self.kex.as_mut().ok_or("NEWKEYS out of turn")?;
                 let seal = k.next_in.take().ok_or("NEWKEYS too early")?;
                 down.start(seal);
+                if self.ctx.as_ref().is_some_and(|c| c.strict) {
+                    down.seq = 0;
+                }
                 self.in_bytes = 0;
                 let line = format!(
                     "   <- #{:<6} NEWKEYS {} bytes; packets from here are \
@@ -361,7 +374,13 @@ impl Link {
     fn start_kex(&mut self, head: Option<String>) -> Result<(), String> {
         let ctx = self.ctx.as_ref().ok_or("no login yet")?;
         let mut menu = ctx.menu.clone();
-        menu.menus[0].retain(|n| n != EXT_INFO_C && n != "ext-info-s");
+        // Chapter 16: the strict KEX markers too; they count only in the
+        // first KEXINIT (draft 3.1)
+        menu.menus[0].retain(|n| {
+            n != EXT_INFO_C
+                && n != "ext-info-s"
+                && !n.starts_with("kex-strict-")
+        });
         self.rng.fill(&mut menu.cookie).map_err(|e| e.to_string())?;
         let ours = menu.encode();
         if let Some(head) = head {
@@ -540,6 +559,9 @@ impl Link {
         // NEWKEYS goes under the old keys; everything after, the new
         let s = self.transmit(&[msg::NEWKEYS], false)?;
         self.dir.start(up);
+        if self.ctx.as_ref().is_some_and(|c| c.strict) {
+            self.dir.seq = 0;
+        }
         // the new key C (or D) has sealed nothing yet
         self.out_bytes = 0;
         let letter = |i: usize| (b'A' + i as u8) as char;

@@ -44,28 +44,16 @@ Files here:
 
 Run them in the `code` folder of the checkout, at tag `ch15`, with the lab
 sshd from chapter 1 running (`sh lab/lab-sshd.sh start`). If your lab sshd
-uses a port other than 2222, type yours wherever a step says 2222. Kavya's
-key is chapter 6's (`lab/sshd/kavya_ed25519`, in `lab/sshd/authorized_keys`).
+uses a port other than 2222, type yours wherever a step says 2222.
 
-What differs on your machine: the random file and its SHA-256, every key
-and every H, how many key changes a copy goes through and a few bytes of
-each count (window adjustments and other small packets fall into one
-stretch or the next), every time and every speed, and the ports (written
-`...` in the saved outputs). Lines that start with `# ` in the saved
-outputs (`results/raw/`), and the lines `SHA-256 of the copy: ..., the same`,
-are labels and checks that run.sh wrote; the commands below print
-`shasum`'s two sums instead, which must be equal.
-
-1. AES and GCM against NIST, and the rekey and keepalive messages, one
-   test at a time so they print in the book's order:
+1. AES and GCM against NIST, and the rekey and keepalive messages:
 
    ```
-   cargo test --release -p conch -- --test-threads 1 aes gcm rekey fuzz
+   cargo test --release -p conch -- aes gcm rekey fuzz
    ```
 
-2. Make a 5 MiB file, start a second lab sshd that changes keys after
-   1 MiB (port 2242), copy the file from it with conch, compare, find the
-   limit in that sshd's log, and stop it:
+2. Make a 5 MiB file, and a second lab sshd that rekeys after 1 MiB
+   (port 2242; stop it with `kill $(cat lab/out/ch15/box-sshd.pid)`):
 
    ```
    mkdir -p lab/out/ch15
@@ -73,52 +61,29 @@ are labels and checks that run.sh wrote; the commands below print
    /usr/sbin/sshd -f "$PWD/lab/sshd/sshd_config" -o Port=2242 -o PidFile="$PWD/lab/out/ch15/box-sshd.pid" -o RekeyLimit=1M -E "$PWD/lab/out/ch15/box-sshd.log"
    cargo run -q --release -- exec --log-rekey --known-hosts lab/sshd/known_hosts -i lab/sshd/kavya_ed25519 --host-key-alias '[127.0.0.1]:2222' -p 2242 127.0.0.1 cat "$PWD/lab/out/ch15/big5.bin" > lab/out/ch15/copy.bin
    shasum -a 256 lab/out/ch15/big5.bin lab/out/ch15/copy.bin
-   grep -m 1 'rekey out after' lab/out/ch15/box-sshd.log
-   kill $(cat lab/out/ch15/box-sshd.pid)
    ```
 
-   On Linux, sshd may be at another path: `command -v sshd`. The `grep`
-   prints `debug1: rekey out after 131072 blocks [preauth]`.
+   On Linux, sshd may be at another path: `command -v sshd`.
 
-3. conch starts the key changes itself, with aes256-gcm, against the lab
-   sshd; then the two sums, and the cipher the lab sshd logged:
+3. conch starts the rekeys itself, with aes256-gcm, against the lab sshd:
 
    ```
    cargo run -q --release -- exec --log-rekey -o RekeyLimit=1M -c aes256-gcm@openssh.com --known-hosts lab/sshd/known_hosts -i lab/sshd/kavya_ed25519 -p 2222 127.0.0.1 cat "$PWD/lab/out/ch15/big5.bin" > lab/out/ch15/copy.bin
-   shasum -a 256 lab/out/ch15/big5.bin lab/out/ch15/copy.bin
-   grep 'kex: client->server cipher' lab/sshd/sshd.log | tail -n 1
    ```
 
 4. The Mac's ssh against conch-server, aes256-gcm, conch-server starting
-   the key changes. First conch-server's host key, who may log in, and the
-   Mac's known_hosts line for it (as in chapter 14's step 5):
-
-   ```
-   cargo run -q --release -- keygen -f lab/out/ch15/host_ed25519 -C sanwer-box
-   cat lab/sshd/client_ed25519.pub lab/sshd/kavya_ed25519.pub > lab/out/ch15/authorized_keys
-   echo "[127.0.0.1]:2223 $(cut -d ' ' -f 1,2 lab/out/ch15/host_ed25519.pub)" > lab/out/ch15/known_hosts
-   ```
-
-   Then conch-server in a second terminal (it listens on 2223; its log
-   goes to `server.log`), and the copy in the first; stop conch-server with
-   Ctrl-C afterwards:
+   the rekeys (in a second terminal; the host key and authorized_keys as in
+   chapter 14's step 5, here under `lab/out/ch15/`):
 
    ```
    cargo run -q --release -- server --log-rekey -o Ciphers=chacha20-poly1305@openssh.com,aes256-gcm@openssh.com -o RekeyLimit=1M --host-key lab/out/ch15/host_ed25519 --authorized-keys lab/out/ch15/authorized_keys 2>server.log
    ssh -F lab/sshd/ssh_config -o UserKnownHostsFile="$PWD/lab/out/ch15/known_hosts" -p 2223 -c aes256-gcm@openssh.com lab cat "$PWD/lab/out/ch15/big5.bin" > lab/out/ch15/copy.bin
-   shasum -a 256 lab/out/ch15/big5.bin lab/out/ch15/copy.bin
-   grep -E '^-- new keys|waited' server.log
    ```
 
-5. Speed: seal and open in memory, then one copy of the 5 MiB file with
-   each program, timed (run.sh timed a 32 MiB file five times each; the
-   chapter quotes those). The copy times the program cargo built,
-   `../target/release/conch`, not `cargo run`, whose own start-up would be
-   in the time:
+5. Speed: in memory, then a copy each way.
 
    ```
    cargo run -q --release -- speed
-   time ../target/release/conch exec -c aes256-gcm@openssh.com --known-hosts lab/sshd/known_hosts -i lab/sshd/kavya_ed25519 -p 2222 127.0.0.1 cat "$PWD/lab/out/ch15/big5.bin" > /dev/null
    time ssh -F lab/sshd/ssh_config -c aes256-gcm@openssh.com lab cat "$PWD/lab/out/ch15/big5.bin" > /dev/null
    ```
 
@@ -130,9 +95,8 @@ are labels and checks that run.sh wrote; the commands below print
    ```
 
 7. A dropped link. In one terminal, the tap; in a second, a session that
-   sends keepalives every 5 seconds and then waits; about three seconds
-   after its login, pause the tap from a third terminal, and wait about 20
-   seconds:
+   sends keepalives every 5 seconds and then waits; three seconds later,
+   pause the tap from a third terminal and count:
 
    ```
    cargo run -q --release -- tap 2230 2222
@@ -140,8 +104,6 @@ are labels and checks that run.sh wrote; the commands below print
    pkill -STOP -f 'conch tap 2230'
    ```
 
-   The second terminal prints three keepalive lines and then the
-   `Timeout` error; the `+... ms` times depend on when you paused the tap.
    Afterwards: `pkill -KILL -f 'conch tap 2230'`. Without the two `-o`
    settings, nothing notices.
 
@@ -152,18 +114,10 @@ are labels and checks that run.sh wrote; the commands below print
    ```
    cargo run -q --release -- tap 2230 2222
    ssh -F lab/sshd/ssh_config -p 2230 -o HostKeyAlias='[127.0.0.1]:2222' -c aes256-gcm@openssh.com lab cat "$PWD/ch01-what-nikhil-sees/sanwer/ledger-2026-12-14.csv"
-   ssh -F lab/sshd/ssh_config -p 2230 -o HostKeyAlias='[127.0.0.1]:2222' -c chacha20-poly1305@openssh.com lab cat "$PWD/ch01-what-nikhil-sees/sanwer/ledger-2026-12-14.csv"
    ssh -F lab/sshd/ssh_config -p 2230 -o HostKeyAlias='[127.0.0.1]:2222' -o ServerAliveInterval=2 lab sleep 10
    ```
 
-   The tap serves one connection; start it again before each `ssh`. The
-   `ssh` lines print the ledger itself (run.sh compared it with `cmp`). Rows
-   9 and 10 of the table, and its totals, can differ from the book's with
-   the folder your copy sits in (as in chapter 14).
+   The tap serves one connection; start it again before the second `ssh`.
 
-9. Clean up: the big file and its copy, only once the last copy compared
-   equal (`cmp` prints nothing and the `rm` runs):
-
-   ```
-   cmp lab/out/ch15/big5.bin lab/out/ch15/copy.bin && rm lab/out/ch15/big5.bin lab/out/ch15/copy.bin
-   ```
+9. Clean up: `rm lab/out/ch15/big5.bin lab/out/ch15/copy.bin`, once the
+   two SHA-256 sums have matched.

@@ -33,6 +33,10 @@
 //! `conch server`, `--host-cert`, `--trusted-user-ca`, `--principals`
 //! and `--revoked-keys`, OpenSSH's HostCertificate, TrustedUserCAKeys,
 //! AuthorizedPrincipalsFile and RevokedKeys.
+//! Chapter 16 adds strict KEX to `conch exec`, `conch sftp` and `conch
+//! server` (on unless `--no-strict`; `--reset-alone` is Dhruv's
+//! one-sided reset), `conch server --login-grace SECONDS`, and `conch
+//! terrapin`, Nikhil's tamperer that adds an IGNORE and drops sealed bytes.
 
 use conch::plain::{self, Account};
 use std::net::{SocketAddr, TcpListener};
@@ -57,6 +61,7 @@ const USAGE: &str = "usage:
              [-l USER] [-n]
              [-o OPTION]... [-c CIPHER] [--log] [--log-rekey]
              [--host-key-alias NAME] [--kex NAME]
+             [--no-strict] [--reset-alone]
              [--window BYTES] [--slow MS] [--ignore-window]
              [--parallel] [-t] [--cooked] [--ctrl-c-as-signal]
              [--panic-after MS] [-J [USER@]HOST[:PORT]]
@@ -68,18 +73,21 @@ const USAGE: &str = "usage:
               -- PROGRAM [ARGS...]
   conch tap LISTEN_PORT TARGET_PORT [--flip N] [--capture FILE]
   conch mitm LISTEN_PORT TARGET_PORT
+  conch terrapin LISTEN_PORT TARGET_PORT [--toward K|L] [--no-ignore]
+                 [--drop BYTES]
   conch sha256 [FILE...]
   conch keygen -f FILE [-C COMMENT] [--weak-pid PID]
   conch keysearch FILE.pub [--save FILE]
   conch server --host-key FILE --authorized-keys FILE [--port 2223]
                [--log] [--k-as-string] [--k-as-mpint] [--kex NAME]
-               [--calls N]
+               [--no-strict] [--login-grace SECONDS] [--calls N]
                [--sftp DIR] [--sftp-log FILE] [--agent-dir DIR]
                [--host-cert FILE] [--trusted-user-ca FILE]
                [--principals FILE] [--revoked-keys FILE]
                [-o OPTION]... [--log-rekey]
   conch sftp --known-hosts FILE -i KEYFILE [--cert FILE] [-p PORT]
              [-l USER] [--log] [-o OPTION]... [-c CIPHER] [--log-rekey]
+             [--no-strict]
              [--trace] [--requests N] [--chunk BYTES]
              [--stop-after BYTES] [--resume] [USER@]HOST
              ls DIR | stat PATH | realpath PATH |
@@ -116,6 +124,7 @@ fn main() -> ExitCode {
         Some("client") => client(&args[1..]),
         Some("tap") => tap(&args[1..]),
         Some("mitm") => mitm(&args[1..]),
+        Some("terrapin") => terrapin(&args[1..]),
         Some("sha256") => sha256(&args[1..]),
         Some("keygen") => keygen(&args[1..]),
         Some("keysearch") => keysearch(&args[1..]),
@@ -461,6 +470,40 @@ fn mitm(args: &[String]) -> Result<(), String> {
     conch::mitm::run(port(0)?, port(1)?)
 }
 
+/// Chapter 16: `conch terrapin`, Nikhil's tamperer for the handshake.
+fn terrapin(args: &[String]) -> Result<(), String> {
+    let port = |s: Option<&String>| {
+        s.and_then(|s| s.parse::<u16>().ok())
+            .ok_or(USAGE.to_string())
+    };
+    let (listen, target) = (port(args.first())?, port(args.get(1))?);
+    let mut plan = conch::terrapin::Plan {
+        toward_client: true,
+        ignore: true,
+        drop: 0,
+    };
+    let mut it = args.iter().skip(2);
+    while let Some(a) = it.next() {
+        let mut value = || it.next().ok_or(format!("{a} needs a value"));
+        match a.as_str() {
+            "--no-ignore" => plan.ignore = false,
+            "--toward" => match value()?.as_str() {
+                "K" => plan.toward_client = true,
+                "L" => plan.toward_client = false,
+                v => return Err(format!("--toward {v}: K or L")),
+            },
+            "--drop" => {
+                let v = value()?;
+                plan.drop = v
+                    .parse()
+                    .map_err(|_| format!("--drop {v}: not a number"))?
+            }
+            _ => return Err(USAGE.to_string()),
+        }
+    }
+    conch::terrapin::run(listen, target, plan)
+}
+
 /// Chapter 7: `conch exec`. Its flags follow OpenSSH's `ssh` where they
 /// can (`-p`, `-l`, `-i`, `-n`, `-o`), because git calls its SSH program
 /// that way: `-o SendEnv=GIT_PROTOCOL -p PORT HOST COMMAND`.
@@ -553,6 +596,7 @@ fn exec_options(args: &[String]) -> Result<ExecOptions, String> {
         host_key_alias: None,
         cert: None,
         kex: None,
+        strict: conch::strict::Offer::Ask,
         log: false,
         watcher: "Nikhil",
         long: Default::default(),
@@ -591,6 +635,8 @@ fn exec_options(args: &[String]) -> Result<ExecOptions, String> {
         match args[i].as_str() {
             "--log" => login.log = true,
             "--log-rekey" => login.long.log = true,
+            "--no-strict" => login.strict = conch::strict::Offer::No,
+            "--reset-alone" => login.strict = conch::strict::Offer::Alone,
             "-n" => opts.stdin = false,
             "--ignore-window" => opts.ignore_window = true,
             "--parallel" => parallel = true,
@@ -883,6 +929,8 @@ fn server(args: &[String]) -> Result<(), String> {
         log: false,
         k_as: None,
         kex: None,
+        strict: true,
+        login_grace: 120,
         calls: None,
         sftp: None,
         sftp_log: None,
@@ -902,6 +950,13 @@ fn server(args: &[String]) -> Result<(), String> {
             "--k-as-string" => opts.k_as = Some(conch::kex::KAs::String),
             "--k-as-mpint" => opts.k_as = Some(conch::kex::KAs::Mpint),
             "--kex" => opts.kex = Some(value()?),
+            "--no-strict" => opts.strict = false,
+            "--login-grace" => {
+                let v = value()?;
+                opts.login_grace = v
+                    .parse()
+                    .map_err(|_| format!("--login-grace {v}: not seconds"))?
+            }
             "--host-key" => opts.host_key = value()?,
             "--authorized-keys" => opts.authorized_keys = value()?,
             "--sftp" => opts.sftp = Some(absolute(&value()?)?),
@@ -962,6 +1017,7 @@ fn sftp(args: &[String]) -> Result<(), String> {
         host_key_alias: None,
         cert: None,
         kex: None,
+        strict: conch::strict::Offer::Ask,
         log: false,
         watcher: "Nikhil",
         long: Default::default(),
@@ -979,6 +1035,7 @@ fn sftp(args: &[String]) -> Result<(), String> {
         match flag {
             "--log" => login.log = true,
             "--log-rekey" => login.long.log = true,
+            "--no-strict" => login.strict = conch::strict::Offer::No,
             "--trace" => opts.trace = true,
             "--resume" => opts.resume = true,
             _ => {

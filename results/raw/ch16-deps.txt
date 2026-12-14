@@ -1,0 +1,16 @@
+# cargo tree -p conch -e normal; grep -A 3 'name = "libc"' Cargo.lock; shasum -a 256 ~/.cargo/registry/cache/*/libc-0.2.191.crate; otool -L (or ldd) on conch
+# macOS 27.2.1, Apple M4 Pro, rustc 1.100.1 (20ddd0171 2026-11-25), OpenSSH_10.5p1, LibreSSL 3.3.6, 2026-12-14
+conch v1.0.0 (<code folder>/conch)
+├── bedrock v0.16.0 (<code folder>/vendor/bedrock)
+│   └── veil v0.12.0 (<code folder>/vendor/veil)
+└── libc v0.2.191
+# grep -A 3 'name = "libc"' Cargo.lock
+name = "libc"
+version = "0.2.191"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "65cd87c9a6d60536580b316ad985726104730a5151c99845f2490428ef91240a"
+# shasum -a 256 ~/.cargo/registry/cache/*/libc-0.2.191.crate
+65cd87c9a6d60536580b316ad985726104730a5151c99845f2490428ef91240a  ~/.cargo/registry/cache/.../libc-0.2.191.crate
+# otool -L target/release/conch
+	/usr/lib/libiconv.2.dylib (compatibility version 7.0.0, current version 7.0.0)
+	/usr/lib/libSystem.B.dylib (compatibility version 1.0.0, current version 1359.40.3)

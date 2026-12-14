@@ -1,0 +1,44 @@
+# cargo run -q --release -- tap 2230 2222 --capture lab/out/ch16/night.cap; then sftp --log --host-key-alias '[127.0.0.1]:...' --known-hosts lab/sshd/known_hosts -i lab/sshd/kavya_ed25519 -p 2230 127.0.0.1 get "$PWD/ch01-what-nikhil-sees/sanwer/ledger-2026-12-14.csv" lab/out/ch16/ledger-night.csv
+# macOS 27.2.1, Apple M4 Pro, rustc 1.100.1 (20ddd0171 2026-11-25), OpenSSH_10.5p1, LibreSSL 3.3.6, 2026-12-14
+conch 1.0.0 exec: 127.0.0.1:... to 127.0.0.1:... (random bytes from the OS)
+The login (chapters 1 to 6), one line a packet:
+  ->       19 bytes  version line
+  <-       22 bytes  version line
+  <- #0  1040 bytes  type 20 (KEXINIT)
+  -> #0   240 bytes  type 20 (KEXINIT)
+  strict KEX: yes (both KEXINITs ask); the counts start again at 0 after NEWKEYS
+  -> #1  1232 bytes  type 30 (KEX_ECDH_INIT)
+  <- #1  1280 bytes  type 31 (KEX_ECDH_REPLY)
+  -> #2    16 bytes  type 21 (NEWKEYS)
+  <- #2    16 bytes  type 21 (NEWKEYS)
+  -> #0    44 bytes  type 5 (SERVICE_REQUEST)
+  <- #0   348 bytes  type 7 (EXT_INFO)
+  <- #1    44 bytes  type 6 (SERVICE_ACCEPT)
+  -> #1   228 bytes  type 50 (USERAUTH_REQUEST)
+  <- #2    28 bytes  type 52 (USERAUTH_SUCCESS)
+Logged in as "<you>" at +30 ms.
+got <code folder>/ch01-what-nikhil-sees/sanwer/ledger-2026-12-14.csv: 1832 bytes in 1 READ request of up to 32768 bytes, at most 1 in flight (--requests 64), 1 ms, 2.0 MiB/s
+# the tap's login table
+The login table
+ row  time      dir     bytes  what
+   1  +0 ms    K to L     19  version line SSH-2.0-conch_1.0
+   2  +19 ms   L to K     22  version line SSH-2.0-OpenSSH_10.5
+   3  +19 ms   L to K   1040  type 20 (KEXINIT)
+   4  +19 ms   K to L    240  type 20 (KEXINIT)
+   5  +19 ms   K to L   1232  type 30 (KEX_ECDH_INIT)
+   6  +21 ms   L to K   1280  type 31 (KEX_ECDH_REPLY)
+   7  +21 ms   L to K     16  type 21 (NEWKEYS)
+   8  +22 ms   K to L     16  type 21 (NEWKEYS)
+   9  +22 ms   K to L    776  sealed (packet borders unseen)
+  10  +21 ms   L to K   3868  sealed (packet borders unseen)
+K to L: rows add up to 2283, the tap counted 2283: match
+L to K: rows add up to 6226, the tap counted 6226: match
+# cmp lab/out/ch16/ledger-night.csv ch01-what-nikhil-sees/sanwer/ledger-2026-12-14.csv && echo same
+same
+# what Nikhil kept: wc -c, then grep -c -a for two things the ledger holds
+8509
+Ramkali: 0
+387.63: 0
+# the same two in the ledger itself
+Ramkali: 1
+387.63: 1

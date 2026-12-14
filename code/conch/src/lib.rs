@@ -200,3 +200,12 @@ pub mod rekey;
 /// Chapter 15: `conch fuzz`, a small mutation fuzzer for every parser
 /// that reads the other end's bytes.
 pub mod fuzz;
+
+/// Chapter 16: strict key exchange (draft-ietf-sshm-strict-kex-03), the
+/// answer to Terrapin: nothing but the key exchange before the first
+/// NEWKEYS, and the sequence numbers back to 0 after each NEWKEYS.
+pub mod strict;
+
+/// Chapter 16: `conch terrapin`, Nikhil's tamperer for the handshake:
+/// one IGNORE in, one sealed packet out.
+pub mod terrapin;

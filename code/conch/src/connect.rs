@@ -14,9 +14,9 @@ use crate::kexinit::{self, KexInit};
 use crate::keyfile::{self, KeyFile, KeyFileError, UserKey};
 use crate::known_hosts::{self, Verdict};
 use crate::msg;
-use crate::packet;
 use crate::random::Random;
 use crate::rekey::{self, Link};
+use crate::strict;
 use crate::transport::{Direction, Received, Seal};
 use crate::userauth::{self, Reply};
 use crate::wire::Writer;
@@ -43,6 +43,8 @@ pub struct Options {
     pub cert: Option<String>,
     /// Chapter 14: offer this one key exchange instead of conch's menu.
     pub kex: Option<String>,
+    /// Chapter 16: ask for strict KEX (`Ask` unless `--no-strict`).
+    pub strict: strict::Offer,
     /// One line a packet on standard error, with what Nikhil saw.
     pub log: bool,
     /// Chapter 10: who sees these packets on the wire: "Nikhil", or,
@@ -305,9 +307,14 @@ fn login_with(
     let (theirs, n) = version::read(&mut inp).map_err(e)?;
     log.short(false, None, n, "version line");
 
-    // Chapter 2: the two KEXINITs and the names both pick.
-    let p = packet::read(&mut inp, 0).map_err(|x| x.to_string())?;
-    log.short(false, Some(0), p.wire_len(), &msg::label(p.msg_type()));
+    // Chapter 2: the two KEXINITs and the names both pick. Chapter 16:
+    // each direction counts its packets from the first, an IGNORE
+    // included (RFC 4253 6.4 and 11.2), in `down` and `up`.
+    let (mut down, mut up) = (Direction::new(0), Direction::new(0));
+    let mut passed = 0;
+    let r = strict::kex_read(&mut down, &mut inp, None, &mut passed, &log)?;
+    log.short(false, Some(r.seq), r.packet.wire_len(), &label(&r));
+    let p = r.packet;
     let server = KexInit::decode(&p.payload).map_err(|x| x.to_string())?;
     let mut cookie = [0u8; 16];
     rng.fill(&mut cookie).map_err(e)?;
@@ -320,22 +327,33 @@ fn login_with(
     if let Some(name) = &opts.kex {
         ours = ours.kex_only(name);
     }
+    if opts.strict == strict::Offer::Ask {
+        ours = strict::offer(ours, true);
+    }
     let i_c = ours.encode();
-    let wire = packet::build(&i_c, &mut rng).map_err(e)?;
-    out.write_all(&wire).map_err(e)?;
-    log.short(true, Some(0), wire.len(), &msg::label(msg::KEXINIT));
+    let s = up.send(&mut out, &i_c, &mut rng).map_err(e)?;
+    log.short(true, Some(s.seq), s.wire.len(), &msg::label(msg::KEXINIT));
     let agreed =
         kexinit::negotiate(&ours, &server).map_err(|x| x.to_string())?;
+    // Chapter 16: strict KEX, when both first KEXINITs ask for it.
+    let strict = strict::agreed(&ours, &server);
+    strict::first_was_kexinit(strict, passed)?;
+    if log.on {
+        eprintln!("  strict KEX: {}", strict_text(strict, opts.strict));
+    }
     // Chapter 3: curve25519-sha256; chapter 14: or the hybrid.
     let kavya = pqkex::Kavya::new(&agreed.kex, &mut rng)?;
     let q_c = kavya.share();
-    let wire =
-        packet::build(&pqkex::init_payload(&q_c), &mut rng).map_err(e)?;
-    out.write_all(&wire).map_err(e)?;
-    log.short(true, Some(1), wire.len(), &msg::label(msg::KEX_ECDH_INIT));
-    let r = packet::read(&mut inp, 0).map_err(|x| x.to_string())?;
-    log.short(false, Some(1), r.wire_len(), &msg::label(r.msg_type()));
-    let reply = pqkex::Reply::decode(&r.payload, kavya.reply_len())
+    let s = up
+        .send(&mut out, &pqkex::init_payload(&q_c), &mut rng)
+        .map_err(e)?;
+    let t = msg::label(msg::KEX_ECDH_INIT);
+    log.short(true, Some(s.seq), s.wire.len(), &t);
+    let mut skip = 0;
+    let r =
+        strict::kex_read(&mut down, &mut inp, Some(strict), &mut skip, &log)?;
+    log.short(false, Some(r.seq), r.packet.wire_len(), &label(&r));
+    let reply = pqkex::Reply::decode(&r.packet.payload, kavya.reply_len())
         .map_err(|x| x.to_string())?;
     let k = kavya.finish(&reply.q_s, None)?.k;
     if log.on {
@@ -415,16 +433,26 @@ fn login_with(
     let keys = kex::keys(&k, &h, &h, kex::NEED);
 
     // Chapter 5: NEWKEYS, then every packet sealed. Each direction has
-    // passed 2 packets: KEXINIT and the key exchange message.
-    let mut up = Sender::new(out, Direction::new(2), rng);
-    let mut down = up.receiver(inp, Direction::new(2));
+    // counted its packets so far: 2, or more if IGNOREs came.
+    let mut up = Sender::new(out, up, rng);
+    let mut down = up.receiver(inp, down);
     let (seq, n) = up.send(&[msg::NEWKEYS])?;
     log.short(true, Some(seq), n, &msg::label(msg::NEWKEYS));
-    let r = down.read()?;
+    // Chapter 16: under strict KEX, both counts start again at 0.
+    let alone = opts.strict == strict::Offer::Alone;
+    strict::reset(&mut rekey::lock(&up.link).dir, strict || alone);
+    let r = strict::kex_read(
+        &mut down.dir,
+        &mut down.inp,
+        Some(strict),
+        &mut skip,
+        &log,
+    )?;
     log.short(false, Some(r.seq), r.packet.wire_len(), &label(&r));
     if r.packet.msg_type() != msg::NEWKEYS {
         return Err(format!("expected NEWKEYS, got {}", label(&r)));
     }
+    strict::reset(&mut down.dir, strict || alone);
     // Chapter 15: the agreed cipher, chacha20-poly1305 or AES-GCM.
     let (seal_up, seal_down) = seals(&agreed, &keys, true)?;
     up.start(seal_up);
@@ -497,6 +525,7 @@ fn login_with(
         v_s: theirs.clone(),
         session_id: h.to_vec(),
         menu: ours.clone(),
+        strict,
         limits: opts.long.limits,
         alive: opts.long.alive(),
         log: opts.long.log,
@@ -515,6 +544,24 @@ fn login_with(
 
 fn label(r: &Received) -> String {
     msg::label(r.packet.msg_type())
+}
+
+/// Chapter 16: the log's line for strict KEX.
+fn strict_text(strict: bool, asked: strict::Offer) -> &'static str {
+    match (strict, asked) {
+        (true, _) => {
+            "yes (both KEXINITs ask); the counts start again at 0 \
+                      after NEWKEYS"
+        }
+        (false, strict::Offer::Ask) => "no (the box's KEXINIT does not ask)",
+        (false, strict::Offer::No) => {
+            "no (conch's KEXINIT does not ask: --no-strict)"
+        }
+        (false, strict::Offer::Alone) => {
+            "no (conch's KEXINIT does not ask), but conch's counts start \
+             again at 0 after NEWKEYS anyway: Dhruv's way"
+        }
+    }
 }
 
 /// Chapter 12: who signs Kavya's login. The key file itself, or, when a

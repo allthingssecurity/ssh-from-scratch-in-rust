@@ -1,0 +1,4 @@
+# 21 logins each, interleaved, the whole command timed: ../target/release/conch exec --known-hosts lab/sshd/known_hosts -i lab/sshd/kavya_ed25519 -p 2222 127.0.0.1 true (run.sh's copy of it); ssh -F lab/sshd/ssh_config lab true
+# macOS 27.2.1, Apple M4 Pro, rustc 1.100.1 (20ddd0171 2026-11-25), OpenSSH_10.5p1, LibreSSL 3.3.6, 2026-12-14
+conch: median 67.6 ms, fastest 57.5, slowest 96.9
+ssh: median 81.1 ms, fastest 70.3, slowest 104.2

@@ -1,0 +1,16 @@
+# cargo run -q --release -- terrapin 2231 2222 --drop 348; then exec --log --host-key-alias '[127.0.0.1]:...' ... -p 2231 127.0.0.1 uname -sm
+# macOS 27.2.1, Apple M4 Pro, rustc 1.100.1 (20ddd0171 2026-11-25), OpenSSH_10.5p1, LibreSSL 3.3.6, 2026-12-14
+conch 1.0.0 exec: 127.0.0.1:... to 127.0.0.1:... (random bytes from the OS)
+The login (chapters 1 to 6), one line a packet:
+  ->       19 bytes  version line
+  <-       22 bytes  version line
+  <- #0  1040 bytes  type 20 (KEXINIT)
+  -> #0   240 bytes  type 20 (KEXINIT)
+  strict KEX: yes (both KEXINITs ask); the counts start again at 0 after NEWKEYS
+  -> #1  1232 bytes  type 30 (KEX_ECDH_INIT)
+  <- #1    16 bytes  type 2 (IGNORE)
+conch: error: strict KEX: type 2 (IGNORE) as packet 1, before the first NEWKEYS; conch hangs up
+# Nikhil's tamperer
+Nikhil added: packet 4, +21 ms, L to K, 16 bytes, type 2 (IGNORE), written by Nikhil: the receiver's packet 1
+# the lab sshd's log: grep -E '^(Accepted|Disconnect|Connection closed)' lab/sshd/sshd.log
+Connection closed by 127.0.0.1 port ... [preauth]

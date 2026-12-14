@@ -1,0 +1,25 @@
+# cargo run -q --release -- server --log --host-key lab/out/ch16/host_ed25519 --authorized-keys lab/out/ch16/authorized_keys 2>server.log; then ssh -vvv -F lab/sshd/ssh_config -o UserKnownHostsFile=lab/out/ch16/known_hosts -p 2223 lab uname -sm 2>ssh-vvv.txt
+# macOS 27.2.1, Apple M4 Pro, rustc 1.100.1 (20ddd0171 2026-11-25), OpenSSH_10.5p1, LibreSSL 3.3.6, 2026-12-14
+Darwin arm64
+# grep -E 'KEX algorithms' ssh-vvv.txt | head -n 2; grep -E 'strict KEX|kex: algorithm|Authenticated to' ssh-vvv.txt | head -n 3
+debug2: KEX algorithms: mlkem768x25519-sha256,sntrup761x25519-sha512,sntrup761x25519-sha512@openssh.com,curve25519-sha256,curve25519-sha256@libssh.org,ecdh-sha2-nistp256,ecdh-sha2-nistp384,ecdh-sha2-nistp521,diffie-hellman-group-exchange-sha256,diffie-hellman-group16-sha512,diffie-hellman-group18-sha512,diffie-hellman-group14-sha256,ext-info-c,kex-strict-c-v00@openssh.com
+debug2: KEX algorithms: mlkem768x25519-sha256,curve25519-sha256,kex-strict-s,kex-strict-s-v00@openssh.com
+debug3: kex_choose_conf: will use strict KEX ordering
+debug1: kex: algorithm: mlkem768x25519-sha256
+Authenticated to 127.0.0.1 ([127.0.0.1]:...) using "publickey".
+# grep -E 'strict KEX|^  (->|<-) #' server.log | head -n 16
+  -> #0   232 bytes  type 20 (KEXINIT)
+  <- #0  1672 bytes  type 20 (KEXINIT)
+  strict KEX: yes
+  <- #1  1232 bytes  type 30 (KEX_ECDH_INIT)
+  -> #1  1280 bytes  type 31 (KEX_ECDH_REPLY)
+  -> #2    16 bytes  type 21 (NEWKEYS)
+  <- #2    16 bytes  type 21 (NEWKEYS)
+  <- #0    44 bytes  type 5 (SERVICE_REQUEST) "ssh-userauth"
+  -> #0    44 bytes  type 6 (SERVICE_ACCEPT)
+  <- #1    68 bytes  type 50 (USERAUTH_REQUEST): "<you>", "none"
+  -> #1    44 bytes  type 51 (USERAUTH_FAILURE): publickey (the only method here)
+  <- #2   140 bytes  type 50 (USERAUTH_REQUEST): "<you>", "publickey", no signature: may this key log in?
+  -> #2   100 bytes  type 60 (USERAUTH_PK_OK): yes, line 1 of authorized_keys
+  <- #3   228 bytes  type 50 (USERAUTH_REQUEST): "<you>", "publickey", signed
+  -> #3    28 bytes  type 52 (USERAUTH_SUCCESS)
