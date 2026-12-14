@@ -1,0 +1,42 @@
+# Before you start: the setup steps, in a fresh clone of the repository (in the home folder), at tag ch01
+# macOS 27.2.1, Apple M4 Pro, rustc 1.100.1 (20ddd0171 2026-11-25), OpenSSH_10.5p1, LibreSSL 3.3.6, 2026-12-14
+## xcode-select -p
+/Library/Developer/CommandLineTools
+## git --version
+git version 2.54.0 (Apple Git-157)
+## rustup --version
+rustup 1.29.3 (edbc831ce 2026-11-02)
+info: This is the version for the rustup toolchain manager, not the rustc compiler.
+## python3 --version
+Python 3.15.2
+## ssh -V
+OpenSSH_10.5p1, LibreSSL 3.3.6
+## command -v nc xxd
+/usr/bin/nc
+/usr/bin/xxd
+## git checkout ch01
+You are in 'detached HEAD' state. You can look around, make experimental
+Turn off this advice by setting config variable advice.detachedHead to false
+HEAD is now at dc49755 ch01: What Nikhil sees (snapshot)
+## (in code) cargo --version
+cargo 1.100.1 (3acc79c0c 2026-11-05)
+## (in code) cargo run -q --release -- --version
+conch 0.1.0
+## (in code) cargo test -q -p conch
+test result: ok. 25 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 1.38s
+## sh code/lab/lab-sshd.sh start
+lab-sshd: running on 127.0.0.1:2222 (pid 85570), OpenSSH_10.5p1, LibreSSL 3.3.6
+lab-sshd: try: ssh -F code/lab/sshd/ssh_config lab uname -a
+## ls code/lab/sshd
+authorized_keys client_ed25519 client_ed25519.pub host_ecdsa host_ecdsa.pub host_ed25519 host_ed25519.pub host_rsa host_rsa.pub known_hosts ssh_config sshd_config sshd.log sshd.pid 
+## ssh -F code/lab/sshd/ssh_config lab uname -sm
+Darwin arm64
+## sh code/lab/lab-sshd.sh status
+lab-sshd: running on 127.0.0.1:2222 (pid 85570)
+## sh code/lab/lab-sshd.sh stop
+lab-sshd: stopped
+## du -sh ~/.rustup/toolchains/1.100.1-aarch64-apple-darwin /Library/Developer/CommandLineTools
+1.0G	~/.rustup/toolchains/1.100.1-aarch64-apple-darwin
+1.9G	/Library/Developer/CommandLineTools
+## (in code, a second box while one runs) cargo run -q --release -- plain serve --password doodh-2026
+conch: error: 127.0.0.1:2201: Address already in use (os error 48)

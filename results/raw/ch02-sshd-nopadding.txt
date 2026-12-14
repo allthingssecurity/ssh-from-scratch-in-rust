@@ -1,0 +1,4 @@
+# grep -E 'padding|fatal' code/lab/sshd/sshd.log (the lines of that connection)
+# macOS 27.2.1, Apple M4 Pro, rustc 1.100.1 (20ddd0171 2026-11-25), OpenSSH_10.5p1, LibreSSL 3.3.6, 2026-12-14
+padding error: need 153 block 8 mod 1 [preauth]
+ssh_dispatch_run_fatal: Connection from 127.0.0.1 port 53017: message authentication code incorrect [preauth]

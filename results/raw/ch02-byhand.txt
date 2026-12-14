@@ -1,0 +1,62 @@
+# python3 code/ch02-packets/byhand.py --answers (Python 3.15.2)
+# macOS 27.2.1, Apple M4 Pro, rustc 1.100.1 (20ddd0171 2026-11-25), OpenSSH_10.5p1, LibreSSL 3.3.6, 2026-12-14
+§2.1 places: 256 × 256 × 256 = 16,777,216, 256 × 256 = 65,536, 256, 1
+§2.1 00 00 04 0c = 0 × 16,777,216 + 0 × 65,536 + 4 × 256 + 12 = 1,036
+§2.1 4 + 1036 = 1040 bytes; 22 + 1040 = 1062 bytes from the server so far
+§2.1 the fifth byte 09 = 9; the sixth 14 = 1 × 16 + 4 = 20
+§2.2 byte 20 -> 14; boolean false -> 00, true -> 01
+§2.2 uint32 1036 -> 00 00 04 0c; 699921578 (RFC 4251) -> 29 b7 f4 aa
+§2.2 uint32 41 farmers -> 00 00 00 29
+§2.2 string 'Sanwer' -> 00 00 00 06 53 61 6e 77 65 72: 4 + 6 = 10 bytes
+§2.2 S = 83 = 0x53, a = 97 = 0x61, n = 0x6e, w = 0x77, e = 0x65, r = 0x72
+§2.2 a byte's eight places: 128, 64, 32, 16, 8, 4, 2, 1
+§2.2 41 = 32 + 8 + 1 = 41: bits 0010 1001 (00101001); 0010 = 2, 1001 = 8 + 1 = 9, hex 29
+§2.2 200 = 128 + 64 + 8 = 200: bits 1100 1000 (11001000); top bit 1 when the byte is 128 or more
+§2.2 mpint 41 -> 00 00 00 01 29: 41 = 2 × 16 + 9 = 0x29, top bit 0
+§2.2 mpint 200 -> 00 00 00 02 00 c8: 200 = 12 × 16 + 8 = 0xc8 = 1100 1000, top bit 1, so 00 in front
+§2.2 mpint 0 -> 00 00 00 00
+§2.2 mpint 0x80 = 128 (RFC 4251) -> 00 00 00 02 00 80
+§2.2 (curious) two bytes count up to 256 × 256 = 65,536
+§2.2 (curious) mpint -1 -> 00 00 00 01 ff; -200 -> 00 00 00 02 ff 38: 65,536 - 200 = 65336 = 0xff38
+§2.2 name-list zlib,none -> 00 00 00 09 7a 6c 69 62 2c 6e 6f 6e 65: 9 = 4 + 1 + 4
+§2.2 empty name-list -> 00 00 00 00
+§2.3 1-byte payload: 4 + 1 + 1 = 6; to 8 is 2, fewer than 4, so 2 + 8 = 10; 6 + 10 = 16 bytes
+§2.3 server KEXINIT: 4 + 1 + 1026 = 1031; to 1032 is 1, so 1 + 8 = 9; 1031 + 9 = 1040
+§2.3 packet_length = 1 + 1026 + 9 = 1036 = 0x40c; padding_length 9 = 0x09
+§2.3 1040 / 8 = 130 remainder 0
+§2.3 MAC room now: 0 bytes; on the wire 4 + 1036 + 0 = 1040
+§2.4 payload = 1 (type 20) + 16 (cookie) + ten name-lists + 1 (boolean) + 4 (uint32)
+§2.4   key exchange: 10 names, 4 + 223 = 227
+§2.4   host key: 4 names, 4 + 57 = 61
+§2.4   cipher, client to server: 6 names, 4 + 108 = 112
+§2.4   cipher, server to client: 6 names, 4 + 108 = 112
+§2.4   MAC, client to server: 10 names, 4 + 213 = 217
+§2.4   MAC, server to client: 10 names, 4 + 213 = 217
+§2.4   compression, client to server: 2 names, 4 + 21 = 25
+§2.4   compression, server to client: 2 names, 4 + 21 = 25
+§2.4   language, client to server: 0 names, 4 + 0 = 4
+§2.4   language, server to client: 0 names, 4 + 0 = 4
+§2.4 ten lists: 1004; 1 + 16 + 1004 + 1 + 4 = 1026
+§2.4 names: 50 names in all
+§2.5 ssh's host key menu: 18 names; first one the server has: number 10, ssh-ed25519
+§2.5 conch's key exchange curve25519-sha256 is number 4 on the server's list; agreed: curve25519-sha256
+§2.5 conch's payload = 1 + 16 + (4 + 17) + (4 + 11) + (4 + 29) + (4 + 29) + (4 + 0) + (4 + 0) + (4 + 4) + (4 + 4) + (4 + 0) + (4 + 0) + 1 + 4 = 156
+§2.5 names: 17 + 11 + 29 + 29 + 4 + 4 = 94; lengths 10 × 4 = 40
+§2.5 1 + 16 + 40 + 94 + 1 + 4 = 156
+§2.5 conch's packet: 4 + 1 + 156 = 161; to 168 is 7; total 168, packet_length 164
+§2.5 168 / 1040 = 0.16, about a sixth (1 / 6 = 0.17)
+§2.5 the trip: conch sent 19 + 168 = 187, the server 22 + 1040 = 1062; in all 1249 bytes in clear; conch hung up at 21 + 3,000 = 3021 ms
+§2.6 no padding: 4 + 1 + 156 = 161 bytes; packet_length 157
+§2.6 161 / 8 = 20 remainder 1
+§2.6 OpenSSH's 'need': 4 + 157 - 8 = 153; 153 = 19 × 8 + 1
+§2.6 conch's version line: 17 + 2 = 19 bytes
+§2.6 conch sent 19 + 161 = 180 bytes; the server sent 22 + 1040 = 1062
+§2.7 ssh's KEXINIT: 4 + 1 + 1656 = 1661; to 1664 is 3, so 11; total 1672
+§2.7 K to L in clear: 22 + 1672 + 1232 + 16 = 2942; + 1012 sealed = 3954
+§2.7 L to K in clear: 22 + 1040 + 1280 + 16 = 2358; + 3920 sealed = 6278
+§2.7 in clear both ways: 2942 + 2358 = 5300; the two KEXINITs: 1672 + 1040 = 2712
+-- answers --
+§2.8 1. string none,zlib@openssh.com: 21 = 0x15 bytes -> 00 00 00 15 6e 6f 6e 65 2c ...; 25 bytes in all
+§2.8 2. a 37-byte payload: 4 + 1 + 37 = 42; to 48 is 6; 48 bytes
+§2.8    a 2000-byte payload: 4 + 1 + 2000 = 2005; to 2008 is 3, so 11; 2016 bytes
+§2.8 3. mpint 1036 -> 00 00 00 02 04 0c; mpint 41,000 -> 00 00 00 03 00 a0 28 (41,000 = 0xa028, top bit 1)

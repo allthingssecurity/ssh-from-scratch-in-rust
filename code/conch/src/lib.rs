@@ -18,6 +18,30 @@
 /// all over plain TCP on 127.0.0.1.
 pub mod plain;
 
+/// Chapter 2: SSH's data types (RFC 4251, section 5).
+pub mod wire;
+
+/// Chapter 2: the binary packet (RFC 4253, section 6).
+pub mod packet;
+
+/// Chapter 2: message type numbers (RFC 4253, section 12).
+pub mod msg;
+
+/// Chapter 2: KEXINIT, the menus, and agreeing on names (RFC 4253 7.1).
+pub mod kexinit;
+
+/// Chapter 2: random bytes, from the OS or (for repeatable runs) a seed.
+pub mod random;
+
+/// Chapter 2: conch sends and reads the version lines (RFC 4253 4.2).
+pub mod version;
+
+/// Chapter 2: `conch client`, up to the agreed names.
+pub mod client;
+
+/// Chapter 2: `conch tap`, a tap that reads packets: what Nikhil sees.
+pub mod tap;
+
 /// Chapter 3: X25519 key agreement (RFC 7748), copied unchanged from the
 /// VPN book's pouch (conch/NOTE.md) and taught again in chapter 3.
 pub mod x25519;

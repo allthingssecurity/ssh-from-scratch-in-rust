@@ -1,0 +1,75 @@
+# CONCH_SEED=20261214 cargo run -q --release -- client --log --no-padding 127.0.0.1:2222
+# macOS 27.2.1, Apple M4 Pro, rustc 1.100.1 (20ddd0171 2026-11-25), OpenSSH_10.5p1, LibreSSL 3.3.6, 2026-12-14
+conch 0.2.0 client: 127.0.0.1:53017 to 127.0.0.1:2222 (random bytes from CONCH_SEED)
+-> version line SSH-2.0-conch_0.2, 19 bytes
+   Nikhil saw: 127.0.0.1:53017 to 127.0.0.1:2222, 19 bytes, version line SSH-2.0-conch_0.2, at +0 ms
+<- version line SSH-2.0-OpenSSH_10.5, 22 bytes
+   Nikhil saw: 127.0.0.1:2222 to 127.0.0.1:53017, 22 bytes, version line SSH-2.0-OpenSSH_10.5, at +21 ms
+<- type 20 (KEXINIT), 1040 bytes (length 1036, padding 9, payload 1026, MAC 0)
+   Nikhil saw: 127.0.0.1:2222 to 127.0.0.1:53017, 1040 bytes, type 20 (KEXINIT), at +21 ms
+
+The server's KEXINIT: 1040 bytes on the wire, payload 1026
+  cookie         fa 1e 96 33 c8 e5 88 37 24 79 60 a1 40 4e e2 c1
+  key exchange: 10 names
+    mlkem768x25519-sha256, sntrup761x25519-sha512,
+    sntrup761x25519-sha512@openssh.com, curve25519-sha256,
+    curve25519-sha256@libssh.org, ecdh-sha2-nistp256, ecdh-sha2-nistp384,
+    ecdh-sha2-nistp521, ext-info-s, kex-strict-s-v00@openssh.com
+  host key: 4 names
+    ssh-ed25519, rsa-sha2-512, rsa-sha2-256, ecdsa-sha2-nistp256
+  cipher, client to server: 6 names
+    chacha20-poly1305@openssh.com, aes128-gcm@openssh.com,
+    aes256-gcm@openssh.com, aes128-ctr, aes192-ctr, aes256-ctr
+  cipher, server to client: 6 names
+    chacha20-poly1305@openssh.com, aes128-gcm@openssh.com,
+    aes256-gcm@openssh.com, aes128-ctr, aes192-ctr, aes256-ctr
+  MAC, client to server: 10 names
+    umac-64-etm@openssh.com, umac-128-etm@openssh.com,
+    hmac-sha2-256-etm@openssh.com, hmac-sha2-512-etm@openssh.com,
+    hmac-sha1-etm@openssh.com, umac-64@openssh.com, umac-128@openssh.com,
+    hmac-sha2-256, hmac-sha2-512, hmac-sha1
+  MAC, server to client: 10 names
+    umac-64-etm@openssh.com, umac-128-etm@openssh.com,
+    hmac-sha2-256-etm@openssh.com, hmac-sha2-512-etm@openssh.com,
+    hmac-sha1-etm@openssh.com, umac-64@openssh.com, umac-128@openssh.com,
+    hmac-sha2-256, hmac-sha2-512, hmac-sha1
+  compression, client to server: 2 names
+    none, zlib@openssh.com
+  compression, server to client: 2 names
+    none, zlib@openssh.com
+  language, client to server: (empty)
+  language, server to client: (empty)
+  first_kex_packet_follows 0, reserved 0
+
+conch's KEXINIT: 161 bytes on the wire, payload 156
+  cookie         20 8a e8 4c 33 67 c6 75 2b 8d 21 06 6b 99 9b 94
+  key exchange: 1 name
+    curve25519-sha256
+  host key: 1 name
+    ssh-ed25519
+  cipher, client to server: 1 name
+    chacha20-poly1305@openssh.com
+  cipher, server to client: 1 name
+    chacha20-poly1305@openssh.com
+  MAC, client to server: (empty)
+  MAC, server to client: (empty)
+  compression, client to server: 1 name
+    none
+  compression, server to client: 1 name
+    none
+  language, client to server: (empty)
+  language, server to client: (empty)
+  first_kex_packet_follows 0, reserved 0
+
+-> type 20 (KEXINIT), 161 bytes (length 157, padding 0, payload 156, MAC 0)
+   Nikhil saw: 127.0.0.1:53017 to 127.0.0.1:2222, 161 bytes, type 20 (KEXINIT), at +22 ms
+
+Agreed (the first name on conch's list that the server has):
+  key exchange   curve25519-sha256
+  host key       ssh-ed25519
+  cipher         chacha20-poly1305@openssh.com, both ways
+  MAC            none chosen: the cipher checks its own packets
+  compression    none, both ways
+
+conch: error: the server closed the connection 1 ms after our KEXINIT, sending 0 bytes
+(exit status 1)

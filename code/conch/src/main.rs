@@ -1,17 +1,22 @@
 //! The `conch` command. Chapter 1 adds `conch plain`: a remote shell with
-//! no lock (serve, run) and Nikhil's tap; the chapters add the rest.
+//! no lock (serve, run) and Nikhil's tap. Chapter 2 adds `conch client`
+//! (up to the agreed names) and `conch tap` (a tap that reads packets);
+//! the chapters add the rest.
 
 use conch::plain::{self, Account};
 use std::net::{SocketAddr, TcpListener};
 use std::path::PathBuf;
 use std::process::ExitCode;
+use std::time::Duration;
 
 const USAGE: &str = "usage:
   conch --version
   conch plain serve --password P [--user kavya] [--port 2201]
                     [--dir ch01-what-nikhil-sees/sanwer]
   conch plain run --user U --password P [--port 2201] COMMAND...
-  conch plain tap [--port 2230] [--to 2201] [--change OLD=NEW]...";
+  conch plain tap [--port 2230] [--to 2201] [--change OLD=NEW]...
+  conch client [--log] [--wait MS] [--no-padding] HOST:PORT
+  conch tap LISTEN_PORT TARGET_PORT";
 
 fn main() -> ExitCode {
     let args: Vec<String> = std::env::args().skip(1).collect();
@@ -21,6 +26,8 @@ fn main() -> ExitCode {
             Ok(())
         }
         Some("plain") => plain_command(&args[1..]),
+        Some("client") => client(&args[1..]),
+        Some("tap") => tap(&args[1..]),
         _ => Err(USAGE.to_string()),
     };
     match result {
@@ -165,4 +172,45 @@ fn plain_command(args: &[String]) -> Result<(), String> {
         }
         _ => Err(USAGE.to_string()),
     }
+}
+
+fn client(args: &[String]) -> Result<(), String> {
+    let mut opts = conch::client::Options {
+        addr: String::new(),
+        log: false,
+        wait: Duration::from_millis(3000),
+        no_padding: false,
+    };
+    let mut it = args.iter();
+    while let Some(a) = it.next() {
+        match a.as_str() {
+            "--log" => opts.log = true,
+            "--no-padding" => opts.no_padding = true,
+            "--wait" => {
+                let ms = it.next().and_then(|s| s.parse().ok());
+                let ms = ms.ok_or("--wait needs milliseconds")?;
+                opts.wait = Duration::from_millis(ms);
+            }
+            s if !s.starts_with('-') && opts.addr.is_empty() => {
+                opts.addr = s.to_string()
+            }
+            _ => return Err(USAGE.to_string()),
+        }
+    }
+    if opts.addr.is_empty() {
+        return Err(USAGE.to_string());
+    }
+    conch::client::run(&opts)
+}
+
+fn tap(args: &[String]) -> Result<(), String> {
+    let port = |i: usize| {
+        args.get(i)
+            .and_then(|s| s.parse::<u16>().ok())
+            .ok_or(USAGE.to_string())
+    };
+    if args.len() != 2 {
+        return Err(USAGE.to_string());
+    }
+    conch::tap::run(port(0)?, port(1)?)
 }
