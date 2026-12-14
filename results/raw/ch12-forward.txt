@@ -1,0 +1,9 @@
+# SSH_AUTH_SOCK=lab/out/ch12/agent.sock ssh -F lab/out/ch12/ssh_config -A office "echo \$SSH_AUTH_SOCK; ssh -F $PWD/lab/out/ch12/ssh_config sanwer head -3 $PWD/ch01-what-nikhil-sees/sanwer/ledger-2026-12-14.csv"
+# macOS 27.2.1, Apple M4 Pro, rustc 1.100.1 (20ddd0171 2026-11-25), OpenSSH_10.5p1, LibreSSL 3.3.6, 2026-12-14
+** WARNING: connection is not using a post-quantum key exchange algorithm.
+** This session may be vulnerable to "store now, decrypt later" attacks.
+** The server may need to be upgraded. See https://openssh.com/pq.html
+<code folder>/lab/out/ch12/office-agent/agent.1
+# Sanwer collection centre, morning milk, Monday 2026-12-14
+slip,farmer,litres,fat %,rate (Rs/litre),amount (Rs)
+1,Ramkali Choudhary,7.3,5.9,53.10,387.63

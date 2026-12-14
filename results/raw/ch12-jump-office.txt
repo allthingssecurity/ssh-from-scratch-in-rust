@@ -1,0 +1,54 @@
+# head office's conch-server --log, this session (not the packets)
+# macOS 27.2.1, Apple M4 Pro, rustc 1.100.1 (20ddd0171 2026-11-25), OpenSSH_10.5p1, LibreSSL 3.3.6, 2026-12-14
+Connection from 127.0.0.1 port ... on 127.0.0.1 port 2240
+(-> the box sends, <- the box receives)
+  ->       20 bytes  version line SSH-2.0-conch_0.12
+  <-       22 bytes  version line SSH-2.0-OpenSSH_10.5
+  -> #0   168 bytes  type 20 (KEXINIT)
+  <- #0  1672 bytes  type 20 (KEXINIT)
+  agreed: curve25519-sha256, ssh-ed25519, chacha20-poly1305@openssh.com
+  <- #1    48 bytes  type 30 (KEX_ECDH_INIT)
+  K, first byte 14, hashed as 36 bytes (an mpint); H 0b a4 4b 94 61 5c 85 62...
+  H signed with the host key SHA256:qCrS8JGCa/KPecP2NALM/x4lWEWRtvA78YxyldAjwfQ
+  -> #1   192 bytes  type 31 (KEX_ECDH_REPLY)
+  -> #2    16 bytes  type 21 (NEWKEYS)
+  <- #2    16 bytes  type 21 (NEWKEYS)
+  <- #3    44 bytes  type 5 (SERVICE_REQUEST) "ssh-userauth"
+  -> #3    44 bytes  type 6 (SERVICE_ACCEPT)
+  <- #4    68 bytes  type 50 (USERAUTH_REQUEST): "<you>", "none"
+  -> #4    44 bytes  type 51 (USERAUTH_FAILURE): publickey (the only method here)
+  <- #5   140 bytes  type 50 (USERAUTH_REQUEST): "<you>", "publickey", no signature: may this key log in?
+  -> #5   100 bytes  type 60 (USERAUTH_PK_OK): yes, line 1 of authorized_keys
+  <- #6   228 bytes  type 50 (USERAUTH_REQUEST): "<you>", "publickey", signed
+Accepted publickey for <you> from 127.0.0.1 port ... ssh-ed25519 SHA256:mA/+JtdpeWw+ylGNcdcgINtf50Th0UP650taiY8urvg
+  -> #6    28 bytes  type 52 (USERAUTH_SUCCESS)
+<- type 90 (CHANNEL_OPEN): "direct-tcpip", Kavya's channel 0, to 127.0.0.1:2222, from 127.0.0.1:...
+conch-server: direct-tcpip from 127.0.0.1:... to 127.0.0.1:2222
+-> type 91 (CHANNEL_OPEN_CONFIRMATION): Kavya's channel 0 is the box's channel 0
+<- type 94 (CHANNEL_DATA): the box's channel 0, 22 bytes
+-> type 94 (CHANNEL_DATA): Kavya's channel 0, 22 bytes
+-> type 94 (CHANNEL_DATA): Kavya's channel 0, 1040 bytes
+<- type 94 (CHANNEL_DATA): the box's channel 0, 1672 bytes
+<- type 94 (CHANNEL_DATA): the box's channel 0, 1232 bytes
+-> type 94 (CHANNEL_DATA): Kavya's channel 0, 1644 bytes
+<- type 94 (CHANNEL_DATA): the box's channel 0, 84 bytes
+<- type 94 (CHANNEL_DATA): the box's channel 0, 44 bytes
+-> type 94 (CHANNEL_DATA): Kavya's channel 0, 44 bytes
+<- type 94 (CHANNEL_DATA): the box's channel 0, 68 bytes
+-> type 94 (CHANNEL_DATA): Kavya's channel 0, 304 bytes
+<- type 94 (CHANNEL_DATA): the box's channel 0, 140 bytes
+-> type 94 (CHANNEL_DATA): Kavya's channel 0, 100 bytes
+<- type 94 (CHANNEL_DATA): the box's channel 0, 308 bytes
+-> type 94 (CHANNEL_DATA): Kavya's channel 0, 28 bytes
+<- type 94 (CHANNEL_DATA): the box's channel 0, 112 bytes
+-> type 94 (CHANNEL_DATA): Kavya's channel 0, 808 bytes
+-> type 94 (CHANNEL_DATA): Kavya's channel 0, 180 bytes
+-> type 94 (CHANNEL_DATA): Kavya's channel 0, 44 bytes
+<- type 94 (CHANNEL_DATA): the box's channel 0, 148 bytes
+-> type 94 (CHANNEL_DATA): Kavya's channel 0, 72 bytes
+-> type 94 (CHANNEL_DATA): Kavya's channel 0, 188 bytes
+-> type 94 (CHANNEL_DATA): Kavya's channel 0, 36 bytes
+-> type 94 (CHANNEL_DATA): Kavya's channel 0, 140 bytes
+<- type 94 (CHANNEL_DATA): the box's channel 0, 96 bytes
+<- type 1 (DISCONNECT): reason 11, "disconnected by user"
+the box closes the connection at +87 ms

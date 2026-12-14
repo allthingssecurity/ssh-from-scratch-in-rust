@@ -174,3 +174,7 @@ pub mod sftp_server;
 
 /// Chapter 11: `conch lag`, a relay that adds a fixed delay each way.
 pub mod lag;
+
+/// Chapter 12: the agent protocol (RFC 9987): conch's client asks an
+/// agent to sign, and `conch agent` is one.
+pub mod agent;

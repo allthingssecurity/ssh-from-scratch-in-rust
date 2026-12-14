@@ -6,9 +6,11 @@
 //!
 //! Learning code: not audited, never for real secrets.
 
+use crate::agent;
+use crate::hostkey::HostKey;
 use crate::kex::{self, KAs};
 use crate::kexinit::{self, KexInit};
-use crate::keyfile;
+use crate::keyfile::{self, KeyFile, KeyFileError, UserKey};
 use crate::known_hosts::{self, Verdict};
 use crate::msg;
 use crate::packet;
@@ -26,7 +28,8 @@ pub struct Options {
     pub host: String,
     pub port: u16,
     pub user: String,
-    /// An OpenSSH private key file with no passphrase (chapter 6).
+    /// An OpenSSH private key file with no passphrase (chapter 6), or,
+    /// from chapter 12, a locked one whose key an agent holds.
     pub identity: String,
     /// The known_hosts file to check the box's key against (chapter 4).
     pub known_hosts: String,
@@ -152,7 +155,7 @@ pub fn login_over(
     peer: String,
 ) -> Result<Connection, String> {
     let e = |x: std::io::Error| x.to_string();
-    let user_key = keyfile::load(&opts.identity)?.1;
+    let id = identity(&opts.identity)?;
     let mut rng = Random::from_env().map_err(e)?;
     let log = Log {
         on: opts.log,
@@ -294,8 +297,14 @@ pub fn login_over(
         }
     }
 
-    // Chapter 6: Kavya's key, signed over the session id.
-    let request = userauth::publickey(&opts.user, &user_key, &h);
+    // Chapter 6: Kavya's key, signed over the session id. Chapter 12:
+    // when her key file is locked, the agent that holds it signs.
+    let request = match &id {
+        Identity::File(key) => userauth::publickey(&opts.user, key, &h),
+        Identity::Agent { socket, public } => {
+            by_agent(socket, public, &opts.user, &h, &log)?
+        }
+    };
     let (seq, n) = up.send(&request)?;
     log.short(true, Some(seq), n, &msg::label(msg::USERAUTH_REQUEST));
     loop {
@@ -328,4 +337,77 @@ pub fn login_over(
 
 fn label(r: &Received) -> String {
     msg::label(r.packet.msg_type())
+}
+
+/// Chapter 12: who signs Kavya's login. The key file itself, or, when a
+/// passphrase locks it, the agent named by SSH_AUTH_SOCK.
+enum Identity {
+    File(UserKey),
+    Agent { socket: String, public: HostKey },
+}
+
+fn identity(path: &str) -> Result<Identity, String> {
+    let text =
+        std::fs::read_to_string(path).map_err(|e| format!("{path}: {e}"))?;
+    let at = |e: KeyFileError| format!("{path}: {e}");
+    let file =
+        KeyFile::decode(&keyfile::unarmor(&text).map_err(at)?).map_err(at)?;
+    let locked = match file.open() {
+        Ok(key) => return Ok(Identity::File(key)),
+        Err(e @ KeyFileError::Passphrase { .. }) => e,
+        Err(e) => return Err(at(e)),
+    };
+    // PROTOCOL.key: the public key is outside the locked part, so conch
+    // can name the key to the agent without the passphrase.
+    let public =
+        HostKey::from_blob(&file.public).map_err(|e| format!("{path}: {e}"))?;
+    match std::env::var("SSH_AUTH_SOCK") {
+        Ok(socket) if !socket.is_empty() => {
+            Ok(Identity::Agent { socket, public })
+        }
+        _ => Err(format!(
+            "{path}: {locked}, or through an agent: SSH_AUTH_SOCK is not set"
+        )),
+    }
+}
+
+/// Chapter 12: the agent signs. conch sends it the public key's blob
+/// and the bytes to sign; the private key never leaves the agent.
+fn by_agent(
+    socket: &str,
+    public: &HostKey,
+    user: &str,
+    session_id: &[u8],
+    log: &Log,
+) -> Result<Vec<u8>, String> {
+    let blob = public.blob();
+    let mut agent = agent::Client::connect(socket)?;
+    let held = agent.identities()?;
+    if !held.iter().any(|i| i.blob == blob) {
+        return Err(format!(
+            "the agent at SSH_AUTH_SOCK holds {} key(s), not {}: \
+             ssh-add the key file first",
+            held.len(),
+            public.fingerprint()
+        ));
+    }
+    let data = userauth::signed_data(session_id, user, &blob);
+    let sig = agent.sign(&blob, &data)?;
+    if log.on {
+        eprintln!(
+            "   at +{} ms the key file is locked; the agent at SSH_AUTH_SOCK \
+             signed {} bytes with {}:",
+            log.ms(),
+            data.len(),
+            public.fingerprint()
+        );
+        for (sent, t, n) in &agent.seen {
+            let arrow = if *sent { "->" } else { "<-" };
+            eprintln!("   agent {arrow} {}, {n} bytes", agent::label(*t));
+        }
+        eprintln!(
+            "   Nikhil saw: none of these; the socket is on this machine"
+        );
+    }
+    Ok(userauth::publickey_signed(user, &blob, &sig))
 }

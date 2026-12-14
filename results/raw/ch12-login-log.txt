@@ -1,0 +1,55 @@
+# the same run's standard error (agent.log)
+# macOS 27.2.1, Apple M4 Pro, rustc 1.100.1 (20ddd0171 2026-11-25), OpenSSH_10.5p1, LibreSSL 3.3.6, 2026-12-14
+conch 0.12.0 exec: 127.0.0.1:... to 127.0.0.1:2222 (random bytes from the OS)
+The login (chapters 1 to 6), one line a packet:
+  ->       20 bytes  version line
+  <-       22 bytes  version line
+  <- #0  1040 bytes  type 20 (KEXINIT)
+  -> #0   176 bytes  type 20 (KEXINIT)
+  -> #1    48 bytes  type 30 (KEX_ECDH_INIT)
+  <- #1   192 bytes  type 31 (KEX_ECDH_REPLY)
+  -> #2    16 bytes  type 21 (NEWKEYS)
+  <- #2    16 bytes  type 21 (NEWKEYS)
+  -> #3    44 bytes  type 5 (SERVICE_REQUEST)
+  <- #3   348 bytes  type 7 (EXT_INFO)
+  <- #4    44 bytes  type 6 (SERVICE_ACCEPT)
+   at +17 ms the key file is locked; the agent at SSH_AUTH_SOCK signed 150 bytes with SHA256:mA/+JtdpeWw+ylGNcdcgINtf50Th0UP650taiY8urvg:
+   agent -> type 11 (REQUEST_IDENTITIES), 5 bytes
+   agent <- type 12 (IDENTITIES_ANSWER), 80 bytes
+   agent -> type 13 (SIGN_REQUEST), 218 bytes
+   agent <- type 14 (SIGN_RESPONSE), 92 bytes
+   Nikhil saw: none of these; the socket is on this machine
+  -> #4   228 bytes  type 50 (USERAUTH_REQUEST)
+  <- #5    28 bytes  type 52 (USERAUTH_SUCCESS)
+Logged in as "<you>" at +26 ms.
+
+The channels (RFC 4254):
+-> type 90 (CHANNEL_OPEN): "session", Kavya's channel 0, window 2097152, max packet 32768
+   Nikhil saw: 127.0.0.1:... to 127.0.0.1:2222, 52 bytes, sealed, packet 5, at +26 ms
+<- type 80 (GLOBAL_REQUEST): "hostkeys-00@openssh.com", want reply no: conch does not offer it
+   Nikhil saw: 127.0.0.1:2222 to 127.0.0.1:..., 628 bytes, sealed, packet 6, at +30 ms
+<- type 4 (DEBUG): passed over
+   Nikhil saw: 127.0.0.1:2222 to 127.0.0.1:..., 180 bytes, sealed, packet 7, at +30 ms
+<- type 91 (CHANNEL_OPEN_CONFIRMATION): Kavya's channel 0 is the box's channel 0, window 0, max packet 32768
+   Nikhil saw: 127.0.0.1:2222 to 127.0.0.1:..., 44 bytes, sealed, packet 8, at +30 ms
+-> type 98 (CHANNEL_REQUEST): the box's channel 0, "exec", want reply yes, "head -3 <code folder>/ch01-what-nikhil-sees/sanwer/ledger-2026-12-14.csv"
+   Nikhil saw: 127.0.0.1:... to 127.0.0.1:2222, 148 bytes, sealed, packet 6, at +30 ms
+<- type 93 (CHANNEL_WINDOW_ADJUST): Kavya's channel 0, add 2097152
+   Nikhil saw: 127.0.0.1:2222 to 127.0.0.1:..., 36 bytes, sealed, packet 9, at +31 ms
+<- type 99 (CHANNEL_SUCCESS): Kavya's channel 0: the command runs
+   Nikhil saw: 127.0.0.1:2222 to 127.0.0.1:..., 36 bytes, sealed, packet 10, at +31 ms
+<- type 94 (CHANNEL_DATA): Kavya's channel 0, 154 bytes of standard output
+   Nikhil saw: 127.0.0.1:2222 to 127.0.0.1:..., 188 bytes, sealed, packet 11, at +38 ms
+   window left for the box to fill: 2096998
+<- type 96 (CHANNEL_EOF): Kavya's channel 0
+   Nikhil saw: 127.0.0.1:2222 to 127.0.0.1:..., 36 bytes, sealed, packet 12, at +38 ms
+<- type 98 (CHANNEL_REQUEST): Kavya's channel 0, "exit-status", want reply no, status 0
+   Nikhil saw: 127.0.0.1:2222 to 127.0.0.1:..., 52 bytes, sealed, packet 13, at +38 ms
+<- type 97 (CHANNEL_CLOSE): Kavya's channel 0
+   Nikhil saw: 127.0.0.1:2222 to 127.0.0.1:..., 36 bytes, sealed, packet 14, at +38 ms
+-> type 97 (CHANNEL_CLOSE): the box's channel 0
+   Nikhil saw: 127.0.0.1:... to 127.0.0.1:2222, 36 bytes, sealed, packet 7, at +38 ms
+-> type 1 (DISCONNECT), reason 11
+   Nikhil saw: 127.0.0.1:... to 127.0.0.1:2222, 44 bytes, sealed, packet 8, at +38 ms
+
+conch hangs up at +38 ms.

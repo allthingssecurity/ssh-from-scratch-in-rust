@@ -1,0 +1,4 @@
+# SSH_AUTH_SOCK= cargo run -q --release -- exec --known-hosts lab/sshd/known_hosts -i lab/out/ch12/kavya_locked -p 2222 127.0.0.1 "head -3 $PWD/ch01-what-nikhil-sees/sanwer/ledger-2026-12-14.csv"
+# macOS 27.2.1, Apple M4 Pro, rustc 1.100.1 (20ddd0171 2026-11-25), OpenSSH_10.5p1, LibreSSL 3.3.6, 2026-12-14
+conch: error: lab/out/ch12/kavya_locked: the key is locked with a passphrase (bcrypt, 24 rounds, then aes256-ctr); conch opens only keys made with -N '', or through an agent: SSH_AUTH_SOCK is not set
+(run.sh: conch exited with 255)

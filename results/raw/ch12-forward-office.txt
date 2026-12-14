@@ -1,0 +1,77 @@
+# head office's conch-server --log (lab/out/ch12/office.log), this session
+# macOS 27.2.1, Apple M4 Pro, rustc 1.100.1 (20ddd0171 2026-11-25), OpenSSH_10.5p1, LibreSSL 3.3.6, 2026-12-14
+Connection from 127.0.0.1 port ... on 127.0.0.1 port 2240
+(-> the box sends, <- the box receives)
+  ->       20 bytes  version line SSH-2.0-conch_0.12
+  <-       22 bytes  version line SSH-2.0-OpenSSH_10.5
+  -> #0   168 bytes  type 20 (KEXINIT)
+  <- #0  1672 bytes  type 20 (KEXINIT)
+  agreed: curve25519-sha256, ssh-ed25519, chacha20-poly1305@openssh.com
+  <- #1    48 bytes  type 30 (KEX_ECDH_INIT)
+  K, first byte 96, hashed as 37 bytes (an mpint); H d1 8e f3 27 94 d5 0b 7c...
+  H signed with the host key SHA256:qCrS8JGCa/KPecP2NALM/x4lWEWRtvA78YxyldAjwfQ
+  -> #1   192 bytes  type 31 (KEX_ECDH_REPLY)
+  -> #2    16 bytes  type 21 (NEWKEYS)
+  <- #2    16 bytes  type 21 (NEWKEYS)
+  <- #3    44 bytes  type 5 (SERVICE_REQUEST) "ssh-userauth"
+  -> #3    44 bytes  type 6 (SERVICE_ACCEPT)
+  <- #4    68 bytes  type 50 (USERAUTH_REQUEST): "<you>", "none"
+  -> #4    44 bytes  type 51 (USERAUTH_FAILURE): publickey (the only method here)
+  <- #5   140 bytes  type 50 (USERAUTH_REQUEST): "<you>", "publickey", no signature: may this key log in?
+  -> #5   100 bytes  type 60 (USERAUTH_PK_OK): yes, line 1 of authorized_keys
+  <- #6   228 bytes  type 50 (USERAUTH_REQUEST): "<you>", "publickey", signed
+Accepted publickey for <you> from 127.0.0.1 port ... ssh-ed25519 SHA256:mA/+JtdpeWw+ylGNcdcgINtf50Th0UP650taiY8urvg
+  -> #6    28 bytes  type 52 (USERAUTH_SUCCESS)
+<- type 90 (CHANNEL_OPEN): "session", Kavya's channel 0, window 2097152, max packet 32768
+   Nikhil saw: 127.0.0.1:... to 127.0.0.1:2240, 52 bytes, sealed, packet 7, at +6 ms
+-> type 91 (CHANNEL_OPEN_CONFIRMATION): Kavya's channel 0 is the box's channel 0, window 2097152, max packet 32768
+   Nikhil saw: 127.0.0.1:2240 to 127.0.0.1:..., 44 bytes, sealed, packet 7, at +6 ms
+<- type 98 (CHANNEL_REQUEST): the box's channel 0, "auth-agent-req@openssh.com", want reply no
+   Nikhil saw: 127.0.0.1:... to 127.0.0.1:2240, 68 bytes, sealed, packet 8, at +6 ms
+conch-server: forwarding <you>'s agent: SSH_AUTH_SOCK=<code folder>/lab/out/ch12/office-agent/agent.1 for the box's channel 0
+<- type 98 (CHANNEL_REQUEST): the box's channel 0, "exec", want reply yes, "echo $SSH_AUTH_SOCK; ssh -F <code folder>/lab/out/ch12/ssh_config sanwer head -3 <code folder>/ch01-what-nikhil-sees/sanwer/ledger-2026-12-14.csv"
+   Nikhil saw: 127.0.0.1:... to 127.0.0.1:2240, 252 bytes, sealed, packet 9, at +7 ms
+Starting session: command "echo $SSH_AUTH_SOCK; ssh -F <code folder>/lab/out/ch12/ssh_config sanwer head -3 <code folder>/ch01-what-nikhil-sees/sanwer/ledger-2026-12-14.csv" for <you>
+-> type 99 (CHANNEL_SUCCESS): Kavya's channel 0: yes
+   Nikhil saw: 127.0.0.1:2240 to 127.0.0.1:..., 36 bytes, sealed, packet 8, at +7 ms
+-> type 94 (CHANNEL_DATA): Kavya's channel 0, 77 bytes
+   Nikhil saw: 127.0.0.1:2240 to 127.0.0.1:..., 116 bytes, sealed, packet 9, at +17 ms
+conch-server: a call on <code folder>/lab/out/ch12/office-agent/agent.1, for the client's agent
+-> type 90 (CHANNEL_OPEN): "auth-agent@openssh.com", the box's channel 1
+   Nikhil saw: 127.0.0.1:2240 to 127.0.0.1:..., 68 bytes, sealed, packet 10, at +62 ms
+<- type 91 (CHANNEL_OPEN_CONFIRMATION): the box's channel 1 is Kavya's channel 1
+   Nikhil saw: 127.0.0.1:... to 127.0.0.1:2240, 44 bytes, sealed, packet 10, at +63 ms
+-> type 94 (CHANNEL_DATA): Kavya's channel 1, 212 bytes
+   Nikhil saw: 127.0.0.1:2240 to 127.0.0.1:..., 252 bytes, sealed, packet 11, at +63 ms
+<- type 94 (CHANNEL_DATA): the box's channel 1, 5 bytes
+   Nikhil saw: 127.0.0.1:... to 127.0.0.1:2240, 44 bytes, sealed, packet 11, at +64 ms
+-> type 94 (CHANNEL_DATA): Kavya's channel 1, 5 bytes
+   Nikhil saw: 127.0.0.1:2240 to 127.0.0.1:..., 44 bytes, sealed, packet 12, at +64 ms
+<- type 94 (CHANNEL_DATA): the box's channel 1, 80 bytes
+   Nikhil saw: 127.0.0.1:... to 127.0.0.1:2240, 116 bytes, sealed, packet 12, at +64 ms
+-> type 94 (CHANNEL_DATA): Kavya's channel 1, 299 bytes
+   Nikhil saw: 127.0.0.1:2240 to 127.0.0.1:..., 340 bytes, sealed, packet 13, at +65 ms
+<- type 94 (CHANNEL_DATA): the box's channel 1, 92 bytes
+   Nikhil saw: 127.0.0.1:... to 127.0.0.1:2240, 132 bytes, sealed, packet 13, at +65 ms
+-> type 96 (CHANNEL_EOF): Kavya's channel 1
+   Nikhil saw: 127.0.0.1:2240 to 127.0.0.1:..., 36 bytes, sealed, packet 14, at +83 ms
+<- type 96 (CHANNEL_EOF): the box's channel 1
+   Nikhil saw: 127.0.0.1:... to 127.0.0.1:2240, 36 bytes, sealed, packet 14, at +83 ms
+-> type 97 (CHANNEL_CLOSE): Kavya's channel 1
+   Nikhil saw: 127.0.0.1:2240 to 127.0.0.1:..., 36 bytes, sealed, packet 15, at +83 ms
+<- type 97 (CHANNEL_CLOSE): the box's channel 1
+   Nikhil saw: 127.0.0.1:... to 127.0.0.1:2240, 36 bytes, sealed, packet 15, at +83 ms
+-> type 94 (CHANNEL_DATA): Kavya's channel 0, 154 bytes
+   Nikhil saw: 127.0.0.1:2240 to 127.0.0.1:..., 188 bytes, sealed, packet 16, at +97 ms
+-> type 96 (CHANNEL_EOF): Kavya's channel 0
+   Nikhil saw: 127.0.0.1:2240 to 127.0.0.1:..., 36 bytes, sealed, packet 17, at +97 ms
+-> type 98 (CHANNEL_REQUEST): Kavya's channel 0, "exit-status", want reply no, status 0
+   Nikhil saw: 127.0.0.1:2240 to 127.0.0.1:..., 52 bytes, sealed, packet 18, at +97 ms
+-> type 97 (CHANNEL_CLOSE): Kavya's channel 0
+   Nikhil saw: 127.0.0.1:2240 to 127.0.0.1:..., 36 bytes, sealed, packet 19, at +97 ms
+<- type 97 (CHANNEL_CLOSE): the box's channel 0
+   Nikhil saw: 127.0.0.1:... to 127.0.0.1:2240, 36 bytes, sealed, packet 16, at +97 ms
+conch-server: the session ended; <code folder>/lab/out/ch12/office-agent/agent.1 is gone
+<- type 1 (DISCONNECT): reason 11, "disconnected by user"
+   Nikhil saw: 127.0.0.1:... to 127.0.0.1:2240, 60 bytes, sealed, packet 17, at +98 ms
+the box closes the connection at +98 ms

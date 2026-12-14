@@ -10,6 +10,12 @@
 //!   running one command or the account's own login shell, with a
 //!   pseudo-terminal when the client asks for one (RFC 4254 6).
 //!
+//! Chapter 12: agent forwarding. With `--agent-dir`, a session may ask
+//! for "auth-agent-req@openssh.com"; conch-server then listens on a Unix
+//! socket in that folder, names it in SSH_AUTH_SOCK for the session's
+//! program, and carries each call to it back to the client as an
+//! "auth-agent@openssh.com" channel (RFC 9987 7).
+//!
 //! It runs as you and logs in only you. It has none of what a server
 //! for other people needs (see the chapter): it is for learning, on
 //! 127.0.0.1, never for real machines or real secrets.
@@ -36,9 +42,10 @@ use std::collections::VecDeque;
 use std::fs::File;
 use std::io::{BufReader, Read, Write};
 use std::net::{Shutdown, SocketAddr, TcpListener, TcpStream};
+use std::os::unix::net::{UnixListener, UnixStream};
 use std::os::unix::process::{CommandExt, ExitStatusExt};
 use std::process::{Command, Stdio};
-use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 use std::sync::{Arc, mpsc};
 use std::time::{Duration, Instant};
 
@@ -60,6 +67,9 @@ pub struct Options {
     pub sftp: Option<String>,
     /// Chapter 11: where `conch sftp-server` writes its packet log.
     pub sftp_log: Option<String>,
+    /// Chapter 12: where forwarded agent sockets go (none: the box says
+    /// no to agent forwarding).
+    pub agent_dir: Option<String>,
 }
 
 /// What every connection shares.
@@ -513,8 +523,11 @@ struct Chan {
     eof_sent: bool,
     close_sent: bool,
     close_received: bool,
-    /// Chapter 10: a forwarded TCP call in place of a program.
-    tcp: Option<TcpStream>,
+    /// Chapter 10: a forwarded TCP call in place of a program; chapter
+    /// 12: or a call to the forwarded agent's socket.
+    tcp: Option<Pipe>,
+    /// Chapter 12: this session's forwarded agent socket, if it asked.
+    agent: Option<Forwarded>,
     /// Chapter 10: a "forwarded-tcpip" the client has not answered yet.
     opening: bool,
     eof_received: bool,
@@ -544,6 +557,11 @@ enum Event {
         at: HostPort,
         stream: TcpStream,
         from: HostPort,
+    },
+    /// Chapter 12: a program on the box called the forwarded agent.
+    AgentCall {
+        stream: UnixStream,
+        socket: String,
     },
 }
 
@@ -618,6 +636,11 @@ fn sessions(
                 let ours = next_number;
                 next_number += 1;
                 accepted(&mut up, log, &mut chans, ours, at, stream, from)
+            }
+            Some(Event::AgentCall { stream, socket }) => {
+                let ours = next_number;
+                next_number += 1;
+                agent_call(&mut up, log, &mut chans, ours, stream, &socket)
             }
             Some(Event::Output { chan, code, bytes }) => {
                 if let Some(c) = chans.iter_mut().find(|c| c.ours == chan) {
@@ -953,6 +976,7 @@ fn packet(
                 close_sent: false,
                 close_received: false,
                 tcp: None,
+                agent: None,
                 opening: false,
                 eof_received: false,
             });
@@ -1179,6 +1203,33 @@ fn request(
                 }
             }
         }
+        "auth-agent-req@openssh.com" | "agent-req" => {
+            got(&head);
+            // A decision for both ends: Kavya's -A, and this box's
+            // --agent-dir. Without either, no socket and no channel.
+            let Some(dir) = b.opts.agent_dir.as_deref() else {
+                eprintln!("conch-server: agent forwarding is off here");
+                return Ok(false);
+            };
+            if c.started || c.agent.is_some() {
+                return Ok(false);
+            }
+            match Forwarded::listen(dir, tx) {
+                Ok(f) => {
+                    eprintln!(
+                        "conch-server: forwarding {}'s agent: SSH_AUTH_SOCK={} \
+                         for the box's channel {}",
+                        b.account.name, f.socket, c.ours
+                    );
+                    c.agent = Some(f);
+                    Ok(true)
+                }
+                Err(e) => {
+                    eprintln!("conch-server: agent socket: {e}");
+                    Ok(false)
+                }
+            }
+        }
         "exec" | "shell" => {
             let command = if name == "exec" {
                 Some(
@@ -1254,7 +1305,11 @@ fn start(
         None => vec![format!("-{base}")],
     };
     let chan = c.ours;
-    let env = environment(a, c.pty.as_ref().map(|p| p.term.as_str()));
+    let mut env = environment(a, c.pty.as_ref().map(|p| p.term.as_str()));
+    // Chapter 12: the session's program finds the forwarded agent here.
+    if let Some(f) = &c.agent {
+        env.push(("SSH_AUTH_SOCK".to_string(), f.socket.clone()));
+    }
     if let Some(p) = &c.pty {
         let env: Vec<String> =
             env.iter().map(|(k, v)| format!("{k}={v}")).collect();
@@ -1381,7 +1436,7 @@ fn tcp_chan(
     theirs: u32,
     window: u32,
     max_packet: u32,
-    stream: TcpStream,
+    stream: Pipe,
 ) -> Chan {
     Chan {
         ours,
@@ -1403,6 +1458,7 @@ fn tcp_chan(
         close_sent: false,
         close_received: false,
         tcp: Some(stream),
+        agent: None,
         opening: false,
         eof_received: false,
     }
@@ -1511,8 +1567,13 @@ fn direct(
         channel::MAX_PACKET,
     );
     send(up, log, &p, &what)?;
-    let mut c =
-        tcp_chan(ours, open.theirs, open.window, open.max_packet, stream);
+    let mut c = tcp_chan(
+        ours,
+        open.theirs,
+        open.window,
+        open.max_packet,
+        Pipe::Tcp(stream),
+    );
     join_tcp(&mut c, tx)?;
     chans.push(c);
     Ok(())
@@ -1592,7 +1653,140 @@ fn accepted(
         msg::label(msg::CHANNEL_OPEN)
     );
     send(up, log, &p, &what)?;
-    let mut c = tcp_chan(ours, 0, 0, 0, stream);
+    let mut c = tcp_chan(ours, 0, 0, 0, Pipe::Tcp(stream));
+    c.opening = true;
+    chans.push(c);
+    Ok(true)
+}
+
+/// Chapter 12: a channel's far end: a TCP connection (chapter 10) or a
+/// program's call to the forwarded agent socket.
+enum Pipe {
+    Tcp(TcpStream),
+    Unix(UnixStream),
+}
+
+impl Pipe {
+    fn try_clone(&self) -> std::io::Result<Pipe> {
+        Ok(match self {
+            Pipe::Tcp(s) => Pipe::Tcp(s.try_clone()?),
+            Pipe::Unix(s) => Pipe::Unix(s.try_clone()?),
+        })
+    }
+
+    fn shutdown(&self, how: Shutdown) -> std::io::Result<()> {
+        match self {
+            Pipe::Tcp(s) => s.shutdown(how),
+            Pipe::Unix(s) => s.shutdown(how),
+        }
+    }
+}
+
+impl Read for Pipe {
+    fn read(&mut self, buf: &mut [u8]) -> std::io::Result<usize> {
+        match self {
+            Pipe::Tcp(s) => s.read(buf),
+            Pipe::Unix(s) => s.read(buf),
+        }
+    }
+}
+
+impl Write for Pipe {
+    fn write(&mut self, buf: &[u8]) -> std::io::Result<usize> {
+        match self {
+            Pipe::Tcp(s) => s.write(buf),
+            Pipe::Unix(s) => s.write(buf),
+        }
+    }
+
+    fn flush(&mut self) -> std::io::Result<()> {
+        Ok(())
+    }
+}
+
+/// Numbers the forwarded sockets of one conch-server: agent.1, agent.2.
+static AGENT_SOCKETS: AtomicUsize = AtomicUsize::new(0);
+
+/// Chapter 12: one session's forwarded agent: a Unix socket on the box
+/// that any program allowed to open it can call while the session
+/// lasts. Dropped with its channel: the listener stops, the file goes.
+struct Forwarded {
+    socket: String,
+    stop: Arc<AtomicBool>,
+}
+
+impl Forwarded {
+    fn listen(
+        dir: &str,
+        tx: &mpsc::Sender<Event>,
+    ) -> Result<Forwarded, String> {
+        use std::os::unix::fs::{DirBuilderExt, PermissionsExt};
+        std::fs::DirBuilder::new()
+            .recursive(true)
+            .mode(0o700)
+            .create(dir)
+            .map_err(|e| format!("{dir}: {e}"))?;
+        let n = AGENT_SOCKETS.fetch_add(1, Ordering::Relaxed) + 1;
+        let socket = format!("{dir}/agent.{n}");
+        let _ = std::fs::remove_file(&socket);
+        let l = UnixListener::bind(&socket)
+            .map_err(|e| format!("{socket}: {e}"))?;
+        let mode = std::fs::Permissions::from_mode(0o600);
+        std::fs::set_permissions(&socket, mode)
+            .map_err(|e| format!("{socket}: {e}"))?;
+        l.set_nonblocking(true).map_err(|e| e.to_string())?;
+        let stop = Arc::new(AtomicBool::new(false));
+        let (flag, tx, path) = (stop.clone(), tx.clone(), socket.clone());
+        std::thread::spawn(move || {
+            while !flag.load(Ordering::Relaxed) {
+                match l.accept() {
+                    Ok((stream, _)) => {
+                        let _ = stream.set_nonblocking(false);
+                        let socket = path.clone();
+                        let ev = Event::AgentCall { stream, socket };
+                        if tx.send(ev).is_err() {
+                            return;
+                        }
+                    }
+                    Err(_) => std::thread::sleep(Duration::from_millis(50)),
+                }
+            }
+        });
+        Ok(Forwarded { socket, stop })
+    }
+}
+
+impl Drop for Forwarded {
+    fn drop(&mut self) {
+        self.stop.store(true, Ordering::Relaxed);
+        let _ = std::fs::remove_file(&self.socket);
+        eprintln!("conch-server: the session ended; {} is gone", self.socket);
+    }
+}
+
+/// RFC 9987 7.3: a program on the box called the forwarded socket. The
+/// call goes back to the client as a channel of its own, which the
+/// client connects to its agent. The open names nothing else: 39 bytes.
+fn agent_call(
+    up: &mut Sender,
+    log: &Log,
+    chans: &mut Vec<Chan>,
+    ours: u32,
+    stream: UnixStream,
+    socket: &str,
+) -> Result<bool, String> {
+    eprintln!("conch-server: a call on {socket}, for the client's agent");
+    let mut w = Writer::new();
+    w.byte(msg::CHANNEL_OPEN).string(b"auth-agent@openssh.com");
+    w.uint32(ours)
+        .uint32(channel::WINDOW)
+        .uint32(channel::MAX_PACKET);
+    let what = format!(
+        "{}: \"auth-agent@openssh.com\", the box's channel {ours}",
+        msg::label(msg::CHANNEL_OPEN)
+    );
+    send(up, log, &w.finish(), &what)?;
+    let mut c = tcp_chan(ours, 0, 0, 0, Pipe::Unix(stream));
     c.opening = true;
     chans.push(c);
     Ok(true)

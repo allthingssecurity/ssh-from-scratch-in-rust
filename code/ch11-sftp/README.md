@@ -44,16 +44,14 @@ What differs on your machine: conch-server's host key (new each time you
 make one), every time and every speed (they depend on the machine and on
 what else it is doing), the ledger's time in step 1 (when your checkout
 wrote the file), the OPEN's size in step 1 (the ledger's full path is in
-it) and both of step 1's totals (the lab sshd's DEBUG message names the
-path of its authorized_keys), the owner and group numbers in listings, and the time on `by-cat.csv`
+it), the owner and group numbers in listings, and the time on `by-cat.csv`
 in step 6. Your login appears in conch-server's log; run.sh writes it
 `<you>`.
 
 The steps run in the `code` folder. The lab sshd must be running for steps 1,
 8 and 9 (`sh code/lab/lab-sshd.sh start`, from the `ssh-book` folder, as in
-chapter 1; on a port other than 2222, type yours wherever a step says
-2222); its `/usr/libexec/sftp-server` (or wherever your OpenSSH keeps it)
-answers there. Kavya's key is chapter 6's (README step 6 there makes it;
+chapter 1); its `/usr/libexec/sftp-server` (or wherever your OpenSSH keeps
+it) answers there. Kavya's key is chapter 6's (README step 6 there makes it;
 it must be in `lab/sshd/authorized_keys`). conch-server listens on port 2223:
 start it in a second terminal window (step 2) and stop it with Ctrl-C when
 you are done. The Mac's `sftp` and `scp` use `-F lab/sshd/ssh_config` and a
@@ -106,64 +104,47 @@ ls lab/out/ch11/sanwer lab/out/ch11/legacy.csv
 rm lab/out/ch11/legacy.csv lab/out/ch11/sanwer/rates-2026-12-15.csv
 
 # Step 5 (11.6): the nightly copy, each way, and the checksums.
-# box is a shell function, a short name for a long command: `box get A B`
-# runs conch's sftp with the login options and the host, then `get A B`
-# ("$@" is whatever words follow box). It works in zsh, the Mac's own
-# shell, and in bash. conch's own options go before the host, so the two
-# lines in step 6 that add one are written out in full.
-box() {
-  cargo run -q --release -- sftp --known-hosts lab/out/ch11/known_hosts \
-    -i lab/sshd/kavya_ed25519 -p 2223 127.0.0.1 "$@"
-}
+# SFTP is a shell variable that saves typing the login options each time;
+# conch's own options go before the host, so BOX adds the host after them.
+SFTP="cargo run -q --release -- sftp --known-hosts lab/out/ch11/known_hosts -i lab/sshd/kavya_ed25519 -p 2223"
+BOX="$SFTP 127.0.0.1"
 yes 'Sanwer,2026-12-14,Ramkali Choudhary,7.3,5.9,387.63' | head -c 67108864 \
   >lab/out/ch11/year.csv
-box get ledger-2026-12-14.csv lab/out/ch11/head-office/ledger-2026-12-14.csv
+$BOX get ledger-2026-12-14.csv lab/out/ch11/head-office/ledger-2026-12-14.csv
 # its mode, size and time, the time in Indore: -rw-------, 1832, 14 Dec 06:10
 TZ=Asia/Kolkata ls -l lab/out/ch11/head-office/ledger-2026-12-14.csv
-box put lab/out/ch11/head-office/ledger-2026-12-14.csv ledger-2026-12-14.checked.csv
-# the local year.csv goes only once the box has it (&&: only if the put worked)
-box put lab/out/ch11/year.csv year.csv && rm lab/out/ch11/year.csv
-box get year.csv lab/out/ch11/head-office/year.csv
+$BOX put lab/out/ch11/head-office/ledger-2026-12-14.csv ledger-2026-12-14.checked.csv
+$BOX put lab/out/ch11/year.csv year.csv
+rm lab/out/ch11/year.csv
+$BOX get year.csv lab/out/ch11/head-office/year.csv
 shasum -a 256 lab/out/ch11/head-office/* lab/out/ch11/sanwer/*
 shasum -a 256 ch01-what-nikhil-sees/sanwer/ledger-2026-12-14.csv
-# and the box's copy goes only once head office has it
-cmp lab/out/ch11/head-office/year.csv lab/out/ch11/sanwer/year.csv &&
-  rm lab/out/ch11/sanwer/year.csv
+rm lab/out/ch11/sanwer/year.csv
 
-# Step 6 (11.8): Dhruv's cat over exec, and what SFTP does instead.
-# box_exec is the same kind of function for conch exec.
-box_exec() {
-  cargo run -q --release -- exec --known-hosts lab/out/ch11/known_hosts \
-    -i lab/sshd/kavya_ed25519 -p 2223 127.0.0.1 "$@"
-}
-box_exec cat $PWD/lab/out/ch11/sanwer/ledger-2026-12-15.csv \
+# Step 6 (11.8): Dhruv's cat over exec, and what SFTP does instead
+EXEC="cargo run -q --release -- exec --known-hosts lab/out/ch11/known_hosts -i lab/sshd/kavya_ed25519 -p 2223 127.0.0.1"
+$EXEC cat $PWD/lab/out/ch11/sanwer/ledger-2026-12-15.csv \
   >lab/out/ch11/head-office/ledger-2026-12-14.csv </dev/null; echo "exit $?"
 wc -c lab/out/ch11/head-office/ledger-2026-12-14.csv
 cp -p lab/out/ch11/sanwer/ledger-2026-12-14.csv lab/out/ch11/head-office/
-box get ledger-2026-12-15.csv lab/out/ch11/head-office/ledger-2026-12-14.csv; echo "exit $?"
+$BOX get ledger-2026-12-15.csv lab/out/ch11/head-office/ledger-2026-12-14.csv; echo "exit $?"
 shasum -a 256 lab/out/ch11/head-office/ledger-2026-12-14.csv
 # step 5 deleted the box's year.csv: head office's copy goes into its folder
 mv lab/out/ch11/head-office/year.csv lab/out/ch11/sanwer/year.csv
-cargo run -q --release -- sftp --known-hosts lab/out/ch11/known_hosts \
-  -i lab/sshd/kavya_ed25519 -p 2223 --stop-after 33554432 127.0.0.1 \
-  get year.csv lab/out/ch11/head-office/year.back.csv; echo "exit $?"
+$SFTP --stop-after 33554432 127.0.0.1 get year.csv lab/out/ch11/head-office/year.back.csv; echo "exit $?"
 wc -c lab/out/ch11/head-office/year.back.csv
-cargo run -q --release -- sftp --known-hosts lab/out/ch11/known_hosts \
-  -i lab/sshd/kavya_ed25519 -p 2223 --resume 127.0.0.1 \
-  get year.csv lab/out/ch11/head-office/year.back.csv
+$SFTP --resume 127.0.0.1 get year.csv lab/out/ch11/head-office/year.back.csv
 shasum -a 256 lab/out/ch11/sanwer/year.csv lab/out/ch11/head-office/year.back.csv
-cmp lab/out/ch11/sanwer/year.csv lab/out/ch11/head-office/year.back.csv &&
-  rm lab/out/ch11/sanwer/year.csv lab/out/ch11/head-office/year.back.csv
-box_exec "cat >$PWD/lab/out/ch11/sanwer/by-cat.csv" \
+rm lab/out/ch11/sanwer/year.csv lab/out/ch11/head-office/year.back.csv
+$EXEC "cat >$PWD/lab/out/ch11/sanwer/by-cat.csv" \
   <lab/out/ch11/head-office/ledger-2026-12-14.csv
-box ls /
+$BOX ls /
 rm lab/out/ch11/sanwer/by-cat.csv
 
-# Step 7 (11.9): out of the folder, by .. and by a link (box is step 5's
-# function; in a new terminal window, type its three lines again)
-box get ../../etc/passwd lab/out/ch11/passwd; echo "exit $?"
+# Step 7 (11.9): out of the folder, by .. and by a link
+$BOX get ../../etc/passwd lab/out/ch11/passwd; echo "exit $?"
 ln -s /etc lab/out/ch11/sanwer/etc-link
-box get etc-link/passwd lab/out/ch11/passwd; echo "exit $?"
+$BOX get etc-link/passwd lab/out/ch11/passwd; echo "exit $?"
 ls lab/out/ch11/passwd
 grep -E 'passwd|outside' lab/out/ch11/sftp-server.log
 rm lab/out/ch11/sanwer/etc-link

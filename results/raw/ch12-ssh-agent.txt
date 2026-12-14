@@ -1,0 +1,10 @@
+# ssh-agent -D -a lab/out/ch12/agent.sock   (in a second window; its first lines)
+# macOS 27.2.1, Apple M4 Pro, rustc 1.100.1 (20ddd0171 2026-11-25), OpenSSH_10.5p1, LibreSSL 3.3.6, 2026-12-14
+SSH_AUTH_SOCK=lab/out/ch12/agent.sock; export SSH_AUTH_SOCK;
+echo Agent pid ...;
+# stat -f '%Sp %N' lab/out/ch12/agent.sock
+srw------- lab/out/ch12/agent.sock
+# SSH_AUTH_SOCK=lab/out/ch12/agent.sock ssh-add lab/out/ch12/kavya_locked   (run.sh types lab-passphrase through SSH_ASKPASS)
+Identity added: lab/out/ch12/kavya_locked (kavya@laptop)
+# SSH_AUTH_SOCK=lab/out/ch12/agent.sock ssh-add -l
+256 SHA256:mA/+JtdpeWw+ylGNcdcgINtf50Th0UP650taiY8urvg kavya@laptop (ED25519)

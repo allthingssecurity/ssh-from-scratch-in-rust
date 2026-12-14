@@ -81,6 +81,18 @@ pub fn publickey(user: &str, key: &UserKey, session_id: &[u8]) -> Vec<u8> {
     w.finish()
 }
 
+/// Chapter 12: the same request, with a signature made elsewhere (by
+/// an agent) over `signed_data` for this session.
+pub fn publickey_signed(
+    user: &str,
+    key_blob: &[u8],
+    sig_blob: &[u8],
+) -> Vec<u8> {
+    let mut w = Writer::new();
+    w.bytes(&publickey_body(user, key_blob)).string(sig_blob);
+    w.finish()
+}
+
 /// What the server can say while the client logs in.
 #[derive(Debug, PartialEq, Eq)]
 pub enum Reply {

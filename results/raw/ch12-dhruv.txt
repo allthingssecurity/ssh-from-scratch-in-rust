@@ -1,0 +1,14 @@
+# Kavya: SSH_AUTH_SOCK=lab/out/ch12/agent.sock ssh -F lab/out/ch12/ssh_config -f -A office 'sleep 8'; then Dhruv, at head office:
+# macOS 27.2.1, Apple M4 Pro, rustc 1.100.1 (20ddd0171 2026-11-25), OpenSSH_10.5p1, LibreSSL 3.3.6, 2026-12-14
+# stat -f '%Sp %N' lab/out/ch12/office-agent/*
+srw------- lab/out/ch12/office-agent/agent.2
+# SSH_AUTH_SOCK=lab/out/ch12/office-agent/agent.2 ssh-add -l
+256 SHA256:mA/+JtdpeWw+ylGNcdcgINtf50Th0UP650taiY8urvg kavya@laptop (ED25519)
+# SSH_AUTH_SOCK=lab/out/ch12/office-agent/agent.2 ssh -F lab/out/ch12/ssh_config sanwer head -3 $PWD/ch01-what-nikhil-sees/sanwer/ledger-2026-12-14.csv
+# Sanwer collection centre, morning milk, Monday 2026-12-14
+slip,farmer,litres,fat %,rate (Rs/litre),amount (Rs)
+1,Ramkali Choudhary,7.3,5.9,53.10,387.63
+# (Kavya's sleep 8 has ended) ls lab/out/ch12/office-agent | wc -l; SSH_AUTH_SOCK=lab/out/ch12/office-agent/agent.2 ssh-add -l
+0
+Error connecting to agent: No such file or directory
+(run.sh: exit 2)

@@ -1,0 +1,38 @@
+# conch agent -a lab/out/ch12/conch-agent.sock --log   (its standard error)
+# macOS 27.2.1, Apple M4 Pro, rustc 1.100.1 (20ddd0171 2026-11-25), OpenSSH_10.5p1, LibreSSL 3.3.6, 2026-12-14
+conch agent 0.12.0: listening on lab/out/ch12/conch-agent.sock (mode 600), 0 keys
+call 1: <- type 11 (REQUEST_IDENTITIES), 5 bytes
+call 1: -> type 12 (IDENTITIES_ANSWER), 9 bytes: 0 key(s)
+call 1: hung up
+call 2: <- type 17 (ADD_IDENTITY), 145 bytes
+call 2: -> type 6 (SUCCESS), 5 bytes: now holds SHA256:FPwyaM3iIXHa2y+z9yIHZg6N9FZNdJhWP02haiPytis "kavya@conch-agent"
+call 2: hung up
+call 3: <- type 11 (REQUEST_IDENTITIES), 5 bytes
+call 3: -> type 12 (IDENTITIES_ANSWER), 85 bytes: 1 key(s)
+call 3: hung up
+call 4: <- type 27 (EXTENSION), 212 bytes
+call 4: -> type 5 (FAILURE), 5 bytes: extension "session-bind@openssh.com": conch's agent does not do it
+call 4: <- type 11 (REQUEST_IDENTITIES), 5 bytes
+call 4: -> type 12 (IDENTITIES_ANSWER), 85 bytes: 1 key(s)
+call 4: <- type 13 (SIGN_REQUEST), 299 bytes
+call 4: -> type 14 (SIGN_RESPONSE), 92 bytes: signed 231 bytes with SHA256:FPwyaM3iIXHa2y+z9yIHZg6N9FZNdJhWP02haiPytis (flags 0)
+call 4: hung up
+call 5: <- type 18 (REMOVE_IDENTITY), 60 bytes
+call 5: -> type 6 (SUCCESS), 5 bytes: removed one key
+call 5: hung up
+call 6: <- type 11 (REQUEST_IDENTITIES), 5 bytes
+call 6: -> type 12 (IDENTITIES_ANSWER), 9 bytes: 0 key(s)
+call 6: hung up
+call 7: <- type 17 (ADD_IDENTITY), 140 bytes
+call 7: -> type 6 (SUCCESS), 5 bytes: now holds SHA256:mA/+JtdpeWw+ylGNcdcgINtf50Th0UP650taiY8urvg "kavya@laptop"
+call 7: hung up
+call 8: <- type 11 (REQUEST_IDENTITIES), 5 bytes
+call 8: -> type 12 (IDENTITIES_ANSWER), 80 bytes: 1 key(s)
+call 8: <- type 13 (SIGN_REQUEST), 218 bytes
+call 8: -> type 14 (SIGN_RESPONSE), 92 bytes: signed 150 bytes with SHA256:mA/+JtdpeWw+ylGNcdcgINtf50Th0UP650taiY8urvg (flags 0)
+call 8: hung up
+call 9: <- type 19 (REMOVE_ALL_IDENTITIES), 5 bytes
+call 9: -> type 6 (SUCCESS), 5 bytes: removed 1 key(s)
+call 9: <- type 9 (unknown), 5 bytes
+call 9: -> type 5 (FAILURE), 5 bytes: type 9 (unknown): conch's agent does not do it
+call 9: hung up

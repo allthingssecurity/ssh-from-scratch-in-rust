@@ -65,9 +65,16 @@ end of the box's tunnel 2291, -L 2292, -D 2293, the Mac's `ssh -L` and `-R`
 Nikhil's tap 2230.
 
 The steps run in the `code` folder, with the lab sshd running (`sh
-lab/lab-sshd.sh start`) and the VM running (`sh lab/linux-box.sh start`).
-Kavya's key is chapter 6's (`lab/sshd/kavya_ed25519`, in the lab sshd's
-authorized_keys).
+lab/lab-sshd.sh start`) and the VM running (`sh lab/linux-box.sh start`;
+`sh lab/linux-box.sh status` shows whether it runs). The VM is needed for
+steps 2 to 9 and stopped after step 9. Kavya's key is chapter 6's
+(`lab/sshd/kavya_ed25519`, in the lab sshd's authorized_keys).
+
+Three terminal windows: the page (step 1) in one of its own, open all
+chapter; "the first window" for the commands that keep running (`conch
+exec -N`, the box's tunnel in the VM); "the second window" for `curl`,
+`lsof` and the commands that end by themselves. Type your own login on the
+Mac (`whoami` prints it) wherever `<you>` stands.
 
 ```
 # Step 1 (10.2): the evening's rates, a page only this Mac can reach
@@ -75,46 +82,56 @@ mkdir -p lab/out/ch10/www
 printf 'evening rates, 14 December 2026\nfat 3.5%%: Rs 31.50 a litre\n' \
   >lab/out/ch10/www/rates.txt
 (cd lab/out/ch10/www && python3 -m http.server --bind 127.0.0.1 2290)
-#   (in a second window; Ctrl-C stops it at the end)
+#   (in the page's own window; Ctrl-C stops it at the end)
 
 # Step 2 (10.1): the wall. From the Mac, the box's address does not answer;
 # from the box, the Mac does.
 limactl shell conch-lab hostname -I
 nc -v -z -w 3 192.168.5.15 2223        # the first address hostname -I printed
 limactl shell conch-lab sh -c 'getent hosts host.lima.internal'
+limactl shell conch-lab bash -c 'exec 3<>/dev/tcp/host.lima.internal/2222;
+  head -c 22 <&3 | od -c | head -2'     # the lab sshd's first 22 bytes
 
 # Step 3 (10.2): the box: conch built in the VM, keys, conch-server
 sh ch10-tunnels/sanwer-box.sh setup
 sh ch10-tunnels/sanwer-box.sh server
 
-# Step 4 (10.3): -L, and curl through it (curl in a second window)
+# Step 4 (10.3): -L in the first window, and curl through it in the second
 cargo run -q --release -- exec -N --log -L 2292:127.0.0.1:2290 \
   --known-hosts lab/sshd/known_hosts -i lab/sshd/kavya_ed25519 \
   -p 2222 127.0.0.1 2>L.log
 curl -s http://127.0.0.1:2292/rates.txt
 #   (Ctrl-C stops conch; L.log holds its log)
 
-# Step 5 (10.4): the box calls head office. In the VM (limactl shell
-# conch-lab), from any folder:
+# Step 5 (10.4): the box calls head office. In the first window, Ctrl-C
+# stops step 4's conch; `limactl shell conch-lab` opens a shell in the VM;
+# there, from any folder:
 sudo -u lakhan -H sh -c 'cd && conch exec -N --log \
   -R 2291:127.0.0.1:2223 --known-hosts conch/known_hosts \
   --host-key-alias "[host.lima.internal]:2222" -i conch/box_ed25519 \
   -l <you> -p 2222 host.lima.internal 2>conch/tunnel.log'
-#   (<you> is your login on the Mac; `sh ch10-tunnels/sanwer-box.sh tunnel`
-#   does the same in the background)
+#   (<you> is your login on the Mac. It runs until Ctrl-C. Leave it up
+#   for step 6, then: Ctrl-C, `exit` to leave the VM, and on the Mac
+#   `sh ch10-tunnels/sanwer-box.sh tunnel`, which runs the same command
+#   in the VM in the background, for steps 7 and 8)
 
 # Step 6 (10.4): Kavya reaches the box through head office's 2291
+# (in the second window, while step 5's tunnel runs)
 cargo run -q --release -- exec --known-hosts lab/out/ch10/known_hosts \
   --host-key-alias sanwer-box -i lab/sshd/kavya_ed25519 -p 2291 \
   lakhan@127.0.0.1 'uname -sm; head -4 ledger-2026-12-14.csv'
+sh ch10-tunnels/sanwer-box.sh log tunnel      # the box's log
+grep -E 'tcpip-forward|forwarded-tcpip|forwarding' lab/sshd/sshd.log
+lsof -nP -iTCP:2291 -sTCP:LISTEN               # who listens on 2291
 
-# Step 7 (10.5): -D, and curl asking for localhost:2290 through it
+# Step 7 (10.5): -D in the first window, and curl through it in the second
 cargo run -q --release -- exec -N --log -D 2293 \
   --known-hosts lab/sshd/known_hosts -i lab/sshd/kavya_ed25519 \
   -p 2222 127.0.0.1 2>D.log
 curl -s --socks5-hostname 127.0.0.1:2293 http://localhost:2290/rates.txt
 
-# Step 8 (10.6): -J, head office's sshd as the jump host; then OpenSSH's ssh
+# Step 8 (10.6): -J, head office's sshd as the jump host (first window,
+# after Ctrl-C has stopped step 7's conch); then OpenSSH's ssh
 cargo run -q --release -- exec --log -J <you>@127.0.0.1:2222 \
   --known-hosts lab/out/ch10/known_hosts --host-key-alias sanwer-box \
   -i lab/sshd/kavya_ed25519 -p 2291 lakhan@127.0.0.1 \
@@ -134,20 +151,51 @@ cargo run -q --release -- exec -N -R 0.0.0.0:2296:127.0.0.1:2290 \
   --known-hosts lab/sshd/known_hosts -i lab/sshd/kavya_ed25519 \
   -p 2222 127.0.0.1
 lsof -nP -iTCP:2296 -sTCP:LISTEN        # in a second window
-# The box's key asked for -L into head office (refused: permitopen)
+# (Ctrl-C stops it after lsof.) The box's key asked to run a command
+# (its forced command answers instead):
+limactl shell conch-lab sudo -u lakhan -H sh -c 'cd && conch exec \
+  --known-hosts conch/known_hosts \
+  --host-key-alias "[host.lima.internal]:2222" -i conch/box_ed25519 \
+  -l <you> -p 2222 host.lima.internal uname -a'
+# The box's key asked for -L into head office (refused: permitopen;
+# conch in the first window, curl in the second, then Ctrl-C)
 limactl shell conch-lab sudo -u lakhan -H sh -c 'cd && conch exec -N \
   -L 2299:127.0.0.1:2290 --known-hosts conch/known_hosts \
   --host-key-alias "[host.lima.internal]:2222" -i conch/box_ed25519 \
   -l <you> -p 2222 host.lima.internal'
 limactl shell conch-lab curl -s -m 3 http://127.0.0.1:2299/rates.txt
+grep -E 'authorized_keys|denied' lab/sshd/sshd.log    # head office's side
 
-# Step 10 (10.8): the Mac's own ssh against conch-server, -L and -R
-# (run.sh makes lab/out/ch10/host_ed25519, authorized_keys and
-# known_hosts_server for a conch-server on 2298 and runs both)
-
-# At the end
+# After step 9 the box is not needed: stop its programs and the VM
 sh ch10-tunnels/sanwer-box.sh stop
 sh lab/linux-box.sh stop
+
+# Step 10 (10.8): the Mac's own ssh against conch-server, -L and -R.
+# Three commands make a host key and two files for a second conch-server
+# on 2298 (keygen refuses to write over a key file that is already there;
+# the second time, that message is harmless):
+cargo run -q --release -- keygen -f lab/out/ch10/host_ed25519 \
+  -C head-office-box
+cat lab/sshd/client_ed25519.pub lab/sshd/kavya_ed25519.pub \
+  >lab/out/ch10/authorized_keys
+echo "[127.0.0.1]:2298 $(cut -d ' ' -f 1,2 lab/out/ch10/host_ed25519.pub)" \
+  >lab/out/ch10/known_hosts_server
+# the server, in the first window (it ends after two logins):
+cargo run -q --release -- server --log --host-key lab/out/ch10/host_ed25519 \
+  --authorized-keys lab/out/ch10/authorized_keys --port 2298 --calls 2 \
+  2>server.log
+# in the second window:
+ssh -F lab/sshd/ssh_config -o UserKnownHostsFile=lab/out/ch10/known_hosts_server \
+  -p 2298 -f -N -o ExitOnForwardFailure=yes -L 2294:127.0.0.1:2290 lab
+curl -s http://127.0.0.1:2294/rates.txt
+pkill -f 'L 2294:127.0.0.1:2290'
+ssh -F lab/sshd/ssh_config -o UserKnownHostsFile=lab/out/ch10/known_hosts_server \
+  -p 2298 -f -N -o ExitOnForwardFailure=yes -R 2295:127.0.0.1:2290 lab
+lsof -nP -iTCP:2295 -sTCP:LISTEN
+curl -s http://127.0.0.1:2295/rates.txt
+pkill -f 'R 2295:127.0.0.1:2290'
+
+# At the end: Ctrl-C in the page's window stops the page; then
 sh lab/lab-sshd.sh stop
 ```
 

@@ -1,0 +1,22 @@
+# SSH_AUTH_SOCK=lab/out/ch12/conch-agent.sock ssh-add -l; ssh-add ...; ssh ...; ssh-add -d ...   (README step 6, one command a block)
+# macOS 27.2.1, Apple M4 Pro, rustc 1.100.1 (20ddd0171 2026-11-25), OpenSSH_10.5p1, LibreSSL 3.3.6, 2026-12-14
+# SSH_AUTH_SOCK=lab/out/ch12/conch-agent.sock ssh-add -l
+The agent has no identities.
+(run.sh: exit 1)
+# SSH_AUTH_SOCK=lab/out/ch12/conch-agent.sock ssh-add lab/out/ch12/kavya_plain
+Identity added: lab/out/ch12/kavya_plain (kavya@conch-agent)
+# SSH_AUTH_SOCK=lab/out/ch12/conch-agent.sock ssh-add -l
+256 SHA256:FPwyaM3iIXHa2y+z9yIHZg6N9FZNdJhWP02haiPytis kavya@conch-agent (ED25519)
+# SSH_AUTH_SOCK=lab/out/ch12/conch-agent.sock ssh -F lab/out/ch12/ssh_config sanwer 'echo signed by conch agent'
+signed by conch agent
+# SSH_AUTH_SOCK=lab/out/ch12/conch-agent.sock ssh-add -d lab/out/ch12/kavya_plain.pub
+Identity removed: lab/out/ch12/kavya_plain.pub ED25519 (kavya@conch-agent)
+# SSH_AUTH_SOCK=lab/out/ch12/conch-agent.sock ssh-add -l
+The agent has no identities.
+(run.sh: exit 1)
+# SSH_AUTH_SOCK=lab/out/ch12/conch-agent.sock ssh-add lab/out/ch12/kavya_locked   (run.sh types lab-passphrase)
+Identity added: lab/out/ch12/kavya_locked (kavya@laptop)
+# SSH_AUTH_SOCK=lab/out/ch12/conch-agent.sock cargo run -q --release -- exec --known-hosts lab/sshd/known_hosts -i lab/out/ch12/kavya_locked -p 2222 127.0.0.1 'echo conch, signed by conch agent'
+conch, signed by conch agent
+# SSH_AUTH_SOCK=lab/out/ch12/conch-agent.sock ssh-add -D
+All identities removed.

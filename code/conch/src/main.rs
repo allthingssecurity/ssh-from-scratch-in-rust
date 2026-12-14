@@ -23,6 +23,10 @@
 //! realpath, get, put), `conch sftp-server` (the box's side, one
 //! folder) and `conch server --sftp DIR`, which starts it for the
 //! "sftp" subsystem.
+//! Chapter 12 adds the agent: `conch exec` and `conch sftp` ask the
+//! agent named by SSH_AUTH_SOCK to sign when `-i` names a key file
+//! locked with a passphrase; `conch agent` is a small agent of its own;
+//! `conch server --agent-dir DIR` forwards a client's agent.
 
 use conch::plain::{self, Account};
 use std::net::{SocketAddr, TcpListener};
@@ -60,14 +64,16 @@ const USAGE: &str = "usage:
   conch keysearch FILE.pub [--save FILE]
   conch server --host-key FILE --authorized-keys FILE [--port 2223]
                [--log] [--k-as-string] [--calls N]
-               [--sftp DIR] [--sftp-log FILE]
+               [--sftp DIR] [--sftp-log FILE] [--agent-dir DIR]
   conch sftp --known-hosts FILE -i KEYFILE [-p PORT] [-l USER] [--log]
              [--trace] [--requests N] [--chunk BYTES]
              [--stop-after BYTES] [--resume] [USER@]HOST
              ls DIR | stat PATH | realpath PATH |
              get REMOTE LOCAL | put LOCAL REMOTE
   conch sftp-server --root DIR [--log FILE]
-  conch lag LISTEN_PORT TARGET_PORT MS [--calls N]";
+  conch lag LISTEN_PORT TARGET_PORT MS [--calls N]
+  conch agent -a SOCKET [--log]
+(-i KEYFILE locked with a passphrase: the agent in SSH_AUTH_SOCK signs)";
 
 fn main() -> ExitCode {
     let args: Vec<String> = std::env::args().skip(1).collect();
@@ -90,6 +96,7 @@ fn main() -> ExitCode {
         Some("sftp") => sftp(&args[1..]),
         Some("sftp-server") => sftp_server(&args[1..]),
         Some("lag") => lag(&args[1..]),
+        Some("agent") => agent(&args[1..]),
         _ => Err(USAGE.to_string()),
     };
     match result {
@@ -776,6 +783,7 @@ fn server(args: &[String]) -> Result<(), String> {
         calls: None,
         sftp: None,
         sftp_log: None,
+        agent_dir: None,
     };
     let mut it = args.iter();
     while let Some(a) = it.next() {
@@ -788,6 +796,7 @@ fn server(args: &[String]) -> Result<(), String> {
             "--authorized-keys" => opts.authorized_keys = value()?,
             "--sftp" => opts.sftp = Some(absolute(&value()?)?),
             "--sftp-log" => opts.sftp_log = Some(absolute(&value()?)?),
+            "--agent-dir" => opts.agent_dir = Some(absolute(&value()?)?),
             "--port" | "-p" => {
                 let v = value()?;
                 opts.port =
@@ -938,4 +947,26 @@ fn lag(args: &[String]) -> Result<(), String> {
     let f = Flags::parse(&args[args.len().min(3)..])?;
     f.only(&["--calls"])?;
     conch::lag::run(n(0)? as u16, n(1)? as u16, n(2)?, f.calls()?)
+}
+
+/// Chapter 12: `conch agent`, a keyring on a Unix socket.
+fn agent(args: &[String]) -> Result<(), String> {
+    let mut opts = conch::agent::Options {
+        socket: String::new(),
+        log: false,
+    };
+    let mut it = args.iter();
+    while let Some(a) = it.next() {
+        match a.as_str() {
+            "--log" => opts.log = true,
+            "-a" => {
+                opts.socket = it.next().cloned().ok_or("-a needs a path")?;
+            }
+            _ => return Err(USAGE.to_string()),
+        }
+    }
+    if opts.socket.is_empty() {
+        return Err(format!("-a SOCKET is needed\n{USAGE}"));
+    }
+    conch::agent::serve(opts)
 }

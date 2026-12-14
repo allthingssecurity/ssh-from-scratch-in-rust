@@ -1,0 +1,49 @@
+# python3 code/ch12-agent/byhand.py --answers (Python 3.15.2)
+# macOS 27.2.1, Apple M4 Pro, rustc 1.100.1 (20ddd0171 2026-11-25), OpenSSH_10.5p1, LibreSSL 3.3.6, 2026-12-14
+§12.2 the key's size in bits: 32 bytes × 8 = 256
+§12.3 REQUEST_IDENTITIES: 4 + 1 = 5 bytes
+§12.3 key blob: (4 + 11) + (4 + 32) = 51 bytes
+§12.3 IDENTITIES_ANSWER, one key, comment kavya@laptop (12 letters): 4 + 1 + 4 + (4 + 51) + (4 + 12) = 80 bytes
+§12.3 signed for kavya (chapter 6): (4 + 32) + 1 + (4 + 5) + (4 + 14) + (4 + 9) + 1 + (4 + 11) + (4 + 51) = 148 bytes
+§12.3   that is the session id, 4 + 32 = 36, then the request without its signature, 112: 36 + 112 = 148
+§12.3 SIGN_REQUEST for kavya: 4 + 1 + (4 + 51) + (4 + 148) + 4 = 216 bytes; the length field says 212 = 0xd4
+§12.3 hex d4: d is 13, 13 × 16 + 4 = 208 + 4 = 212
+§12.3 the test's SIGN_REQUEST: 216 bytes
+§12.3   length     4 bytes: 212
+§12.3   type       1 bytes: 13
+§12.3   key blob  55 bytes: 00 00 00 0b 73 73 68 2d ...
+§12.3   data     152 bytes: 00 00 00 20 11 11 11 11 ...
+§12.3   flags      4 bytes: 0
+§12.3   4 + 1 + 55 + 152 + 4 = 216
+§12.3   the blob's 32-byte key is RFC 8032's TEST 1 key: yes
+§12.3   data: session id (4 + 32) first, then type 50, then "kavya"
+§12.3 any login of n letters: 216 - 5 = 211, so 211 + n bytes; n = 7: 218
+§12.3 signature blob: (4 + 11) + (4 + 64) = 83 bytes
+§12.3 SIGN_RESPONSE: 4 + 1 + (4 + 83) = 92 bytes
+§12.4 signed: 148 + 2 = 143 + 7 = 150 bytes; SIGN_REQUEST: 216 + 2 = 211 + 7 = 218 bytes
+§12.4 USERAUTH_REQUEST on the wire (chapter 6): 3 to 9 letters: 228 bytes; 10 to 17 letters: 236 bytes
+§12.5 OpenSSH's limit: 256 KiB = 256 × 1,024 = 262,144 bytes
+§12.5 IDENTITIES_ANSWER with no key (call 1): 4 + 1 + 4 = 9 bytes
+§12.5 ADD_IDENTITY: the private part, 32 + 32 = 64 bytes; 4 + 1 + 15 + 36 + 68 = 124, and the comment 4 + c
+§12.5 ADD_IDENTITY: 4 + 1 + (4 + 11) + (4 + 32) + (4 + 64) + (4 + c) = 128 + c
+§12.5   kavya@conch-agent (17 letters): 145; kavya@laptop (12): 140
+§12.5 IDENTITIES_ANSWER with kavya@conch-agent: 4 + 1 + 4 + (4 + 51) + (4 + 17) = 85 bytes
+§12.5 REMOVE_IDENTITY: 4 + 1 + (4 + 51) = 60 bytes
+§12.5 session-bind@openssh.com: 4 + 1 + (4 + 24) + (4 + 51) + (4 + 32) + (4 + 83) + 1 = 5 + 28 + 55 + 36 + 87 + 1 = 212 bytes
+§12.5 hostbound: the method grows 35 - 9 = 26; the box's key blob 4 + 51 = 55; 143 + 26 + 55 = 224, so 224 + n; n = 7: 231 bytes
+§12.5 its SIGN_REQUEST: 4 + 1 + (4 + 51) + (4 + 231) + 4 = 299 bytes
+§12.5   299 - 218 = 81 = 26 + 55 more than conch's
+§12.6 auth-agent-req@openssh.com (26 letters): 1 + 4 + (4 + 26) + 1 = 36 bytes of payload; padding 11; 68 on the wire
+§12.6 CHANNEL_OPEN auth-agent@openssh.com (22 letters): 1 + (4 + 22) + 4 + 4 + 4 = 39 bytes of payload; 1 + 39 = 40, a multiple of 8, but padding is at least 4: padding 8; 68 on the wire
+§12.6 session-bind 212 bytes in CHANNEL_DATA: 1 + 4 + 4 + 212 = 221; padding 10; 4 + 1 + 221 + 10 + 16 = 252 on Nikhil's wire
+§12.6 SUCCESS 5 bytes in CHANNEL_DATA: 1 + 4 + 4 + 5 = 14; padding 9; 4 + 1 + 14 + 9 + 16 = 44 on Nikhil's wire
+§12.6 REQUEST_IDENTITIES 5 bytes in CHANNEL_DATA: 1 + 4 + 4 + 5 = 14; padding 9; 4 + 1 + 14 + 9 + 16 = 44 on Nikhil's wire
+§12.6 IDENTITIES_ANSWER 80 bytes in CHANNEL_DATA: 1 + 4 + 4 + 80 = 89; padding 6; 4 + 1 + 89 + 6 + 16 = 116 on Nikhil's wire
+§12.6 SIGN_REQUEST 299 bytes in CHANNEL_DATA: 1 + 4 + 4 + 299 = 308; padding 11; 4 + 1 + 308 + 11 + 16 = 340 on Nikhil's wire
+§12.6 SIGN_RESPONSE 92 bytes in CHANNEL_DATA: 1 + 4 + 4 + 92 = 101; padding 10; 4 + 1 + 101 + 10 + 16 = 132 on Nikhil's wire
+§12.6 on the wire, each costs 36 to 41 bytes more
+§12.6 the forwarded SIGN_REQUEST, 292 + n bytes, on the wire: 0 to 6 letters: 332; 7 to 14 letters: 340; 15 to 22 letters: 348
+-- answers --
+1. SIGN_REQUEST for lakhan (6 letters): 211 + 6 = 217 bytes
+2. IDENTITIES_ANSWER, kavya@laptop and nightly: 4 + 1 + 4 + (4 + 51 + 4 + 12) + (4 + 51 + 4 + 7) = 146 bytes
+3. CHANNEL_OPEN agent-connect (13 letters): 1 + (4 + 13) + 12 = 30 bytes of payload; padding 9; 60 on the wire

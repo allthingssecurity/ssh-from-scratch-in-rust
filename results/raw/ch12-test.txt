@@ -1,0 +1,11 @@
+# cargo test --release -p conch -- --nocapture agent
+# macOS 27.2.1, Apple M4 Pro, rustc 1.100.1 (20ddd0171 2026-11-25), OpenSSH_10.5p1, LibreSSL 3.3.6, 2026-12-14
+running 4 tests
+test agent::tests::request_identities_is_5_bytes ... ok
+test agent::tests::strangers_get_failure_not_a_panic ... ok
+SIGN_REQUEST 00 00 00 d4 0d 00 00 00 33 00 00 00 0b 73 73 68 2d 65 64 32 35 35 31 39 00 00 00 20 d7 5a 98 01 82 b1 0a b7 d5 4b fe d3 c9 64 07 3a 0e e1 72 f3 da a6 23 25 af 02 1a 68 f7 07 51 1a 00 00 00 94 00 00 00 20 11 11 11 11 11 11 11 11 11 11 11 11 11 11 11 11 11 11 11 11 11 11 11 11 11 11 11 11 11 11 11 11 32 00 00 00 05 6b 61 76 79 61 00 00 00 0e 73 73 68 2d 63 6f 6e 6e 65 63 74 69 6f 6e 00 00 00 09 70 75 62 6c 69 63 6b 65 79 01 00 00 00 0b 73 73 68 2d 65 64 32 35 35 31 39 00 00 00 33 00 00 00 0b 73 73 68 2d 65 64 32 35 35 31 39 00 00 00 20 d7 5a 98 01 82 b1 0a b7 d5 4b fe d3 c9 64 07 3a 0e e1 72 f3 da a6 23 25 af 02 1a 68 f7 07 51 1a 00 00 00 00
+test agent::tests::list_add_sign_remove ... ok
+test agent::tests::sign_request_by_hand ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 127 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
