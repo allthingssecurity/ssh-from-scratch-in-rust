@@ -4,6 +4,8 @@
 //! Chapter 3 adds the key exchange to `conch client`, and `conch sha256`.
 //! Chapter 4 makes `conch client` check the server's signature and
 //! known_hosts, and adds `conch mitm`, Nikhil's man in the middle.
+//! Chapter 5 seals: `conch client` sends NEWKEYS and its first sealed
+//! packet, and `conch tap` prints the sealed bytes (and can flip one).
 
 use conch::plain::{self, Account};
 use std::net::{SocketAddr, TcpListener};
@@ -19,8 +21,9 @@ const USAGE: &str = "usage:
   conch plain tap [--port 2230] [--to 2201] [--change OLD=NEW]...
   conch client [--log] [--wait MS] [--no-padding] [--k-as-string]
                [--show-secrets] [--transcript FILE]
-               [--known-hosts FILE] [--host-key-alias NAME] HOST:PORT
-  conch tap LISTEN_PORT TARGET_PORT
+               [--known-hosts FILE] [--host-key-alias NAME]
+               [--seq-from-zero] HOST:PORT
+  conch tap LISTEN_PORT TARGET_PORT [--flip N] [--capture FILE]
   conch mitm LISTEN_PORT TARGET_PORT
   conch sha256 [FILE...]";
 
@@ -193,6 +196,7 @@ fn client(args: &[String]) -> Result<(), String> {
         transcript: None,
         known_hosts: None,
         host_key_alias: None,
+        seq_from_zero: false,
     };
     let mut it = args.iter();
     while let Some(a) = it.next() {
@@ -201,6 +205,7 @@ fn client(args: &[String]) -> Result<(), String> {
             "--no-padding" => opts.no_padding = true,
             "--k-as-string" => opts.k_as = conch::kex::KAs::String,
             "--show-secrets" => opts.show_secrets = true,
+            "--seq-from-zero" => opts.seq_from_zero = true,
             "--known-hosts" => {
                 let f = it.next().ok_or("--known-hosts needs a file")?;
                 opts.known_hosts = Some(f.clone());
@@ -236,10 +241,19 @@ fn tap(args: &[String]) -> Result<(), String> {
             .and_then(|s| s.parse::<u16>().ok())
             .ok_or(USAGE.to_string())
     };
-    if args.len() != 2 {
+    if args.len() < 2 {
         return Err(USAGE.to_string());
     }
-    conch::tap::run(port(0)?, port(1)?)
+    let f = Flags::parse(&args[2..])?;
+    f.only(&["--flip", "--capture"])?;
+    if !f.rest.is_empty() {
+        return Err(USAGE.to_string());
+    }
+    let flip = match f.get("--flip") {
+        None => None,
+        Some(n) => Some(n.parse().map_err(|_| "--flip needs a byte number")?),
+    };
+    conch::tap::run(port(0)?, port(1)?, flip, f.get("--capture"))
 }
 
 /// Like `shasum -a 256`: each file's SHA-256, or standard input's.

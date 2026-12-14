@@ -1,0 +1,6 @@
+# grep -E 'KEX done|Bad packet|fatal|audit' code/lab/sshd/sshd.log (that connection)
+# macOS 27.2.1, Apple M4 Pro, rustc 1.100.1 (20ddd0171 2026-11-25), OpenSSH_10.5p1, LibreSSL 3.3.6, 2026-12-14
+debug1: KEX done [preauth]
+Bad packet length 186269373. [preauth]
+ssh_dispatch_run_fatal: Connection from 127.0.0.1 port 56856: Connection corrupted [preauth]
+debug1: audit_event: connection closed without authentication

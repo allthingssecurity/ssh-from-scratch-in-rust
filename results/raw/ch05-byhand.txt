@@ -1,0 +1,75 @@
+# python3 code/ch05-sealing/byhand.py --answers (Python 3.15.2)
+# macOS 27.2.1, Apple M4 Pro, rustc 1.100.1 (20ddd0171 2026-11-25), OpenSSH_10.5p1, LibreSSL 3.3.6, 2026-12-14
+§5.2 'R' 52 = 0101 0010, keystream 2c = 0010 1100, XOR: 0111 1110 = 7e
+§5.2 open: 0111 1110 XOR 0010 1100 = 0101 0010 = 52, 'R' again
+§5.2 the same keystream byte on 'S' 53: 7f; 7e XOR 7f = 01 = 'R' XOR 'S'
+§5.2 a guessed first letter 'R': 52 XOR 01 = 53, 'S'
+§5.3 turning left on 4 bits: 0111 turned left by 2 is 1101
+§5.3 toy line 1: a = 1 + 2 = 3; d = 0100 XOR 0011 = 0111; turned 2: 1101 = 13
+§5.3 toy line 2: c = 3 + 13 = 16, which is 0 on the clock; b = 0010 XOR 0000 = 0010; turned 3: 0001 = 1
+§5.3 toy line 3: a = 3 + 1 = 4; d = 1101 XOR 0100 = 1001; turned 2: 0110 = 6
+§5.3 toy line 4: c = 0 + 6 = 6; b = 0001 XOR 0110 = 0111; turned 1: 1110 = 14
+§5.3 on 4 bits, 0010 turned left by 3 is 0001, the same as turned right by 1: True
+§5.3 toy quarter round from (1, 2, 3, 4), after line 1: a, b, c, d = 3, 2, 3, 13
+§5.3 toy quarter round from (1, 2, 3, 4), after line 2: a, b, c, d = 3, 1, 0, 13
+§5.3 toy quarter round from (1, 2, 3, 4), after line 3: a, b, c, d = 4, 1, 0, 6
+§5.3 toy quarter round from (1, 2, 3, 4), after line 4: a, b, c, d = 4, 14, 6, 6
+§5.3 the same from (0, 2, 3, 4): 9, 7, 12, 0
+§5.3 the starting words: 4 + 8 + 2 + 2 = 16 words of 4 bytes = 64 bytes
+§5.3 "expand 32-byte k" is 16 letters, the first 4 words
+§5.3 20 rounds = 10 × (4 column + 4 diagonal) = 80 quarter rounds
+§5.3 546 × 64 = 34,944; 35,000 − 34,944 = 56 bytes need one more block
+§5.3 35,000 bytes, the largest packet, need 547 blocks of 64
+§5.3 RFC 8439 2.1.1 quarter round: ea2a92f4 cb1cf8ce 4581472e 5881c4bb (the RFC: ea2a92f4 cb1cf8ce 4581472e 5881c4bb)
+§5.4 13-hour clock, r = 5: (0 + 3) × 5 = 15; 15 − 13 = 2: hour 2
+§5.4 13-hour clock, r = 5: (2 + 1) × 5 = 15; 15 − 13 = 2: hour 2
+§5.4 13-hour clock, r = 5: (2 + 4) × 5 = 30; 30 − 26 = 4: hour 4
+§5.4 then s = 9: (4 + 9) = 13, keep the last 4 bits (mod 16): tag 13
+§5.4 Nikhil's 4, 1, 4: (0 + 4) × 5 = 20; 20 − 13 = 7: hour 7
+§5.4 Nikhil's 4, 1, 4: (7 + 1) × 5 = 40; 40 − 39 = 1: hour 1
+§5.4 Nikhil's 4, 1, 4: (1 + 4) × 5 = 25; 25 − 13 = 12: hour 12
+§5.4 Nikhil's 4, 1, 4, the mask: 12 + 9 = 21; 21 − 16 = 5: tag 5
+§5.4 Nikhil's 4, 1, 4: hours 7, 1, 12, tag 5 (was 13)
+§5.4 2^130 − 5 = 1361129467683753853853498429727072845819, 40 digits
+§5.4 a 16-byte piece with 01 after it: at most 17 bytes, below 2^130
+§5.4 2^130 o'clock is hour 5; 3 × 2^130 + 7 is hour 22 = 3 × 5 + 7
+§5.4 RFC 8439 2.5.2 tag: a8 06 1d c1 30 51 36 c6 c2 2b 8b af 0c 01 27 a9 (the RFC: a8 06 1d c1 30 51 36 c6 c2 2b 8b af 0c 01 27 a9)
+§5.5 key C: 64 bytes = 32 (first half: the packet, block 0) + 32 (second half: the length)
+§5.5 the nonce: 4 zero bytes + 8 bytes of sequence number = 12 bytes
+§5.5 packet_length 72 = 9 × 8; 4 + 72 = 76 = 9 × 8 + 4, not a multiple of 8: True
+§5.5 sequence number 3 as 8 bytes: 00 00 00 00 00 00 00 03; as the last two words: 00000000 03000000
+§5.6 payload: 1 (type 94) + 4 (channel 0) + 4 + 56 (the text) = 65 bytes
+§5.6 1 + 65 = 66; the next multiple of 8 is 72, so 6 bytes of padding
+§5.6 1 + 65 + 6 = 72 = 9 × 8: packet_length 72 (hex 48), a multiple of 8
+§5.6 4 + 72 = 76 bytes before the seal; + 16 of tag = 92 on the wire
+§5.6 the length: 00 00 00 48 XOR 2c 3e cc ac = 2c 3e cc e4
+§5.6 its last byte: 0100 1000 XOR 1010 1100 = 1110 0100
+§5.6 the padding_length byte: 06 XOR a3 = a5
+§5.6 block 0, first 16 bytes: r = a4487348a6b4d75d046d187afba86ef6, clamped 0448734806b4d75c046d18780ba86ef6
+§5.6 block 0, next 16 bytes: s = dd5b9fd065a5e1c1e0be63faebc13a8f
+§5.6 the 76 sealed bytes for Poly1305: 4 × 16 + 12 = 76, five pieces
+§5.6 the tag: 95 34 9e 85 5b f0 2c 29 8e f7 75 f2 d1 a7 e8 b8
+§5.6 the whole sealed packet, 92 bytes, the same as the draft's Figure 18: True
+§5.7 NEWKEYS: 4 + 1 + 1 (type 21) = 6; 8 would leave 2 bytes of padding, fewer than 4
+§5.7 NEWKEYS: 4 + 1 + 1 (type 21) + 10 (padding) = 16 bytes
+§5.7 Kavya's packets: KEXINIT 0, KEX_ECDH_INIT 1, NEWKEYS 2, the first sealed one 3
+§5.7 the box's packets: KEXINIT 0, KEX_ECDH_REPLY 1, NEWKEYS 2, the first sealed one 3
+§5.7 a uint32 counts to 2^32 − 1 = 4,294,967,295, then wraps to 0
+§5.8 SERVICE_REQUEST payload: 1 (type 5) + 4 + 12 ("ssh-userauth") = 17 bytes
+§5.8 1 + 17 = 18; the next multiple of 8 is 24, so 6 bytes of padding (at least 4: yes)
+§5.8 4 + 24 = 28 bytes sealed, + 16 of tag = 44 bytes on the wire
+§5.8 before the seal: 00 00 00 18 06 05 00 00 00 0c 73 73 68 2d 75 73 65 72 61 75 74 68, then 6 bytes of padding
+§5.8 bytes 0 to 3 the length, 4 the padding length, 5 the type, 6 to 9 the name's length
+§5.8 the 12 letters are bytes 10 to 10 + 12 − 1 = 21
+§5.8 "ssh-userauth" starts at byte 10 and its last letter, h (68), is byte 21
+§5.8 opening the box's reply: 4 bytes, then 24 + 16 = 40 more, 44 in all
+§5.9 Kavya to the box: 19 + 168 + 48 + 16 = 251 in clear, + 44 + 68 sealed = 363
+§5.9 the box to Kavya: 22 + 1,040 + 192 + 16 = 1,270 in clear, + 44 sealed = 1,314
+§5.10 without the tag, byte 21 would open as 68 XOR 01 = 69, 'i': "ssh-userauti"
+§5.12 DISCONNECT payload: 1 (type 1) + 4 (reason 11) + (4 + 29) + (4 + 0) = 42 bytes
+§5.12 1 + 42 = 43; the next multiple of 8 is 48, so 5 bytes of padding
+§5.12 packet_length 48; 4 + 48 + 16 = 68 bytes on the wire
+-- answers --
+§5.13 1. r = 3, s = 5, message 2, 6: (0 + 2) × 3 = 6: hour 6; (6 + 6) × 3 = 36; 36 − 26 = 10: hour 10; the mask: 10 + 5 = 15, below 16: tag 15
+§5.13 2. a 1-byte payload: 1 + 1 = 2, padding 6, packet_length 8; 4 + 8 + 16 = 28 bytes
+§5.13 3. the first sealed packet is number 3, so the tenth is number 12

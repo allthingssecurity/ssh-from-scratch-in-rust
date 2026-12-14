@@ -85,3 +85,11 @@ pub mod chacha20;
 /// Chapter 5: Poly1305 (RFC 8439), copied unchanged from the VPN book's
 /// pouch (conch/NOTE.md).
 pub mod poly1305;
+
+/// Chapter 5: chacha20-poly1305@openssh.com, OpenSSH's seal, built on
+/// the two copied files above.
+pub mod chachapoly;
+
+/// Chapter 5: one direction of the connection: its sequence number, and
+/// its seal from NEWKEYS on.
+pub mod transport;

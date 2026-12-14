@@ -43,7 +43,7 @@ terminals: Nikhil's shop in terminal 2, the callers in terminal 1.
 # Step 1 (4.5): the lab sshd, as in chapter 1 (from the ssh-book folder)
 sh code/lab/lab-sshd.sh start
 # Step 2 (4.3, 4.4): FIPS 180-4's and RFC 8032's values, and the golden login
-cargo test --release -p conch -- --test-threads 1 sha512 ed25519 hostkey::tests::golden
+cargo test --release -- sha512 ed25519 hostkey::tests::golden
 # Step 3 (4.5, 4.6): conch's client checks the signature and the lab's known_hosts
 cargo run -q --release -- client --known-hosts lab/sshd/known_hosts 127.0.0.1:2222
 # Step 4 (4.6): the same file with hashed names, found by OpenSSH and by conch
@@ -51,11 +51,8 @@ cp lab/sshd/known_hosts known_hosts_hashed
 ssh-keygen -H -f known_hosts_hashed
 ssh-keygen -F '[127.0.0.1]:2222' -f known_hosts_hashed
 cargo run -q --release -- client --known-hosts known_hosts_hashed 127.0.0.1:2222
-# Step 5 (4.7): the fingerprint, by OpenSSH from the key file; then conch
-# with an empty known_hosts, as for a box never seen before
+# Step 5 (4.7): the fingerprint, by OpenSSH from the key file
 ssh-keygen -lf lab/sshd/host_ed25519.pub
-touch known_hosts_empty
-cargo run -q --release -- client --known-hosts known_hosts_empty 127.0.0.1:2222
 # Step 6 (4.8), terminal 2: Nikhil's shop on port 2231, in front of the box
 CONCH_SEED=20261214 cargo run -q --release -- mitm 2231 2222
 # Step 7 (4.8), terminal 1: Dhruv's ssh, StrictHostKeyChecking no, and his
@@ -71,27 +68,20 @@ cargo run -q --release -- client --known-hosts lab/sshd/known_hosts \
   --host-key-alias '[127.0.0.1]:2222' 127.0.0.1:2231
 # Step 9 (4.9): step 6 again, then OpenSSH's own ssh with the lab's settings
 ssh -F lab/sshd/ssh_config -p 2231 -o HostKeyAlias='[127.0.0.1]:2222' lab true
-# Step 10: remove steps 4, 5 and 7's files (in the code folder), then stop
+# Step 10: remove steps 4 and 7's files (in the code folder), then stop
 # the lab sshd from the ssh-book folder
-rm -f known_hosts_hashed known_hosts_hashed.old known_hosts_empty dhruv_known_hosts
+rm -f known_hosts_hashed known_hosts_hashed.old dhruv_known_hosts
 cd .. && sh code/lab/lab-sshd.sh stop
 ```
 
 What to expect:
 
-- Step 2: ten `test ... ok` lines in a fixed order, then `test result: ok.
-  10 passed` (the first of three `test result:` lines; the other two say
-  `0 passed`).
+- Step 2: `test result: ok. 10 passed`.
 - Step 3: `signature  good`, then `line 1 (name in clear) has this key`.
-- Step 4: `ssh-keygen -H` says it kept the original as
-  `known_hosts_hashed.old` and warns that the `.old` file holds the names
-  in clear (step 10 deletes it). OpenSSH finds lines 2, 4 and 6, one for
-  each of the lab's three host keys (`ssh-keygen -H` writes one line per
-  name, and the lab's line 1 names two), and conch, which reads only the
-  `ssh-ed25519` line, prints `line 2 (hashed name) has this key`.
-- Step 5: the same `SHA256:` fingerprint conch printed in step 3; then,
-  with the empty file, `no line for [127.0.0.1]:2222`, the fingerprint
-  again, and `conch hangs up`.
+- Step 4: OpenSSH finds `line 2` (`ssh-keygen -H` writes one line per
+  name, and the lab's line 1 names two), and conch prints `line 2 (hashed
+  name) has this key`.
+- Step 5: the same `SHA256:` fingerprint conch printed in step 3.
 - Steps 6 and 7: `Warning: Permanently added '[127.0.0.1]:2222' (ED25519)`
   from ssh; in terminal 2, `the laptop accepted Nikhil's key`. With
   `CONCH_SEED=20261214`, Dhruv's file then starts

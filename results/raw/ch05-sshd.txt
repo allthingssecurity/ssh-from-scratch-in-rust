@@ -1,0 +1,9 @@
+# grep -E 'NEWKEYS|KEX done|disconnect|Disconnected|audit' code/lab/sshd/sshd.log (that connection)
+# macOS 27.2.1, Apple M4 Pro, rustc 1.100.1 (20ddd0171 2026-11-25), OpenSSH_10.5p1, LibreSSL 3.3.6, 2026-12-14
+debug1: SSH2_MSG_NEWKEYS sent [preauth]
+debug1: expecting SSH2_MSG_NEWKEYS [preauth]
+debug1: SSH2_MSG_NEWKEYS received [preauth]
+debug1: KEX done [preauth]
+Received disconnect from 127.0.0.1 port 56836:11: conch has no name to give yet [preauth]
+Disconnected from 127.0.0.1 port 56836 [preauth]
+debug1: audit_event: connection closed without authentication

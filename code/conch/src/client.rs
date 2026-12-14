@@ -5,14 +5,17 @@
 //! works out the shared secret, the exchange hash H, the session id and
 //! the six keys. Chapter 4 checks the server's signature over H and
 //! looks its key up in known_hosts; conch refuses a key it was not told
-//! about, before it works out a single key.
+//! about, before it works out a single key. Chapter 5 sends NEWKEYS,
+//! seals every packet after it (chacha20-poly1305@openssh.com), asks
+//! for the "ssh-userauth" service and opens the box's sealed answer.
 
 use crate::hostkey::{self, HostKey};
 use crate::kex::{self, KAs};
 use crate::kexinit::{self, KexInit};
 use crate::packet::{self, PacketError};
 use crate::random::Random;
-use crate::wire::hex;
+use crate::transport::{Direction, Received};
+use crate::wire::{Reader, Writer, hex};
 use crate::{known_hosts, msg, version, x25519};
 use std::io::{BufReader, Write};
 use std::net::TcpStream;
@@ -39,6 +42,8 @@ pub struct Options {
     /// The name to look the key up under, instead of `[host]:port`
     /// (like OpenSSH's HostKeyAlias).
     pub host_key_alias: Option<String>,
+    /// Dhruv's idea (chapter 5): count the sealed packets from 0.
+    pub seq_from_zero: bool,
 }
 
 struct Log {
@@ -51,6 +56,57 @@ struct Log {
 impl Log {
     fn ms(&self) -> u128 {
         self.start.elapsed().as_millis()
+    }
+
+    fn ends(&self, sent: bool) -> (&str, &str, &str) {
+        if sent {
+            ("->", &self.me, &self.peer)
+        } else {
+            ("<-", &self.peer, &self.me)
+        }
+    }
+
+    /// Chapter 5: a packet in clear, with its sequence number.
+    fn packet(&self, sent: bool, plain: &[u8], bytes: usize, seq: u32) {
+        let what = msg::label(plain[5]);
+        let detail = format!(
+            " (length {}, padding {}, payload {}, MAC 0), sequence number {seq}",
+            bytes - 4,
+            plain[4],
+            bytes - 5 - plain[4] as usize
+        );
+        self.line(sent, &what, bytes, &detail);
+    }
+
+    /// Chapter 5: a sealed packet: what it held, what crossed the wire,
+    /// and what Nikhil saw of it (its size and its time, nothing more).
+    fn sealed(&self, sent: bool, plain: &[u8], wire: &[u8], seq: u32) {
+        let (arrow, from, to) = self.ends(sent);
+        let len = plain.len() - 4;
+        let pad = plain[4] as usize;
+        let payload = len - 1 - pad;
+        let tag = wire.len() - plain.len();
+        println!("{arrow} {}, sequence number {seq}", msg::label(plain[5]));
+        println!(
+            "   before the seal  {} bytes: length {len}, padding {pad}, \
+             payload {payload}",
+            plain.len()
+        );
+        print_hex("                    ", plain);
+        println!(
+            "   on the wire      {} bytes: {} sealed + {tag} of tag{}",
+            wire.len(),
+            plain.len(),
+            if sent { "" } else { "; tag good, opened" }
+        );
+        print_hex("                    ", wire);
+        if self.on {
+            println!(
+                "   Nikhil saw: {from} to {to}, {} bytes, sealed, at +{} ms",
+                wire.len(),
+                self.ms()
+            );
+        }
     }
 
     /// One packet (or version line), and what Nikhil saw of it.
@@ -101,8 +157,14 @@ pub fn run(opts: &Options) -> Result<(), String> {
     let (theirs, n) = version::read(&mut inp).map_err(|e| e.to_string())?;
     log.line(false, &format!("version line {theirs}"), n, "");
 
+    // Chapter 5: every packet each way is counted from 0, the KEXINIT
+    // (RFC 4253 6.4): the sequence numbers. Version lines are not
+    // packets, and are not counted.
+    let (mut sent, mut received): (u32, u32) = (0, 0);
+
     // The server's KEXINIT: the first packet. No MAC yet (0 bytes).
     let p = packet::read(&mut inp, 0).map_err(|e| e.to_string())?;
+    received += 1;
     log.line(false, &msg::label(p.msg_type()), p.wire_len(), &sizes(&p));
     let server = KexInit::decode(&p.payload).map_err(|e| e.to_string())?;
     // I_S in the exchange hash: the server's payload as it arrived.
@@ -133,6 +195,7 @@ pub fn run(opts: &Options) -> Result<(), String> {
     );
     print_menus(&ours);
     out.write_all(&wire).map_err(|e| e.to_string())?;
+    sent += 1;
     if log.on {
         println!();
     }
@@ -182,6 +245,7 @@ pub fn run(opts: &Options) -> Result<(), String> {
     let init = kex::init_payload(&q_c);
     let wire = packet::build(&init, &mut rng).map_err(|e| e.to_string())?;
     out.write_all(&wire).map_err(|e| e.to_string())?;
+    sent += 1;
     println!();
     let detail = format!(
         " (length {}, padding {}, payload {}, MAC 0)",
@@ -196,6 +260,7 @@ pub fn run(opts: &Options) -> Result<(), String> {
     print_hex("   Q_C, conch's public key    ", &q_c);
 
     let p = packet::read(&mut inp, 0).map_err(|e| e.to_string())?;
+    received += 1;
     log.line(false, &msg::label(p.msg_type()), p.wire_len(), &sizes(&p));
     let reply = kex::Reply::decode(&p.payload).map_err(|e| e.to_string())?;
     let (key_name, host_key) =
@@ -316,10 +381,142 @@ pub fn run(opts: &Options) -> Result<(), String> {
         std::fs::write(path, t).map_err(|e| format!("{path}: {e}"))?;
     }
 
+    // Chapter 5: NEWKEYS, then every packet sealed.
+    let mut up = Direction::new(sent);
+    let mut down = Direction::new(received);
+    let mut io = (&mut inp, &mut out);
+    sealed_part(opts, &log, &mut io, &mut rng, &keys, &mut up, &mut down)
+}
+
+/// Chapter 5: NEWKEYS each way, then conch's first sealed packet, a
+/// SERVICE_REQUEST for "ssh-userauth", and the box's sealed answer.
+fn sealed_part(
+    opts: &Options,
+    log: &Log,
+    (inp, out): &mut (&mut BufReader<TcpStream>, &mut TcpStream),
+    rng: &mut Random,
+    keys: &[Vec<u8>; 6],
+    up: &mut Direction,
+    down: &mut Direction,
+) -> Result<(), String> {
+    let e = |e: PacketError| e.to_string();
+    println!();
+    println!("NEWKEYS: after this packet, each side seals with the new keys");
+    let s = up
+        .send(out, &[msg::NEWKEYS], rng)
+        .map_err(|e| e.to_string())?;
+    log.packet(true, &s.plain, s.wire.len(), s.seq);
+    let newkeys_seq = s.seq;
+    let r = down.read(inp).map_err(e)?;
+    log.packet(false, &r.plain(), r.wire_len(), r.seq);
+    if r.packet.msg_type() != msg::NEWKEYS {
+        return Err(format!("expected NEWKEYS, got {}", r.label()));
+    }
+
+    // RFC 4253 7.2: key C seals what the client sends, key D what the
+    // server sends.
+    let key = |i: usize| -> [u8; 64] { keys[i][..].try_into().expect("64") };
+    up.start_sealing(&key(2));
+    down.start_sealing(&key(3));
+    if opts.seq_from_zero {
+        // Dhruv's idea: "the sealed packets are a new start".
+        up.seq = 0;
+        down.seq = 0;
+    }
+    println!();
+    println!("The seal from here on: chacha20-poly1305@openssh.com");
+    println!("  client to server  key C: first half seals the packet,");
+    println!("                    second half seals the 4-byte length");
+    println!("  server to client  key D, the same way");
+    println!(
+        "  next sequence numbers: {} out, {} in{}",
+        up.seq,
+        down.seq,
+        if opts.seq_from_zero {
+            " (Dhruv's way: counted again from 0)"
+        } else {
+            " (counted from each side's KEXINIT)"
+        }
+    );
+
+    // RFC 4253 10: the first thing a client asks for after the keys.
+    let mut w = Writer::new();
+    w.byte(msg::SERVICE_REQUEST).string(b"ssh-userauth");
+    let s = up.send(out, &w.finish(), rng).map_err(|e| e.to_string())?;
+    println!();
+    log.sealed(true, &s.plain, &s.wire, s.seq);
+    if opts.seq_from_zero {
+        let head: [u8; 4] = s.wire[..4].try_into().expect("4");
+        let box_seq = newkeys_seq + 1; // the packet after NEWKEYS
+        let len = up.length_as(box_seq, head).expect("sealing");
+        println!(
+            "   the box counts this packet as number {box_seq}; opened with \
+             {box_seq}, its first 4 bytes read as a length of {len}"
+        );
+    }
+
+    // Its answer, sealed with key D. Nothing more comes for a while, so
+    // conch does not wait for ever.
+    inp.get_ref()
+        .set_read_timeout(Some(Duration::from_secs(10)))
+        .map_err(|e| e.to_string())?;
+    let r = match down.read(inp) {
+        Ok(r) => r,
+        Err(PacketError::Closed { got }) => {
+            return Err(format!(
+                "the server closed the connection at +{} ms, after {got} \
+                 more bytes",
+                log.ms()
+            ));
+        }
+        Err(x) => return Err(x.to_string()),
+    };
+    log.sealed(false, &r.plain(), &r.wire, r.seq);
+    let mut rd = Reader::new(&r.packet.payload);
+    let t = rd.byte("message type").map_err(|e| e.to_string())?;
+    if t != msg::SERVICE_ACCEPT {
+        return Err(format!("expected SERVICE_ACCEPT, got {}", r.label()));
+    }
+    let name = rd.string("service name").map_err(|e| e.to_string())?;
+    println!(
+        "   opened: {}, service \"{}\"",
+        r.label(),
+        String::from_utf8_lossy(name)
+    );
+
+    // The box now waits to be told who is calling.
+    println!();
+    let waited = Instant::now();
+    inp.get_ref()
+        .set_read_timeout(Some(opts.wait))
+        .map_err(|e| e.to_string())?;
+    match down.read(inp) {
+        Ok(r) => println!("The server sent {}.", r.label()),
+        Err(PacketError::Io(x))
+            if matches!(
+                x.kind(),
+                std::io::ErrorKind::WouldBlock | std::io::ErrorKind::TimedOut
+            ) =>
+        {
+            println!(
+                "In {} ms the server sent nothing more: it waits to be told \
+                 who is calling.",
+                waited.elapsed().as_millis()
+            )
+        }
+        Err(x) => return Err(x.to_string()),
+    }
+
+    // RFC 4253 11.1: hang up politely, reason 11, "by application".
+    let mut w = Writer::new();
+    w.byte(msg::DISCONNECT).uint32(11);
+    w.string(b"conch has no name to give yet").string(b"");
+    let s = up.send(out, &w.finish(), rng).map_err(|e| e.to_string())?;
+    println!();
+    log.sealed(true, &s.plain, &s.wire, s.seq);
     println!();
     println!(
-        "conch hangs up at +{} ms: the box is the one Kavya checked, \
-         and nothing is sealed yet.",
+        "conch hangs up at +{} ms: the box knows its keys, not who called.",
         log.ms()
     );
     Ok(())
@@ -460,4 +657,25 @@ fn print_menus(k: &KexInit) {
         "  first_kex_packet_follows {}, reserved {}",
         k.first_kex_packet_follows as u8, k.reserved
     );
+}
+
+impl Received {
+    /// The packet as it was before the seal: length, padding_length,
+    /// payload, padding.
+    fn plain(&self) -> Vec<u8> {
+        let p = &self.packet;
+        let mut v = p.packet_length.to_be_bytes().to_vec();
+        v.push(p.padding_length);
+        v.extend_from_slice(&p.payload);
+        v.extend_from_slice(&p.padding);
+        v
+    }
+
+    fn wire_len(&self) -> usize {
+        self.packet.wire_len()
+    }
+
+    fn label(&self) -> String {
+        msg::label(self.packet.msg_type())
+    }
 }

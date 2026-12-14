@@ -1,0 +1,41 @@
+# cargo run -q --release -- tap 2236 2226 --capture capture.bin (and conch's client through it, README step 4)
+# macOS 27.2.1, Apple M4 Pro, rustc 1.100.1 (20ddd0171 2026-11-25), OpenSSH_10.5p1, LibreSSL 3.3.6, 2026-12-14
+tap: 127.0.0.1:2236 to 127.0.0.1:2226, one connection
+Nikhil saw: packet 1, +0 ms, K to L, 19 bytes, version line SSH-2.0-conch_0.5
+Nikhil saw: packet 2, +21 ms, L to K, 22 bytes, version line SSH-2.0-OpenSSH_10.5
+Nikhil saw: packet 3, +21 ms, L to K, 1040 bytes, type 20 (KEXINIT)
+Nikhil saw: packet 4, +22 ms, K to L, 168 bytes, type 20 (KEXINIT)
+Nikhil saw: packet 5, +22 ms, K to L, 48 bytes, type 30 (KEX_ECDH_INIT)
+Nikhil saw: packet 6, +24 ms, L to K, 192 bytes, type 31 (KEX_ECDH_REPLY)
+Nikhil saw: packet 7, +24 ms, L to K, 16 bytes, type 21 (NEWKEYS)
+Nikhil saw: packet 8, +25 ms, K to L, 16 bytes, type 21 (NEWKEYS)
+Nikhil saw: +25 ms, K to L, 44 sealed bytes in one read:
+    49 9f ff f7 18 e1 f8 13 cf 8e 10 47 40 17 78 7c
+    40 72 28 87 42 69 ca b0 ae 9a f0 6b 2e 93 a2 a3
+    ab ef ae e9 61 f3 33 af 97 1b 15 21
+Nikhil saw: +25 ms, L to K, 44 sealed bytes in one read:
+    d6 a5 84 fc de bf 6a 8d 58 08 8f 79 44 02 82 e4
+    4c b6 22 88 35 73 6b a0 ad 8f df 8d 66 27 da bc
+    62 74 86 3a a5 ef f3 2b d0 20 7d cc
+Nikhil saw: +3026 ms, K to L, 68 sealed bytes in one read:
+    02 04 84 fb 0d df 67 ae c6 ad 7e ce 57 f4 06 73
+    5f d7 de 90 c9 5b 26 a9 95 da 7e d5 e6 d3 52 44
+    9b de be 06 60 fd 6d 99 a2 df 7d c5 33 76 e1 36
+    a4 f5 6a f0 fc 3c 8a 26 7a 3e 61 cf 13 ee 0f 33
+    ... (4 more)
+
+The login table
+ row  time      dir     bytes  what
+   1  +0 ms    K to L     19  version line SSH-2.0-conch_0.5
+   2  +21 ms   L to K     22  version line SSH-2.0-OpenSSH_10.5
+   3  +21 ms   L to K   1040  type 20 (KEXINIT)
+   4  +22 ms   K to L    168  type 20 (KEXINIT)
+   5  +22 ms   K to L     48  type 30 (KEX_ECDH_INIT)
+   6  +24 ms   L to K    192  type 31 (KEX_ECDH_REPLY)
+   7  +24 ms   L to K     16  type 21 (NEWKEYS)
+   8  +25 ms   K to L     16  type 21 (NEWKEYS)
+   9  +25 ms   K to L    112  sealed (packet borders unseen)
+  10  +25 ms   L to K     44  sealed (packet borders unseen)
+K to L: rows add up to 363, the tap counted 363: match
+L to K: rows add up to 1314, the tap counted 1314: match
+--- run.sh: "ssh-userauth" in the 1677 bytes the tap kept: 0 times

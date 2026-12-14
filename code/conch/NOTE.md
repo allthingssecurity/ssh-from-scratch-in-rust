@@ -20,8 +20,11 @@ OpenSSH's `chacha20-poly1305@openssh.com` is not RFC 8439's AEAD: it uses
 the original ChaCha20 layout, a 64-bit nonce (the packet's sequence
 number) and a 64-bit block counter, two keys, and a sealed length
 (research/lab-probe.md §6.2). Chapter 5 builds that construction in its
-own module on top of `chacha20::rounds` and `CONSTANTS`, and leaves
-`chacha20.rs` unchanged.
+own module, `src/chachapoly.rs`, on top of `chacha20::block`,
+`chacha20::xor_keystream` and `poly1305::tag`: a 12-byte nonce of four
+zero bytes and then the 8-byte sequence number fills the same 16 words
+as the original layout for every counter below 2^32. `chacha20.rs` and
+`poly1305.rs` stay unchanged.
 
 Rules for writers: the three files are read only. `cargo fmt -p conch`
 leaves them unchanged (checked when they were copied, 2026-12-14); if a

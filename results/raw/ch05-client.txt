@@ -1,0 +1,167 @@
+# CONCH_SEED=20261214 cargo run -q --release -- client --log --known-hosts lab/sshd/known_hosts 127.0.0.1:2226
+# macOS 27.2.1, Apple M4 Pro, rustc 1.100.1 (20ddd0171 2026-11-25), OpenSSH_10.5p1, LibreSSL 3.3.6, 2026-12-14
+conch 0.5.0 client: 127.0.0.1:56836 to 127.0.0.1:2226 (random bytes from CONCH_SEED)
+-> version line SSH-2.0-conch_0.5, 19 bytes
+   Nikhil saw: 127.0.0.1:56836 to 127.0.0.1:2226, 19 bytes, version line SSH-2.0-conch_0.5, at +0 ms
+<- version line SSH-2.0-OpenSSH_10.5, 22 bytes
+   Nikhil saw: 127.0.0.1:2226 to 127.0.0.1:56836, 22 bytes, version line SSH-2.0-OpenSSH_10.5, at +32 ms
+<- type 20 (KEXINIT), 1040 bytes (length 1036, padding 9, payload 1026, MAC 0)
+   Nikhil saw: 127.0.0.1:2226 to 127.0.0.1:56836, 1040 bytes, type 20 (KEXINIT), at +32 ms
+
+The server's KEXINIT: 1040 bytes on the wire, payload 1026
+  cookie         79 c7 23 57 a7 7e ae 27 81 96 7a 47 ff f7 31 38
+  key exchange: 10 names
+    mlkem768x25519-sha256, sntrup761x25519-sha512,
+    sntrup761x25519-sha512@openssh.com, curve25519-sha256,
+    curve25519-sha256@libssh.org, ecdh-sha2-nistp256, ecdh-sha2-nistp384,
+    ecdh-sha2-nistp521, ext-info-s, kex-strict-s-v00@openssh.com
+  host key: 4 names
+    ssh-ed25519, rsa-sha2-512, rsa-sha2-256, ecdsa-sha2-nistp256
+  cipher, client to server: 6 names
+    chacha20-poly1305@openssh.com, aes128-gcm@openssh.com,
+    aes256-gcm@openssh.com, aes128-ctr, aes192-ctr, aes256-ctr
+  cipher, server to client: 6 names
+    chacha20-poly1305@openssh.com, aes128-gcm@openssh.com,
+    aes256-gcm@openssh.com, aes128-ctr, aes192-ctr, aes256-ctr
+  MAC, client to server: 10 names
+    umac-64-etm@openssh.com, umac-128-etm@openssh.com,
+    hmac-sha2-256-etm@openssh.com, hmac-sha2-512-etm@openssh.com,
+    hmac-sha1-etm@openssh.com, umac-64@openssh.com, umac-128@openssh.com,
+    hmac-sha2-256, hmac-sha2-512, hmac-sha1
+  MAC, server to client: 10 names
+    umac-64-etm@openssh.com, umac-128-etm@openssh.com,
+    hmac-sha2-256-etm@openssh.com, hmac-sha2-512-etm@openssh.com,
+    hmac-sha1-etm@openssh.com, umac-64@openssh.com, umac-128@openssh.com,
+    hmac-sha2-256, hmac-sha2-512, hmac-sha1
+  compression, client to server: 2 names
+    none, zlib@openssh.com
+  compression, server to client: 2 names
+    none, zlib@openssh.com
+  language, client to server: (empty)
+  language, server to client: (empty)
+  first_kex_packet_follows 0, reserved 0
+
+conch's KEXINIT: 168 bytes on the wire, payload 156
+  cookie         20 8a e8 4c 33 67 c6 75 2b 8d 21 06 6b 99 9b 94
+  key exchange: 1 name
+    curve25519-sha256
+  host key: 1 name
+    ssh-ed25519
+  cipher, client to server: 1 name
+    chacha20-poly1305@openssh.com
+  cipher, server to client: 1 name
+    chacha20-poly1305@openssh.com
+  MAC, client to server: (empty)
+  MAC, server to client: (empty)
+  compression, client to server: 1 name
+    none
+  compression, server to client: 1 name
+    none
+  language, client to server: (empty)
+  language, server to client: (empty)
+  first_kex_packet_follows 0, reserved 0
+
+-> type 20 (KEXINIT), 168 bytes (length 164, padding 7, payload 156, MAC 0)
+   Nikhil saw: 127.0.0.1:56836 to 127.0.0.1:2226, 168 bytes, type 20 (KEXINIT), at +33 ms
+
+Agreed (the first name on conch's list that the server has):
+  key exchange   curve25519-sha256
+  host key       ssh-ed25519
+  cipher         chacha20-poly1305@openssh.com, both ways
+  MAC            none chosen: the cipher checks its own packets
+  compression    none, both ways
+
+-> type 30 (KEX_ECDH_INIT), 48 bytes (length 44, padding 6, payload 37, MAC 0)
+   Nikhil saw: 127.0.0.1:56836 to 127.0.0.1:2226, 48 bytes, type 30 (KEX_ECDH_INIT), at +33 ms
+   Q_C, conch's public key    93 ef 13 53 fa ca 3a 8a 29 d3 40 9f b2 f2 2b 1a
+                              35 30 9b 12 15 f8 7c 53 4a d4 08 ec e7 ef c2 60
+<- type 31 (KEX_ECDH_REPLY), 192 bytes (length 188, padding 8, payload 179, MAC 0)
+   Nikhil saw: 127.0.0.1:2226 to 127.0.0.1:56836, 192 bytes, type 31 (KEX_ECDH_REPLY), at +35 ms
+
+The server's reply, payload 179 = 1 + (4 + 51) + (4 + 32) + (4 + 83)
+  K_S, host key   51 bytes: ssh-ed25519, then 32
+                  f3 af c6 8c dc 9a 5f b1 0e 16 95 d7 e7 69 ad 91
+                  a2 c5 fb 85 e3 f6 2d 5d 0b 67 22 51 fb e6 91 2d
+  Q_S, public key 32 bytes
+                  40 04 35 32 75 b1 b4 f9 91 92 1d 71 d9 a0 26 c6
+                  8f 2b 36 d5 e6 cf d5 61 92 21 df 34 59 11 f0 6c
+  signature       83 bytes: ssh-ed25519, then 64
+                  98 1b bc 0e 2f ab 5f 02 e0 33 92 f7 ea 8d e9 ca
+                  98 80 58 6c c2 c0 36 f7 3c e2 8f 8d 5d 34 4b 2f
+                  f8 0e 67 b2 b3 48 8f 04 1f 8e e9 ce 81 f2 c3 36
+                  98 c3 25 92 8c a9 de 95 f6 1c 8c 2c c1 e0 dc 0b
+  (checked below, once H is known)
+
+The shared secret, worked out on Kavya's side alone:
+  X25519(private key, Q_S)  32 bytes, first byte ad
+  K as an mpint (RFC 8731): 37 bytes on its way into H
+
+The exchange hash H: SHA-256 of 1399 bytes (4 + 17) + (4 + 20) + (4 + 156) + (4 + 1026) + (4 + 51) + (4 + 32) + (4 + 32) + 37
+  H           fd 48 40 b3 cc 35 dc f8 24 d8 00 7c 41 24 cb 3e
+              48 c7 71 0c f5 16 02 a4 fd 57 5d 3f 35 a2 9a d1
+  session id  = H, kept for the whole connection
+
+The server's signature over H (RFC 8709, RFC 8032 5.1.7):
+  host key   ssh-ed25519 SHA256:zqdt18xWsrc9Ix9ZOTOR65S5Uax5o6LDv4gyBxgECQk
+  signature  good: [S]B = R + [k]A for this key and this H
+
+known_hosts lab/sshd/known_hosts, for [127.0.0.1]:2226:
+  line 1 (name in clear) has this key: the voice Kavya checked
+
+The six keys (RFC 4253 7.2), 64 bytes each:
+  A  IV, client to server          fb 69 b3 84 c1 7d ff 12 ...
+  B  IV, server to client          cc ce 1c 63 74 fb c9 06 ...
+  C  cipher key, client to server  8c 9c fe 13 ba d5 69 7b ...
+  D  cipher key, server to client  6b fb fb 6e d9 67 0e de ...
+  E  MAC key, client to server     45 d6 66 f4 74 86 9e 0a ...
+  F  MAC key, server to client     3b 1e 72 b1 92 93 f2 9e ...
+
+NEWKEYS: after this packet, each side seals with the new keys
+-> type 21 (NEWKEYS), 16 bytes (length 12, padding 10, payload 1, MAC 0), sequence number 2
+   Nikhil saw: 127.0.0.1:56836 to 127.0.0.1:2226, 16 bytes, type 21 (NEWKEYS), at +35 ms
+<- type 21 (NEWKEYS), 16 bytes (length 12, padding 10, payload 1, MAC 0), sequence number 2
+   Nikhil saw: 127.0.0.1:2226 to 127.0.0.1:56836, 16 bytes, type 21 (NEWKEYS), at +35 ms
+
+The seal from here on: chacha20-poly1305@openssh.com
+  client to server  key C: first half seals the packet,
+                    second half seals the 4-byte length
+  server to client  key D, the same way
+  next sequence numbers: 3 out, 3 in (counted from each side's KEXINIT)
+
+-> type 5 (SERVICE_REQUEST), sequence number 3
+   before the seal  28 bytes: length 24, padding 6, payload 17
+                    00 00 00 18 06 05 00 00 00 0c 73 73 68 2d 75 73
+                    65 72 61 75 74 68 89 e5 ea e1 3e db
+   on the wire      44 bytes: 28 sealed + 16 of tag
+                    eb 46 6e 42 68 ae 1e 6e 09 d7 86 12 3b 1e b3 5f
+                    5b 5f b3 9e eb a0 c8 19 47 0a c0 ee 23 79 79 f2
+                    2a 51 99 71 72 9a cd 19 00 ee c5 82
+   Nikhil saw: 127.0.0.1:56836 to 127.0.0.1:2226, 44 bytes, sealed, at +36 ms
+<- type 6 (SERVICE_ACCEPT), sequence number 3
+   before the seal  28 bytes: length 24, padding 6, payload 17
+                    00 00 00 18 06 06 00 00 00 0c 73 73 68 2d 75 73
+                    65 72 61 75 74 68 c8 c9 81 6b 27 5b
+   on the wire      44 bytes: 28 sealed + 16 of tag; tag good, opened
+                    c3 2d 5c 0a de 80 73 dc 69 79 79 73 61 f6 59 68
+                    2e a3 a2 a9 f0 26 30 8a f2 15 57 64 6e 14 36 1d
+                    cd 98 56 bf 88 d8 30 8b fc 64 fa 73
+   Nikhil saw: 127.0.0.1:2226 to 127.0.0.1:56836, 44 bytes, sealed, at +36 ms
+   opened: type 6 (SERVICE_ACCEPT), service "ssh-userauth"
+
+In 3000 ms the server sent nothing more: it waits to be told who is calling.
+
+-> type 1 (DISCONNECT), sequence number 4
+   before the seal  52 bytes: length 48, padding 5, payload 42
+                    00 00 00 30 05 01 00 00 00 0b 00 00 00 1d 63 6f
+                    6e 63 68 20 68 61 73 20 6e 6f 20 6e 61 6d 65 20
+                    74 6f 20 67 69 76 65 20 79 65 74 00 00 00 00 95
+                    77 d3 c5 b1
+   on the wire      68 bytes: 52 sealed + 16 of tag
+                    c9 af 73 0e 0b f5 56 5e 0c 68 1b e7 48 b9 a2 48
+                    49 10 3e 11 47 b0 93 28 2e 38 31 0f 12 fb 91 2d
+                    45 49 0f 0d ff 76 23 9f 4f ef 11 f8 7d dd f0 13
+                    51 bb df df 5f 80 53 a4 8f a3 a0 56 48 0b f5 58
+                    c8 fd cf ab
+   Nikhil saw: 127.0.0.1:56836 to 127.0.0.1:2226, 68 bytes, sealed, at +3036 ms
+
+conch hangs up at +3036 ms: the box knows its keys, not who called.
