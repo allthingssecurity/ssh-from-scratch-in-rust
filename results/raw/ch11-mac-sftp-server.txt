@@ -1,0 +1,33 @@
+# the logs of that run: conch-server's (grep subsystem, Starting) and conch sftp-server's (lab/out/ch11/sftp-server.log)
+# macOS 27.2.1, Apple M4 Pro, rustc 1.100.1 (20ddd0171 2026-11-25), OpenSSH_10.5p1, LibreSSL 3.3.6, 2026-12-14
+<- type 98 (CHANNEL_REQUEST): the box's channel 0, "subsystem", want reply yes, "sftp"
+Starting session: subsystem sftp (conch sftp-server, one folder) for <you>
+# cat lab/out/ch11/sftp-server.log
+conch sftp-server 0.11.0: one folder, shown to the client as /
+<- INIT, version 3 (9 bytes)
+-> VERSION, version 3 (9 bytes)
+<- id 1 REALPATH "." (14 bytes)
+-> id 1 NAME 1 name(s): "/" (27 bytes)
+<- id 2 OPENDIR "/" (14 bytes)
+-> id 2 HANDLE of 4 bytes (17 bytes)
+<- id 3 READDIR handle of 4 bytes (17 bytes)
+-> id 3 NAME 1 name(s): "ledger-2026-12-14.csv" (156 bytes)
+<- id 4 READDIR handle of 4 bytes (17 bytes)
+-> id 4 STATUS 1 (EOF) "End of folder" (36 bytes)
+<- id 5 CLOSE handle of 4 bytes (17 bytes)
+-> id 5 STATUS 0 (OK) "Success" (30 bytes)
+<- id 6 LSTAT "/ledger-2026-12-14.csv" (35 bytes)
+-> id 6 ATTRS flags 0000000f: size 1832, uid 501, gid 20, mode 100600 (-rw-------), mtime 2026-12-14 00:40 UTC (41 bytes)
+<- id 7 STAT "/ledger-2026-12-14.csv" (35 bytes)
+-> id 7 ATTRS flags 0000000f: size 1832, uid 501, gid 20, mode 100600 (-rw-------), mtime 2026-12-14 00:40 UTC (41 bytes)
+<- id 8 OPEN "/ledger-2026-12-14.csv" READ (43 bytes)
+-> id 8 HANDLE of 4 bytes (17 bytes)
+<- id 9 READ handle of 4 bytes, at 0, 32768 bytes (29 bytes)
+-> id 9 DATA 1832 bytes (1845 bytes)
+<- id 10 READ handle of 4 bytes, at 1832, 30936 bytes (29 bytes)
+-> id 10 STATUS 1 (EOF) "End of file" (34 bytes)
+<- id 11 CLOSE handle of 4 bytes (17 bytes)
+-> id 11 STATUS 0 (OK) "Success" (30 bytes)
+<- id 12 LSTAT "/../../etc/passwd" (30 bytes)
+-> id 12 STATUS 3 (PERMISSION_DENIED) "/../../etc/passwd: outside the served folder" (67 bytes)
+the client closed the channel

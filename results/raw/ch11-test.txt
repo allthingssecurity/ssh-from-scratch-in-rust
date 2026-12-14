@@ -1,0 +1,11 @@
+# cargo test -q --release -p conch -- --test-threads 1 sftp
+# macOS 27.2.1, Apple M4 Pro, rustc 1.100.1 (20ddd0171 2026-11-25), OpenSSH_10.5p1, LibreSSL 3.3.6, 2026-12-14
+running 7 tests
+test sftp::tests::sftp_attrs_round_trip ... ok
+test sftp::tests::sftp_init_and_sizes ... ok
+test sftp::tests::sftp_open_by_hand ... ok
+test sftp::tests::sftp_refuses_bad_input ... ok
+test sftp_server::tests::sftp_server_answers ... ok
+test sftp_server::tests::sftp_server_clean_names ... ok
+test sftp_server::tests::sftp_server_jail ... ok
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 120 filtered out; finished in 0.01s

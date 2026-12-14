@@ -159,3 +159,18 @@ pub mod socks;
 
 /// Chapter 10: Kavya's side of -L, -R, -D and the jump host.
 pub mod tunnel;
+
+/// Chapter 11: SFTP version 3 (draft-ietf-secsh-filexfer-02): its
+/// packets, file attributes and status codes.
+pub mod sftp;
+
+/// Chapter 11: `conch sftp`, Kavya's side: requests with ids, many in
+/// flight.
+pub mod sftp_client;
+
+/// Chapter 11: `conch sftp-server`, the box's side, confined to one
+/// folder.
+pub mod sftp_server;
+
+/// Chapter 11: `conch lag`, a relay that adds a fixed delay each way.
+pub mod lag;

@@ -55,6 +55,11 @@ pub struct Options {
     pub k_as: KAs,
     /// Stop after this many connections (for the book's scripted runs).
     pub calls: Option<usize>,
+    /// Chapter 11: the folder the "sftp" subsystem serves (none: the
+    /// box says no to it).
+    pub sftp: Option<String>,
+    /// Chapter 11: where `conch sftp-server` writes its packet log.
+    pub sftp_log: Option<String>,
 }
 
 /// What every connection shares.
@@ -1137,6 +1142,43 @@ fn request(
                 None => Ok(false),
             }
         }
+        "subsystem" => {
+            let what = String::from_utf8_lossy(
+                r.string("subsystem name").map_err(bad)?,
+            )
+            .into_owned();
+            got(&format!("{head}, \"{what}\""));
+            // Chapter 11: one subsystem, "sftp", served by conch's own
+            // sftp-server, a program of its own on three pipes.
+            let Some(root) = b.opts.sftp.as_deref() else {
+                return Ok(false);
+            };
+            if c.started || what != "sftp" {
+                return Ok(false);
+            }
+            let me = std::env::current_exe().map_err(|e| e.to_string())?;
+            let mut cmd = Command::new(me);
+            cmd.args(["sftp-server", "--root", root]);
+            if let Some(l) = &b.opts.sftp_log {
+                cmd.args(["--log", l]);
+            }
+            cmd.env_clear().current_dir(root);
+            match piped(c, tx, cmd) {
+                Ok(()) => {
+                    eprintln!(
+                        "Starting session: subsystem sftp (conch sftp-server, \
+                         one folder) for {}",
+                        b.account.name
+                    );
+                    c.started = true;
+                    Ok(true)
+                }
+                Err(e) => {
+                    eprintln!("conch-server: could not start it: {e}");
+                    Ok(false)
+                }
+            }
+        }
         "exec" | "shell" => {
             let command = if name == "exec" {
                 Some(
@@ -1254,6 +1296,18 @@ fn start(
         .env_clear()
         .envs(env)
         .current_dir(&a.home);
+    piped(c, tx, cmd)?;
+    Ok(format!("command \"{}\"", command.unwrap_or("")))
+}
+
+/// A program on three pipes, its output and errors to the channel
+/// (chapter 7's road; chapter 11's sftp-server takes it too).
+fn piped(
+    c: &mut Chan,
+    tx: &mpsc::Sender<Event>,
+    mut cmd: Command,
+) -> Result<(), String> {
+    let chan = c.ours;
     cmd.stdin(Stdio::piped())
         .stdout(Stdio::piped())
         .stderr(Stdio::piped());
@@ -1288,7 +1342,7 @@ fn start(
     });
     c.input = Some(input);
     c.streams = 2;
-    Ok(format!("command \"{}\"", command.unwrap_or("")))
+    Ok(())
 }
 
 /// A thread that reads one of the program's outputs into events.

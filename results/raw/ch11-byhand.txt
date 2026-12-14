@@ -1,0 +1,77 @@
+# python3 code/ch11-sftp/byhand.py --answers (Python 3.15.2)
+# macOS 27.2.1, Apple M4 Pro, rustc 1.100.1 (20ddd0171 2026-11-25), OpenSSH_10.5p1, LibreSSL 3.3.6, 2026-12-14
+§11.0 the ledger: 1,832 bytes; the first 1,024 end in "23,Champalal M"
+§11.0 slips 1 to 22 whole: ₹9,143.64; slips 23 to 41 (19 farmers): ₹7,429.68; together ₹16,573.32
+§11.2 "subsystem" request: 1 + 4 + (4 + 9) + 1 + (4 + 4) = 27 bytes of payload
+§11.2 the subsystem request sealed: 1 + 27 = 28, padding 4, packet_length 32; 4 + 32 + 16 = 52 bytes on the wire
+§11.2 INIT: 4 + 1 + 4 = 9 bytes: 00 00 00 05 01 00 00 00 03
+§11.2 INIT in CHANNEL_DATA: 1 + 4 + (4 + 9) = 18 bytes of payload
+§11.2 INIT sealed: 1 + 18 = 19, padding 5, packet_length 24; 4 + 24 + 16 = 44 bytes on the wire
+§11.2 VERSION from conch's server: 9 bytes, 00 00 00 05 02 00 00 00 03
+§11.3 "/ledger-2026-12-14.csv" is 22 characters
+§11.3 OPEN: 4 + 1 + 4 + (4 + 22) + 4 + 4 = 43 bytes
+§11.3 OPEN, length field: 39 = 00 00 00 27
+§11.3 OPEN bytes: 00 00 00 27 03 00 00 00 08 00 00 00 16 2f 6c 65 64 67 65 72 2d 32 30 32 36 2d 31 32 2d 31 34 2e 63 73 76 00 00 00 01 00 00 00 00
+§11.3 OPEN (figure 11.1) in CHANNEL_DATA: 1 + 4 + (4 + 43) = 52 bytes of payload
+§11.3 OPEN (figure 11.1) sealed: 1 + 52 = 53, padding 11, packet_length 64; 4 + 64 + 16 = 84 bytes on the wire
+§11.3 HANDLE: 4 + 1 + 4 + (4 + 4) = 17 bytes
+§11.3 FSTAT: 4 + 1 + 4 + (4 + 4) = 17 bytes
+§11.3 ATTRS flags: 1 + 2 + 4 + 8 = 15 = 0x0000000f
+§11.3 ATTRS: 4 + 1 + 4 + (4 + 8 + 4 + 4 + 4 + 4 + 4) = 41 bytes
+§11.3 size 1,832 as a uint64: 00 00 00 00 00 00 07 28
+§11.3 07 28: hex 28 = 2 × 16 + 8 = 40; 7 × 256 + 40 = 1,832
+§11.3 mode 100644 (octal) = 33188 = 0x000081a4; the last three digits 6, 4, 4 = rw-, r--, r--
+§11.3 mode 100600 (octal) = 33152 = 0x00008180: rw-, ---, ---
+§11.3 READ: 4 + 1 + 4 + (4 + 4) + 8 + 4 = 29 bytes
+§11.3 DATA: 4 + 1 + 4 + (4 + 1,832) = 1,845 bytes
+§11.3 DATA in CHANNEL_DATA: 1 + 4 + (4 + 1845) = 1854 bytes of payload
+§11.3 DATA sealed: 1 + 1854 = 1855, padding 9, packet_length 1864; 4 + 1864 + 16 = 1884 bytes on the wire
+§11.3 CLOSE: 17 bytes
+§11.3 STATUS OK from OpenSSH: 4 + 1 + 4 + 4 + (4 + 7) + (4 + 0) = 28 bytes
+§11.3 STATUS OK from conch: ... + (4 + 2) = 30 bytes
+§11.3 READ: 29 bytes of SFTP, 68 on the wire, 39 more
+§11.3 DATA: 1,845 bytes of SFTP, 1,884 on the wire, 39 more
+§11.3 on the wire, an SFTP packet gains 9 (CHANNEL_DATA) + 1 + padding (4 to 11) + 4 + 16 = 34 to 41 bytes
+§11.3 the ledger's DATA on the wire: 1,884 - 1,832 = 52 bytes more than the ledger
+§11.3 INIT in CHANNEL_DATA: 1 + 4 + (4 + 9) = 18 bytes of payload
+§11.3 INIT sealed: 1 + 18 = 19, padding 5, packet_length 24; 4 + 24 + 16 = 44 bytes on the wire
+§11.3 FSTAT in CHANNEL_DATA: 1 + 4 + (4 + 17) = 26 bytes of payload
+§11.3 FSTAT sealed: 1 + 26 = 27, padding 5, packet_length 32; 4 + 32 + 16 = 52 bytes on the wire
+§11.3 READ in CHANNEL_DATA: 1 + 4 + (4 + 29) = 38 bytes of payload
+§11.3 READ sealed: 1 + 38 = 39, padding 9, packet_length 48; 4 + 48 + 16 = 68 bytes on the wire
+§11.3 CLOSE in CHANNEL_DATA: 1 + 4 + (4 + 17) = 26 bytes of payload
+§11.3 CLOSE sealed: 1 + 26 = 27, padding 5, packet_length 32; 4 + 32 + 16 = 52 bytes on the wire
+§11.3 HANDLE in CHANNEL_DATA: 1 + 4 + (4 + 17) = 26 bytes of payload
+§11.3 HANDLE sealed: 1 + 26 = 27, padding 5, packet_length 32; 4 + 32 + 16 = 52 bytes on the wire
+§11.3 ATTRS in CHANNEL_DATA: 1 + 4 + (4 + 41) = 50 bytes of payload
+§11.3 ATTRS sealed: 1 + 50 = 51, padding 5, packet_length 56; 4 + 56 + 16 = 76 bytes on the wire
+§11.3 STATUS (OpenSSH) in CHANNEL_DATA: 1 + 4 + (4 + 28) = 37 bytes of payload
+§11.3 STATUS (OpenSSH) sealed: 1 + 37 = 38, padding 10, packet_length 48; 4 + 48 + 16 = 68 bytes on the wire
+§11.4 64 MiB = 64 × 1,048,576 = 67,108,864 bytes; / 32,768 = 2,048 READ requests
+§11.4 64 in flight × 32,768 = 2,097,152 bytes = the 2,097,152-byte window
+§11.4 one full DATA: 4 + 1 + 4 + (4 + 32,768) = 32,781 bytes, more than one 32,768-byte channel packet: 32,768 + 13
+§11.4 one line of year.csv: 51 bytes; 67,108,864 / 51 = 1,315,860 lines and 4 bytes
+§11.5 6:10 a.m. in Indore - 5 h 30 min = 0:40 UTC
+§11.5 the rest of the Mac's first READ: 32,768 - 1,832 = 30,936 bytes
+§11.5 the rates file: 62 bytes; its WRITE: 4 + 1 + 4 + (4 + 4) + 8 + (4 + 62) = 91 bytes
+§11.6 put: 67,108,864 / 32,768 = 2,048 WRITE requests
+§11.7 loopback, 64 MiB in 205 ms (login included): 64 / 0.205 = 312 MiB/s
+§11.7 loopback, 1 to 16 in flight: conch 213 / 433 = 0.49 (about half); OpenSSH 337 / 556 = 0.61 (about two fifths less)
+§11.7 conch lag: 20 ms there + 20 ms back = 40 ms more for every round trip
+§11.7 4 MiB = 4,194,304 bytes; / 32,768 = 128 requests
+§11.7 1 in flight: 128 / 1 = 128 round trips × 40 ms = 5.12 s at least
+§11.7 16 in flight: 128 / 16 = 8 round trips × 40 ms = 0.32 s at least
+§11.7 64 in flight: 128 / 64 = 2 round trips × 40 ms = 0.08 s at least
+§11.7 a 40 ms round trip: 1 / 0.040 = 25 round trips a second
+§11.7 one in flight: 25 × 32,768 = 819,200 bytes a second = 0.78 MiB/s
+§11.7 the ledger year at that pace: 2,048 × 0.040 = 81.92 s
+§11.7 a full window per round trip: 25 × 2,097,152 = 52,428,800 bytes a second = 50 MiB/s at most
+§11.7 measured (results/raw/ch11-lag.txt): conch's own count at 1 in flight, 7,411 ms / 128 requests = 57.9 ms a request
+§11.7 measured medians, conch: 8,066 ms at 1 in flight / 850 ms at 64 = 9.5 times
+§11.7 measured medians, OpenSSH: 8,409 ms / 1,453 ms = 5.8 times
+§11.8 67,108,864 / 2 = 33,554,432: the cut is half the file
+§11.8 stopped at 33,554,432 = 1,024 × 32,768; resume moves 33,554,432 bytes; cat moves 67,108,864 again
+-- answers --
+§11.10 1. 21 characters; 4 + 1 + 4 + (4 + 21) + 4 + (4 + 4) = 46 bytes; pflags 2 + 8 + 16 = 26 = 0x1a
+§11.10 2. flags 0x05 = 1 + 4: size and permissions; 4 + 8 + 4 = 16 bytes
+§11.10 3. 2,048 / 64 = 32 round trips × 0.12 s = 3.84 s; one at a time: 2,048 × 0.12 = 245.76 s

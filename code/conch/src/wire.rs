@@ -60,6 +60,13 @@ impl Writer {
         self
     }
 
+    /// RFC 4251 5: eight bytes, most significant first (chapter 11:
+    /// SFTP's file sizes and offsets).
+    pub fn uint64(&mut self, n: u64) -> &mut Self {
+        self.buf.extend_from_slice(&n.to_be_bytes());
+        self
+    }
+
     /// RFC 4251 5: the length as a uint32, then the bytes. No NUL at
     /// the end: the length already says where the string stops.
     pub fn string(&mut self, s: &[u8]) -> &mut Self {
@@ -165,6 +172,11 @@ impl<'a> Reader<'a> {
     pub fn uint32(&mut self, field: &str) -> Result<u32, WireError> {
         let b = self.take(4, field)?;
         Ok(u32::from_be_bytes([b[0], b[1], b[2], b[3]]))
+    }
+
+    pub fn uint64(&mut self, field: &str) -> Result<u64, WireError> {
+        let b = self.take(8, field)?;
+        Ok(u64::from_be_bytes(b.try_into().expect("8 bytes")))
     }
 
     pub fn string(&mut self, field: &str) -> Result<&'a [u8], WireError> {

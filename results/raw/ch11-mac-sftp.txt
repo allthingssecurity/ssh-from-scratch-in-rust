@@ -1,0 +1,15 @@
+# sftp -b lab/out/ch11/batch -F lab/sshd/ssh_config -o UserKnownHostsFile=lab/out/ch11/known_hosts -P ... lab
+# macOS 27.2.1, Apple M4 Pro, rustc 1.100.1 (20ddd0171 2026-11-25), OpenSSH_10.5p1, LibreSSL 3.3.6, 2026-12-14
+# cat lab/out/ch11/batch
+ls -l
+get ledger-2026-12-14.csv lab/out/ch11/head-office/mac.csv
+get ../../etc/passwd lab/out/ch11/passwd
+bye
+# the run
+sftp> ls -l
+-rw------- 1 501      20               1832 2026-12-14 00:40 ledger-2026-12-14.csv
+sftp> get ledger-2026-12-14.csv lab/out/ch11/head-office/mac.csv
+sftp> get ../../etc/passwd lab/out/ch11/passwd
+File "/../../etc/passwd" not found.
+# ls lab/out/ch11/passwd
+ls: lab/out/ch11/passwd: No such file or directory

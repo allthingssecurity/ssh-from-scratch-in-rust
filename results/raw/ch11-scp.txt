@@ -1,0 +1,13 @@
+# scp -v -F lab/sshd/ssh_config -o UserKnownHostsFile=lab/out/ch11/known_hosts -P ... lab/out/ch11/rates-2026-12-15.csv lab:rates-2026-12-15.csv 2>scp-v.txt; grep -E 'Sending subsystem|Exit status' scp-v.txt
+# macOS 27.2.1, Apple M4 Pro, rustc 1.100.1 (20ddd0171 2026-11-25), OpenSSH_10.5p1, LibreSSL 3.3.6, 2026-12-14
+debug1: Sending subsystem: sftp
+debug1: Exit status 0
+# scp -O -v ... lab/out/ch11/rates-2026-12-15.csv lab:$PWD/lab/out/ch11/legacy.csv 2>scp-O.txt; grep -E 'Sending command|Exit status' scp-O.txt
+debug1: Sending command: scp -v -t <code folder>/lab/out/ch11/legacy.csv
+debug1: Exit status 0
+# ls lab/out/ch11/sanwer lab/out/ch11/legacy.csv
+lab/out/ch11/legacy.csv
+
+lab/out/ch11/sanwer:
+ledger-2026-12-14.csv
+rates-2026-12-15.csv

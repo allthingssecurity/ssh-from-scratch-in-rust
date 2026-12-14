@@ -1,0 +1,21 @@
+# the log of those two connections: conch-server's (grep CHANNEL_REQUEST, Starting) and conch sftp-server's
+# macOS 27.2.1, Apple M4 Pro, rustc 1.100.1 (20ddd0171 2026-11-25), OpenSSH_10.5p1, LibreSSL 3.3.6, 2026-12-14
+<- type 98 (CHANNEL_REQUEST): the box's channel 0, "subsystem", want reply yes, "sftp"
+Starting session: subsystem sftp (conch sftp-server, one folder) for <you>
+<- type 98 (CHANNEL_REQUEST): the box's channel 0, "exec", want reply yes, "scp -v -t <code folder>/lab/out/ch11/legacy.csv"
+Starting session: command "scp -v -t <code folder>/lab/out/ch11/legacy.csv" for <you>
+# cat lab/out/ch11/sftp-server.log
+conch sftp-server 0.11.0: one folder, shown to the client as /
+<- INIT, version 3 (9 bytes)
+-> VERSION, version 3 (9 bytes)
+<- id 1 STAT "rates-2026-12-15.csv" (33 bytes)
+-> id 1 STATUS 2 (NO_SUCH_FILE) "No such file" (35 bytes)
+<- id 2 OPEN "rates-2026-12-15.csv" WRITE|CREAT, mode 644 (45 bytes)
+-> id 2 HANDLE of 4 bytes (17 bytes)
+<- id 4 WRITE handle of 4 bytes, at 0, 62 bytes (91 bytes)
+-> id 4 STATUS 0 (OK) "Success" (30 bytes)
+<- id 3 FSETSTAT handle of 4 bytes, flags 00000001: size 62 (29 bytes)
+-> id 3 STATUS 0 (OK) "Success" (30 bytes)
+<- id 4 CLOSE handle of 4 bytes (17 bytes)
+-> id 4 STATUS 0 (OK) "Success" (30 bytes)
+the client closed the channel

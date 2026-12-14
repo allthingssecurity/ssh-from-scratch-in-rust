@@ -1,0 +1,10 @@
+# 64 MiB from the lab sshd (OpenSSH's sftp-server), 5 runs each, whole command timed; conch: sftp --requests N --known-hosts lab/sshd/known_hosts -i lab/sshd/kavya_ed25519 -p 2222 127.0.0.1 get $PWD/lab/out/ch11/year.csv lab/out/ch11/year.down; OpenSSH: sftp -q -B 32768 -R N -b lab/out/ch11/speed.batch -F lab/sshd/ssh_config lab
+# macOS 27.2.1, Apple M4 Pro, rustc 1.100.1 (20ddd0171 2026-11-25), OpenSSH_10.5p1, LibreSSL 3.3.6, 2026-12-14
+conch, 1 in flight: median 433 ms (runs, sorted: 429 432 433 436 451 )
+openssh, 1 in flight: median 556 ms (runs, sorted: 551 554 556 565 566 )
+conch, 16 in flight: median 213 ms (runs, sorted: 201 212 213 220 236 )
+openssh, 16 in flight: median 337 ms (runs, sorted: 335 337 337 343 351 )
+conch, 64 in flight: median 205 ms (runs, sorted: 204 204 205 207 208 )
+openssh, 64 in flight: median 356 ms (runs, sorted: 355 356 356 361 369 )
+# OpenSSH's default, no -B (it asks the box's limits@openssh.com and reads 261120 bytes at a time):
+openssh, default (-R 64): median 336 ms (runs, sorted: 327 334 336 337 342 )

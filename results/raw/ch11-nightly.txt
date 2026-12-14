@@ -1,0 +1,24 @@
+# the nightly copy: four runs of cargo run -q --release -- sftp --known-hosts lab/out/ch11/known_hosts -i lab/sshd/kavya_ed25519 -p 2223 127.0.0.1 ...
+# macOS 27.2.1, Apple M4 Pro, rustc 1.100.1 (20ddd0171 2026-11-25), OpenSSH_10.5p1, LibreSSL 3.3.6, 2026-12-14
+# ... get ledger-2026-12-14.csv lab/out/ch11/head-office/ledger-2026-12-14.csv
+got ledger-2026-12-14.csv: 1832 bytes in 1 READ request of up to 32768 bytes, at most 1 in flight (--requests 64), ... ms, ... MiB/s
+on the wire after the login: 8 packets, 432 bytes from Kavya; 8 packets, 2240 bytes from the box
+# head office's copy: its mode (octal), size, and modification time in Indore
+mode 600, 1832 bytes, modified 2026-12-14 06:10, lab/out/ch11/head-office/ledger-2026-12-14.csv
+# ... put lab/out/ch11/head-office/ledger-2026-12-14.csv ledger-2026-12-14.checked.csv
+put ledger-2026-12-14.checked.csv: 1832 bytes in 1 WRITE request of up to 32768 bytes, at most 1 in flight (--requests 64), ... ms, ... MiB/s
+on the wire after the login: 8 packets, 2296 bytes from Kavya; 8 packets, 416 bytes from the box
+# ... put lab/out/ch11/year.csv year.csv
+put year.csv: 67108864 bytes in 2048 WRITE requests of up to 32768 bytes, at most 64 in flight (--requests 64), ... ms, ... MiB/s
+on the wire after the login: 4103 packets, 67322228 bytes from Kavya; 1953 packets, 135940 bytes from the box
+# ... get year.csv lab/out/ch11/head-office/year.csv
+got year.csv: 67108864 bytes in 2048 READ requests of up to 32768 bytes, at most 64 in flight (--requests 64), ... ms, ... MiB/s
+on the wire after the login: 2119 packets, 141924 bytes from Kavya; 2691 packets, 67233548 bytes from the box
+# shasum -a 256 lab/out/ch11/head-office/* lab/out/ch11/sanwer/*
+ffa46e476c73cdd1852790a2187ffd07eea9cd6b6f16d857beb3d4391c75d564  lab/out/ch11/head-office/ledger-2026-12-14.csv
+efec60ab09d7f9527fa341a86cf4ab706cd7fea123ab900d0f768192a7b2226b  lab/out/ch11/head-office/year.csv
+ffa46e476c73cdd1852790a2187ffd07eea9cd6b6f16d857beb3d4391c75d564  lab/out/ch11/sanwer/ledger-2026-12-14.checked.csv
+ffa46e476c73cdd1852790a2187ffd07eea9cd6b6f16d857beb3d4391c75d564  lab/out/ch11/sanwer/ledger-2026-12-14.csv
+efec60ab09d7f9527fa341a86cf4ab706cd7fea123ab900d0f768192a7b2226b  lab/out/ch11/sanwer/year.csv
+# shasum -a 256 ch01-what-nikhil-sees/sanwer/ledger-2026-12-14.csv
+ffa46e476c73cdd1852790a2187ffd07eea9cd6b6f16d857beb3d4391c75d564  ch01-what-nikhil-sees/sanwer/ledger-2026-12-14.csv

@@ -1,0 +1,72 @@
+# cargo run -q --release -- sftp --trace --log --known-hosts lab/sshd/known_hosts -i lab/sshd/kavya_ed25519 -p 2222 127.0.0.1 get $PWD/ch01-what-nikhil-sees/sanwer/ledger-2026-12-14.csv lab/out/ch11/head-office/ledger-2026-12-14.csv
+# macOS 27.2.1, Apple M4 Pro, rustc 1.100.1 (20ddd0171 2026-11-25), OpenSSH_10.5p1, LibreSSL 3.3.6, 2026-12-14
+conch 0.11.0 exec: 127.0.0.1:... to 127.0.0.1:... (random bytes from CONCH_SEED)
+The login (chapters 1 to 6), one line a packet:
+  ->       20 bytes  version line
+  <-       22 bytes  version line
+  <- #0  1040 bytes  type 20 (KEXINIT)
+  -> #0   176 bytes  type 20 (KEXINIT)
+  -> #1    48 bytes  type 30 (KEX_ECDH_INIT)
+  <- #1   192 bytes  type 31 (KEX_ECDH_REPLY)
+  -> #2    16 bytes  type 21 (NEWKEYS)
+  <- #2    16 bytes  type 21 (NEWKEYS)
+  -> #3    44 bytes  type 5 (SERVICE_REQUEST)
+  <- #3   348 bytes  type 7 (EXT_INFO)
+  <- #4    44 bytes  type 6 (SERVICE_ACCEPT)
+  -> #4   228 bytes  type 50 (USERAUTH_REQUEST)
+  <- #5    28 bytes  type 52 (USERAUTH_SUCCESS)
+Logged in as "<you>" at +34 ms.
+-> type 90 (CHANNEL_OPEN): "session"
+   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 52 bytes, sealed, packet 5, at +34 ms
+<- type 80 (GLOBAL_REQUEST)
+   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 628 bytes, sealed, packet 6, at +37 ms
+<- type 4 (DEBUG)
+   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 180 bytes, sealed, packet 7, at +37 ms
+<- type 91 (CHANNEL_OPEN_CONFIRMATION)
+   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 44 bytes, sealed, packet 8, at +37 ms
+-> type 98 (CHANNEL_REQUEST): the box's channel 0, "subsystem", want reply yes, "sftp"
+   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 52 bytes, sealed, packet 6, at +37 ms
+<- type 93 (CHANNEL_WINDOW_ADJUST): add 2097152
+   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 36 bytes, sealed, packet 9, at +37 ms
+<- type 99 (CHANNEL_SUCCESS)
+   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 36 bytes, sealed, packet 10, at +37 ms
+-> INIT, version 3 (9 bytes)
+-> type 94 (CHANNEL_DATA): the box's channel 0, 9 bytes
+   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 44 bytes, sealed, packet 7, at +37 ms
+<- type 94 (CHANNEL_DATA): Kavya's channel 0, 322 bytes
+   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 356 bytes, sealed, packet 11, at +47 ms
+<- VERSION, version 3, posix-rename@openssh.com, statvfs@openssh.com, fstatvfs@openssh.com, hardlink@openssh.com, fsync@openssh.com, lsetstat@openssh.com, limits@openssh.com, expand-path@openssh.com, copy-data, home-directory, users-groups-by-id@openssh.com (322 bytes)
+-> id 1 OPEN "<code folder>/ch01-what-nikhil-sees/sanwer/ledger-2026-12-14.csv" READ (114 bytes)
+-> type 94 (CHANNEL_DATA): the box's channel 0, 114 bytes
+   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 148 bytes, sealed, packet 8, at +47 ms
+<- type 94 (CHANNEL_DATA): Kavya's channel 0, 17 bytes
+   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 52 bytes, sealed, packet 12, at +47 ms
+<- id 1 HANDLE of 4 bytes (17 bytes)
+-> id 2 FSTAT handle of 4 bytes (17 bytes)
+-> type 94 (CHANNEL_DATA): the box's channel 0, 17 bytes
+   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 52 bytes, sealed, packet 9, at +47 ms
+<- type 94 (CHANNEL_DATA): Kavya's channel 0, 41 bytes
+   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 76 bytes, sealed, packet 13, at +48 ms
+<- id 2 ATTRS flags 0000000f: size 1832, uid 501, gid 20, mode 100644 (-rw-r--r--), mtime 2026-12-14 03:52 UTC (41 bytes)
+-> id 3 READ handle of 4 bytes, at 0, 1832 bytes (29 bytes)
+-> type 94 (CHANNEL_DATA): the box's channel 0, 29 bytes
+   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 68 bytes, sealed, packet 10, at +48 ms
+<- type 94 (CHANNEL_DATA): Kavya's channel 0, 1845 bytes
+   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 1884 bytes, sealed, packet 14, at +48 ms
+<- id 3 DATA 1832 bytes (1845 bytes)
+-> id 4 CLOSE handle of 4 bytes (17 bytes)
+-> type 94 (CHANNEL_DATA): the box's channel 0, 17 bytes
+   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 52 bytes, sealed, packet 11, at +48 ms
+<- type 94 (CHANNEL_DATA): Kavya's channel 0, 28 bytes
+   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 68 bytes, sealed, packet 15, at +48 ms
+<- id 4 STATUS 0 (OK) "Success" (28 bytes)
+got <code folder>/ch01-what-nikhil-sees/sanwer/ledger-2026-12-14.csv: 1832 bytes in 1 READ request of up to 32768 bytes, at most 1 in flight (--requests 64), 0 ms, 4.5 MiB/s
+-> type 97 (CHANNEL_CLOSE): the box's channel 0
+   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 36 bytes, sealed, packet 12, at +48 ms
+<- type 98 (CHANNEL_REQUEST)
+   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 52 bytes, sealed, packet 16, at +49 ms
+<- type 97 (CHANNEL_CLOSE)
+   Nikhil saw: 127.0.0.1:... to 127.0.0.1:..., 36 bytes, sealed, packet 17, at +49 ms
+on the wire after the login: 8 packets, 504 bytes from Kavya; 12 packets, 3448 bytes from the box
+# cmp lab/out/ch11/head-office/ledger-2026-12-14.csv ch01-what-nikhil-sees/sanwer/ledger-2026-12-14.csv && echo same
+same

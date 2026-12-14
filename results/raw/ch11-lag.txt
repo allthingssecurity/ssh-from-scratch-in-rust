@@ -1,0 +1,10 @@
+# 4 MiB through conch lag 2232 2222 20 (20 ms each way), 3 runs each, whole command timed; conch: sftp --requests N --host-key-alias '[127.0.0.1]:...' ... -p 2232 127.0.0.1 get $PWD/lab/out/ch11/month.csv lab/out/ch11/month.down; OpenSSH: sftp -q -B 32768 -R N -o HostKeyAlias='[127.0.0.1]:...' -P ... -b lab/out/ch11/lag.batch -F lab/sshd/ssh_config lab
+# macOS 27.2.1, Apple M4 Pro, rustc 1.100.1 (20ddd0171 2026-11-25), OpenSSH_10.5p1, LibreSSL 3.3.6, 2026-12-14
+conch, 1 in flight: median 8066 ms (runs, sorted: 7958 8066 8100 )
+openssh, 1 in flight: median 8409 ms (runs, sorted: 8375 8409 8447 )
+conch, 16 in flight: median 1159 ms (runs, sorted: 1146 1159 1177 )
+openssh, 16 in flight: median 1678 ms (runs, sorted: 1675 1678 1714 )
+conch, 64 in flight: median 850 ms (runs, sorted: 839 850 853 )
+openssh, 64 in flight: median 1453 ms (runs, sorted: 1436 1453 1458 )
+# conch's own count for one run at 1 in flight (the copy alone, after the login):
+got <code folder>/lab/out/ch11/month.csv: 4194304 bytes in 128 READ requests of up to 32768 bytes, at most 1 in flight (--requests 1), 7411 ms, 0.5 MiB/s

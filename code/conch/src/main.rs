@@ -19,6 +19,10 @@
 //! `conch server`.
 //! Chapter 10 adds tunnels to `conch exec`: `-N` with `-L`, `-R` and
 //! `-D`, as OpenSSH's `ssh` spells them, and `-J`, a jump host.
+//! Chapter 11 adds SFTP: `conch sftp` (Kavya's side: ls, stat,
+//! realpath, get, put), `conch sftp-server` (the box's side, one
+//! folder) and `conch server --sftp DIR`, which starts it for the
+//! "sftp" subsystem.
 
 use conch::plain::{self, Account};
 use std::net::{SocketAddr, TcpListener};
@@ -55,7 +59,15 @@ const USAGE: &str = "usage:
   conch keygen -f FILE [-C COMMENT] [--weak-pid PID]
   conch keysearch FILE.pub [--save FILE]
   conch server --host-key FILE --authorized-keys FILE [--port 2223]
-               [--log] [--k-as-string] [--calls N]";
+               [--log] [--k-as-string] [--calls N]
+               [--sftp DIR] [--sftp-log FILE]
+  conch sftp --known-hosts FILE -i KEYFILE [-p PORT] [-l USER] [--log]
+             [--trace] [--requests N] [--chunk BYTES]
+             [--stop-after BYTES] [--resume] [USER@]HOST
+             ls DIR | stat PATH | realpath PATH |
+             get REMOTE LOCAL | put LOCAL REMOTE
+  conch sftp-server --root DIR [--log FILE]
+  conch lag LISTEN_PORT TARGET_PORT MS [--calls N]";
 
 fn main() -> ExitCode {
     let args: Vec<String> = std::env::args().skip(1).collect();
@@ -75,6 +87,9 @@ fn main() -> ExitCode {
         Some("keygen") => keygen(&args[1..]),
         Some("keysearch") => keysearch(&args[1..]),
         Some("server") => server(&args[1..]),
+        Some("sftp") => sftp(&args[1..]),
+        Some("sftp-server") => sftp_server(&args[1..]),
+        Some("lag") => lag(&args[1..]),
         _ => Err(USAGE.to_string()),
     };
     match result {
@@ -759,6 +774,8 @@ fn server(args: &[String]) -> Result<(), String> {
         log: false,
         k_as: conch::kex::KAs::Mpint,
         calls: None,
+        sftp: None,
+        sftp_log: None,
     };
     let mut it = args.iter();
     while let Some(a) = it.next() {
@@ -769,6 +786,8 @@ fn server(args: &[String]) -> Result<(), String> {
             "--k-as-string" => opts.k_as = conch::kex::KAs::String,
             "--host-key" => opts.host_key = value()?,
             "--authorized-keys" => opts.authorized_keys = value()?,
+            "--sftp" => opts.sftp = Some(absolute(&value()?)?),
+            "--sftp-log" => opts.sftp_log = Some(absolute(&value()?)?),
             "--port" | "-p" => {
                 let v = value()?;
                 opts.port =
@@ -789,4 +808,134 @@ fn server(args: &[String]) -> Result<(), String> {
         ));
     }
     conch::server::run(opts)
+}
+
+/// A path made absolute: conch sftp-server runs in the served folder.
+fn absolute(p: &str) -> Result<String, String> {
+    std::path::absolute(p)
+        .map(|a| a.to_string_lossy().into_owned())
+        .map_err(|e| format!("{p}: {e}"))
+}
+
+/// Chapter 11: `conch sftp`, files over the "sftp" subsystem.
+fn sftp(args: &[String]) -> Result<(), String> {
+    let mut login = conch::connect::Options {
+        host: String::new(),
+        port: 22,
+        user: std::env::var("USER").unwrap_or_default(),
+        identity: String::new(),
+        known_hosts: String::new(),
+        host_key_alias: None,
+        log: false,
+        watcher: "Nikhil",
+    };
+    let mut opts = conch::sftp_client::Options {
+        requests: 64,
+        chunk: 32768,
+        trace: false,
+        stop_after: None,
+        resume: false,
+    };
+    let mut i = 0;
+    while i < args.len() && args[i].starts_with('-') {
+        let flag = args[i].as_str();
+        match flag {
+            "--log" => login.log = true,
+            "--trace" => opts.trace = true,
+            "--resume" => opts.resume = true,
+            _ => {
+                let v =
+                    args.get(i + 1).ok_or(format!("{flag} needs a value"))?;
+                let number = || -> Result<u64, String> {
+                    v.parse().map_err(|_| format!("{flag} {v}: not a number"))
+                };
+                match flag {
+                    "-p" => login.port = number()? as u16,
+                    "-l" => login.user = v.clone(),
+                    "-i" => login.identity = v.clone(),
+                    "--known-hosts" => login.known_hosts = v.clone(),
+                    "--host-key-alias" => {
+                        login.host_key_alias = Some(v.clone())
+                    }
+                    "--requests" => opts.requests = number()?.max(1) as usize,
+                    "--chunk" => {
+                        let n = number()?;
+                        if n == 0 || n > conch::sftp_server::MAX_READ as u64 {
+                            return Err(format!(
+                                "--chunk: 1 to {} bytes",
+                                conch::sftp_server::MAX_READ
+                            ));
+                        }
+                        opts.chunk = n as u32;
+                    }
+                    "--stop-after" => opts.stop_after = Some(number()?),
+                    _ => return Err(format!("unknown flag {flag}\n{USAGE}")),
+                }
+                i += 1;
+            }
+        }
+        i += 1;
+    }
+    let target = args.get(i).ok_or(format!("no host\n{USAGE}"))?;
+    match target.rsplit_once('@') {
+        Some((u, h)) => {
+            login.user = u.to_string();
+            login.host = h.to_string();
+        }
+        None => login.host = target.clone(),
+    }
+    if login.identity.is_empty() || login.known_hosts.is_empty() {
+        return Err(format!(
+            "-i KEYFILE and --known-hosts FILE are needed\n{USAGE}"
+        ));
+    }
+    use conch::sftp_client::Command;
+    let rest: Vec<&str> = args[i + 1..].iter().map(String::as_str).collect();
+    let cmd = match rest.as_slice() {
+        ["ls", d] => Command::Ls(d.to_string()),
+        ["ls"] => Command::Ls(".".to_string()),
+        ["stat", p] => Command::Stat(p.to_string()),
+        ["realpath", p] => Command::Realpath(p.to_string()),
+        ["get", r, l] => Command::Get(r.to_string(), l.to_string()),
+        ["put", l, r] => Command::Put(l.to_string(), r.to_string()),
+        _ => return Err(format!("which command?\n{USAGE}")),
+    };
+    let conn = conch::connect::login(&login)?;
+    conch::sftp_client::run(conn, &cmd, &opts)
+}
+
+/// Chapter 11: `conch sftp-server`, the box's side, on standard input
+/// and output (conch-server starts it for the "sftp" subsystem).
+fn sftp_server(args: &[String]) -> Result<(), String> {
+    let mut opts = conch::sftp_server::Options {
+        root: String::new(),
+        log: None,
+    };
+    let mut it = args.iter();
+    while let Some(a) = it.next() {
+        let mut value =
+            || it.next().cloned().ok_or(format!("{a} needs a value"));
+        match a.as_str() {
+            "--root" => opts.root = value()?,
+            "--log" => opts.log = Some(value()?),
+            _ => return Err(USAGE.to_string()),
+        }
+    }
+    if opts.root.is_empty() {
+        return Err(format!("--root is needed\n{USAGE}"));
+    }
+    conch::sftp_server::run(opts)
+}
+
+/// Chapter 11: `conch lag`, distance played by a relay that holds every
+/// byte for a fixed time.
+fn lag(args: &[String]) -> Result<(), String> {
+    let n = |i: usize| -> Result<u64, String> {
+        args.get(i)
+            .and_then(|s| s.parse().ok())
+            .ok_or(USAGE.to_string())
+    };
+    let f = Flags::parse(&args[args.len().min(3)..])?;
+    f.only(&["--calls"])?;
+    conch::lag::run(n(0)? as u16, n(1)? as u16, n(2)?, f.calls()?)
 }

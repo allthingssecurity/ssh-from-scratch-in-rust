@@ -1,0 +1,20 @@
+# cargo run -q --release -- sftp --known-hosts lab/out/ch11/known_hosts -i lab/sshd/kavya_ed25519 -p 2223 127.0.0.1 get ../../etc/passwd lab/out/ch11/passwd (then etc-link/passwd, then ls /)
+# macOS 27.2.1, Apple M4 Pro, rustc 1.100.1 (20ddd0171 2026-11-25), OpenSSH_10.5p1, LibreSSL 3.3.6, 2026-12-14
+on the wire after the login: 5 packets, 260 bytes from Kavya; 5 packets, 260 bytes from the box
+conch: error: ../../etc/passwd: the box said 3 (PERMISSION_DENIED) "../../etc/passwd: outside the served folder"
+exit 1
+# ln -s /etc lab/out/ch11/sanwer/etc-link; ... get etc-link/passwd lab/out/ch11/passwd
+on the wire after the login: 5 packets, 260 bytes from Kavya; 5 packets, 268 bytes from the box
+conch: error: etc-link/passwd: the box said 3 (PERMISSION_DENIED) "etc-link/passwd: leads outside the served folder"
+exit 1
+# ... ls /
+lrwxr-xr-x          4 2026-12-14 04:31 etc-link
+-rw-------       1832 2026-12-14 00:40 ledger-2026-12-14.checked.csv
+-rw-------       1832 2026-12-14 00:40 ledger-2026-12-14.csv
+# ls lab/out/ch11/passwd
+ls: lab/out/ch11/passwd: No such file or directory
+# grep -E 'passwd|outside' lab/out/ch11/sftp-server.log
+<- id 1 OPEN "../../etc/passwd" READ (37 bytes)
+-> id 1 STATUS 3 (PERMISSION_DENIED) "../../etc/passwd: outside the served folder" (66 bytes)
+<- id 1 OPEN "etc-link/passwd" READ (36 bytes)
+-> id 1 STATUS 3 (PERMISSION_DENIED) "etc-link/passwd: leads outside the served folder" (71 bytes)
