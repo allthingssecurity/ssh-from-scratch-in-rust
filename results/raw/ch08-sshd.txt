@@ -1,0 +1,29 @@
+# grep -E 'pty-req|alloc|Starting session|window-change|req signal|killpg' lab/sshd/sshd.log
+# macOS 27.2.1, Apple M4 Pro, rustc 1.100.1 (20ddd0171 2026-11-25), OpenSSH_10.5p1, LibreSSL 3.3.6, 2026-12-14
+debug1: server_input_channel_req: channel 0 request pty-req reply 1
+debug1: session_pty_req: session 0 alloc /dev/ttys016
+Starting session: command on ttys016 for <you> from 127.0.0.1 port ... id 0
+debug1: server_input_channel_req: channel 0 request pty-req reply 1
+debug1: session_pty_req: session 0 alloc /dev/ttys016
+Starting session: command on ttys016 for <you> from 127.0.0.1 port ... id 0
+debug1: server_input_channel_req: channel 0 request pty-req reply 1
+debug1: session_pty_req: session 0 alloc /dev/ttys016
+Starting session: command on ttys016 for <you> from 127.0.0.1 port ... id 0
+debug1: server_input_channel_req: channel 0 request pty-req reply 1
+debug1: session_pty_req: session 0 alloc /dev/ttys016
+Starting session: command on ttys016 for <you> from 127.0.0.1 port ... id 0
+debug1: server_input_channel_req: channel 0 request pty-req reply 1
+debug1: session_pty_req: session 0 alloc /dev/ttys016
+Starting session: command on ttys016 for <you> from 127.0.0.1 port ... id 0
+debug1: server_input_channel_req: channel 0 request pty-req reply 1
+debug1: session_pty_req: session 0 alloc /dev/ttys016
+Starting session: command on ttys016 for <you> from 127.0.0.1 port ... id 0
+debug1: server_input_channel_req: channel 0 request pty-req reply 1
+debug1: session_pty_req: session 0 alloc /dev/ttys016
+Starting session: command on ttys016 for <you> from 127.0.0.1 port ... id 0
+debug1: session_input_channel_req: session 0 req signal
+debug1: session_signal_req: signal INT, killpg(9567, 2)
+debug1: server_input_channel_req: channel 0 request pty-req reply 1
+debug1: session_pty_req: session 0 alloc /dev/ttys016
+Starting session: command on ttys016 for <you> from 127.0.0.1 port ... id 0
+debug1: server_input_channel_req: channel 0 request window-change reply 0

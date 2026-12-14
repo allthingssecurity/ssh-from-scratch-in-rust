@@ -1,0 +1,31 @@
+# python3 code/ch08-terminal/byhand.py --answers (Python 3.15.2)
+# macOS 27.2.1, Apple M4 Pro, rustc 1.100.1 (20ddd0171 2026-11-25), OpenSSH_10.5p1, LibreSSL 3.3.6, 2026-12-14
+§8.2 Ctrl-C is byte 3: 'C' is 67, minus 64
+§8.2 Ctrl-D is byte 4, Ctrl-U is byte 21, Ctrl-\ is byte 28
+§8.2 the erase key (Delete on a Mac) is byte 127
+§8.2 Enter is byte 13 (CR); the driver turns it into 10 (NL)
+§8.4 VINTR (1), Ctrl-C (3):      01 00 00 00 03
+§8.4 ECHO (53 = 0x35), on (1):    35 00 00 00 01
+§8.4 9600 = 37 × 256 + 128 = 0x2580
+§8.4 TTY_OP_ISPEED (128), 9600:   80 00 00 25 80
+§8.4 the list with TTY_OP_END: 3 × 5 + 1 = 16 bytes
+§8.4 modes: 14 keys + 12 + 12 + 5 + 4 switches + 2 speeds = 49
+§8.4 encoded: 49 × 5 + 1 = 246 bytes
+§8.4 pty-req: 1 + 4 + (4 + 7) + 1 + (4 + 14) + 4 × 4 + (4 + 246) = 301 bytes of payload
+§8.4 sealed: 1 + 301 = 302, padding 10, packet_length 312; 4 + 312 + 16 = 332 bytes on the wire
+§8.4 64 columns as a uint32: 00 00 00 40; 16 rows: 00 00 00 10
+§8.5 one key: 1 + 4 + (4 + 1) = 10 bytes of payload
+§8.5 sealed: 1 + 10 = 11, padding 5, packet_length 16; 4 + 16 + 16 = 36 bytes on the wire
+§8.5 1 byte typed, 36 bytes on the wire: 36 times as many
+§8.7 Ctrl-C as a byte: 1 + 4 + (4 + 1) = 10 bytes of payload, 36 on the wire
+§8.7 "signal" "INT": 1 + 4 + (4 + 6) + 1 + (4 + 3) = 23 bytes of payload
+§8.7 sealed: 1 + 23 = 24, padding 8, packet_length 32; 4 + 32 + 16 = 52 bytes on the wire
+§8.8 window-change: 1 + 4 + (4 + 13) + 1 + 4 × 4 = 39 bytes of payload
+§8.8 sealed: 1 + 39 = 40, padding 8, packet_length 48; 4 + 48 + 16 = 68 bytes on the wire
+§8.8 72 columns as a uint32: 00 00 00 48
+§8.9 three keys typed apart: 3 × 36 = 108 bytes on the wire
+§8.9 three keys in one read: 1 + 4 + (4 + 3) = 12 bytes of payload, 44 on the wire
+-- answers --
+§8.10 1. window-change to 100 × 30: still 39 bytes of payload, 68 on the wire: every number is a uint32
+§8.10 2. pty-req with TERM vt100: 301 - 14 + 5 = 292 bytes of payload, 324 on the wire
+§8.10 3. "signal" "TERM": 24 bytes of payload, 52 on the wire

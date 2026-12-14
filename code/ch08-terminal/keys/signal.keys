@@ -1,0 +1,9 @@
+# 8.7: Ctrl-C as a "signal" request; then SIGTERM to conch itself
+expect sanwer$
+type sleep 30\r
+sleep 1000
+type \x03
+sleep 2000
+show Ctrl-C as a signal request
+signal TERM
+exit

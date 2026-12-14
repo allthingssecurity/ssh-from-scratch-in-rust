@@ -1,0 +1,16 @@
+# 8.8 and 8.9: vi on the ledger, the window made wider, G, then :q
+# typed one key at a time, as a person types
+expect 1832
+show vi, 48 columns
+resize 72x12
+sleep 800
+show vi, 72 columns
+type G
+sleep 500
+show G
+type :
+sleep 180
+type q
+sleep 140
+type \r
+exit

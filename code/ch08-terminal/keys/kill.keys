@@ -1,0 +1,4 @@
+# 8.6: kill -9, the one way out that cannot be caught
+expect PID
+signal KILL
+exit

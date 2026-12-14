@@ -112,3 +112,26 @@ pub mod channel;
 
 /// Chapter 7: `conch exec`: commands on the box, one channel each.
 pub mod exec;
+
+/// Chapter 8: asking the box for a terminal (pty-req and its encoded
+/// terminal modes), window-change and signal (RFC 4254 6.2, 6.7, 6.9).
+pub mod pty;
+
+/// Chapter 8: Kavya's own terminal: its settings, raw mode and the way
+/// back, its window size and SIGWINCH. Allowed `unsafe` (see above).
+pub mod term_unix;
+
+/// Chapter 8: `conch exec -t`: a session with a terminal at the box.
+pub mod terminal;
+
+/// Chapter 8: a pseudo-terminal of our own, for `conch drive`. Allowed
+/// `unsafe` (see above).
+pub mod pty_unix;
+
+/// Chapter 8: a small screen that applies escape sequences, so a
+/// recorded session prints as a person would have seen it.
+pub mod screen;
+
+/// Chapter 8: `conch drive`: a person at a terminal, played by a
+/// program, to record the book's terminal sessions.
+pub mod drive;

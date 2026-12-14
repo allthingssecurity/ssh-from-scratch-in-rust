@@ -93,6 +93,8 @@ What to expect:
   code incorrect`.
 - Step 7: conch prints `the box counts this packet as number 3; ... a
   length of N`, and the log says `Bad packet length N.` with the same N.
+  N is a new large number in every run: the 4 length bytes sealed with
+  nonce 0 and opened with nonce 3 are noise, and key C is new every run.
 
 Without `CONCH_SEED`, conch's padding bytes are new in every run (`from
 the OS`), so the 6 bytes after `ssh-userauth` differ from the book's.

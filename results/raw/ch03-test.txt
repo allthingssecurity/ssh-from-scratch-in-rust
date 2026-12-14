@@ -1,4 +1,4 @@
-# cargo test -q --release -- x25519 sha256 kex
+# cargo test -q --release -p conch -- x25519 sha256 kex
 # macOS 27.2.1, Apple M4 Pro, rustc 1.100.1 (20ddd0171 2026-11-25), OpenSSH_10.5p1, LibreSSL 3.3.6, 2026-12-14
 running 22 tests
 ............i.........

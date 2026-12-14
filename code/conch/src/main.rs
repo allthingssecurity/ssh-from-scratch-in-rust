@@ -10,6 +10,9 @@
 //! (a key from ssh-keygen) or `--password`.
 //! Chapter 7 adds `conch exec`: commands on the box over channels, with
 //! OpenSSH's `-p`, `-l`, `-i` and `-o`, so git can use it.
+//! Chapter 8 adds a terminal: `conch exec -t` (and `conch exec` with no
+//! command, for the shell), and `conch drive`, which plays the person
+//! at the keyboard for the book's recorded sessions.
 
 use conch::plain::{self, Account};
 use std::net::{SocketAddr, TcpListener};
@@ -32,7 +35,11 @@ const USAGE: &str = "usage:
   conch exec --known-hosts FILE -i KEYFILE [-p PORT] [-l USER] [-n]
              [-o OPTION]... [--log] [--host-key-alias NAME]
              [--window BYTES] [--slow MS] [--ignore-window]
-             [--parallel] [USER@]HOST COMMAND...
+             [--parallel] [-t] [--cooked] [--ctrl-c-as-signal]
+             [--panic-after MS] [USER@]HOST [COMMAND...]
+  conch drive --keys SCRIPT [--size 80x24] [--term TERM]
+              [--stderr FILE] [--record FILE] [--mask TEXT=WITH]...
+              -- PROGRAM [ARGS...]
   conch tap LISTEN_PORT TARGET_PORT [--flip N] [--capture FILE]
   conch mitm LISTEN_PORT TARGET_PORT
   conch sha256 [FILE...]";
@@ -45,6 +52,8 @@ fn main() -> ExitCode {
             Ok(())
         }
         Some("exec") => return exec(&args[1..]),
+        Some("drive") => return drive(&args[1..]),
+        Some("drive-leader") => drive_leader(&args[1..]),
         Some("plain") => plain_command(&args[1..]),
         Some("client") => client(&args[1..]),
         Some("tap") => tap(&args[1..]),
@@ -331,7 +340,7 @@ fn exec(args: &[String]) -> ExitCode {
         eprintln!("conch: error: {e}");
         ExitCode::from(255)
     };
-    let (login, opts) = match exec_options(args) {
+    let (login, opts, tty) = match exec_options(args) {
         Ok(x) => x,
         Err(e) => return fail(e),
     };
@@ -339,15 +348,23 @@ fn exec(args: &[String]) -> ExitCode {
         Ok(c) => c,
         Err(e) => return fail(e),
     };
-    match conch::exec::run(conn, &opts) {
+    let done = match &tty {
+        Some(t) => conch::terminal::run(conn, t),
+        None => conch::exec::run(conn, &opts),
+    };
+    match done {
         Ok(code) => ExitCode::from(code),
         Err(e) => fail(e),
     }
 }
 
-fn exec_options(
-    args: &[String],
-) -> Result<(conch::connect::Options, conch::exec::Options), String> {
+type ExecOptions = (
+    conch::connect::Options,
+    conch::exec::Options,
+    Option<conch::terminal::Options>,
+);
+
+fn exec_options(args: &[String]) -> Result<ExecOptions, String> {
     let mut login = conch::connect::Options {
         host: String::new(),
         port: 22,
@@ -366,6 +383,13 @@ fn exec_options(
         collect: false,
     };
     let (mut user, mut parallel) = (None, false);
+    let mut tty = conch::terminal::Options {
+        command: None,
+        cooked: false,
+        ctrl_c_as_signal: false,
+        panic_after: None,
+    };
+    let mut want_tty = false;
     let mut i = 0;
     let value = |i: usize| -> Result<&String, String> {
         args.get(i + 1).ok_or(format!("{} needs a value", args[i]))
@@ -376,8 +400,11 @@ fn exec_options(
             "-n" => opts.stdin = false,
             "--ignore-window" => opts.ignore_window = true,
             "--parallel" => parallel = true,
+            "-t" => want_tty = true,
+            "--cooked" => tty.cooked = true,
+            "--ctrl-c-as-signal" => tty.ctrl_c_as_signal = true,
             "-p" | "-l" | "-i" | "-o" | "--known-hosts"
-            | "--host-key-alias" | "--window" | "--slow" => {
+            | "--host-key-alias" | "--window" | "--slow" | "--panic-after" => {
                 let v = value(i)?;
                 let number = |what: &str| -> Result<u64, String> {
                     v.parse()
@@ -395,6 +422,10 @@ fn exec_options(
                         login.host_key_alias = Some(v.clone())
                     }
                     "--window" => opts.window = number("a byte count")? as u32,
+                    "--panic-after" => {
+                        let ms = number("milliseconds")?;
+                        tty.panic_after = Some(Duration::from_millis(ms));
+                    }
                     _ => {
                         opts.slow =
                             Duration::from_millis(number("milliseconds")?)
@@ -416,15 +447,19 @@ fn exec_options(
         login.user = u;
     }
     let rest = &args[i + 1..];
-    if rest.is_empty() {
-        return Err("no command: conch exec runs a command (a terminal \
-                    for a shell is not built yet)"
-            .into());
-    }
     if login.identity.is_empty() || login.known_hosts.is_empty() {
         return Err(format!(
             "-i KEYFILE and --known-hosts FILE are needed\n{USAGE}"
         ));
+    }
+    // Like ssh: no command means the shell, with a terminal; -t asks
+    // for a terminal for a command too.
+    if rest.is_empty() || want_tty {
+        if parallel {
+            return Err("--parallel runs commands without a terminal".into());
+        }
+        tty.command = (!rest.is_empty()).then(|| rest.join(" "));
+        return Ok((login, opts, Some(tty)));
     }
     if parallel {
         // one command per argument, one channel each
@@ -435,5 +470,72 @@ fn exec_options(
         // like ssh: the words joined by spaces, run by the box's shell
         opts.commands = vec![rest.join(" ")];
     }
-    Ok((login, opts))
+    Ok((login, opts, None))
+}
+
+/// Chapter 8: `conch drive`: plays the person at the keyboard.
+fn drive(args: &[String]) -> ExitCode {
+    let fail = |e: String| {
+        eprintln!("conch: error: {e}");
+        ExitCode::from(255)
+    };
+    match drive_options(args).and_then(|o| conch::drive::run(&o)) {
+        Ok(code) => ExitCode::from(code),
+        Err(e) => fail(e),
+    }
+}
+
+/// Used by `conch drive` only: the process that leads the pty.
+fn drive_leader(args: &[String]) -> Result<(), String> {
+    let (stderr, rest) = match args {
+        [flag, file, rest @ ..] if flag == "--stderr" => {
+            (Some(file.as_str()), rest)
+        }
+        _ => (None, args),
+    };
+    let program = rest.strip_prefix(&["--".to_string()]).unwrap_or(rest);
+    conch::drive::leader(stderr, program)
+}
+
+fn drive_options(args: &[String]) -> Result<conch::drive::Options, String> {
+    let mut o = conch::drive::Options {
+        size: conch::pty::WinSize::chars(80, 24),
+        term: "xterm-256color".into(),
+        script: String::new(),
+        stderr: None,
+        record: None,
+        masks: Vec::new(),
+        program: Vec::new(),
+    };
+    let mut i = 0;
+    while i < args.len() && args[i] != "--" {
+        let v = args
+            .get(i + 1)
+            .ok_or(format!("{} needs a value\n{USAGE}", args[i]))?;
+        match args[i].as_str() {
+            "--size" => o.size = conch::drive::size(v)?,
+            "--term" => o.term = v.clone(),
+            "--keys" => {
+                o.script = std::fs::read_to_string(v)
+                    .map_err(|e| format!("{v}: {e}"))?
+            }
+            "--stderr" => o.stderr = Some(v.clone()),
+            "--record" => o.record = Some(v.clone()),
+            "--mask" => {
+                let (from, to) = v.split_once('=').ok_or("--mask TEXT=WITH")?;
+                if !from.is_empty() {
+                    o.masks.push((from.into(), to.into()));
+                }
+            }
+            other => return Err(format!("unknown flag {other}\n{USAGE}")),
+        }
+        i += 2;
+    }
+    o.program = args.get(i + 1..).unwrap_or(&[]).to_vec();
+    if o.program.is_empty() || o.script.is_empty() {
+        return Err(format!(
+            "--keys SCRIPT and -- PROGRAM are needed\n{USAGE}"
+        ));
+    }
+    Ok(o)
 }

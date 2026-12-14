@@ -1,0 +1,4 @@
+# 8.4: what the box's terminal looks like from inside
+expect intr
+exit
+show the box's terminal

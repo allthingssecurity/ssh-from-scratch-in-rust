@@ -1,0 +1,25 @@
+# lab/out/ch08/conch drive --size 72x16 --keys ch08-terminal/keys/top.keys --stderr top.log -- lab/out/ch08/conch exec -t --log --known-hosts lab/sshd/known_hosts -i lab/sshd/kavya_ed25519 -p 2226 127.0.0.1 top -s 1 -pid $$
+# macOS 27.2.1, Apple M4 Pro, rustc 1.100.1 (20ddd0171 2026-11-25), OpenSSH_10.5p1, LibreSSL 3.3.6, 2026-12-14
+drive: lab/out/ch08/conch exec -t --log --known-hosts lab/sshd/known_hosts -i lab/sshd/kavya_ed25519 -p 2226 127.0.0.1 top -s 1 -pid $$ in a 72 × 16 terminal, TERM=xterm-256color
+screen "top", 72 × 16:
++------------------------------------------------------------------------+
+|Processes: 1074 total, 4 running, 1070 sleeping, 5969 threads  08:53:33 |
+|Load Avg: 5.59, 7.11, 9.00                                              |
+|CPU usage: 21.20% user, 5.96% sys, 72.82% idle                          |
+|SharedLibs: 1070M resident, 165M data, 273M linkedit.                   |
+|MemRegions: 128 total, 2560K resident, 546M private, 5169M shared.      |
+|PhysMem: 43G used (4414M wired, 8086M compressor), 4590M unused.        |
+|VM: 578T vsize, 57G framework vsize, 0(0) swapins, 0(0) swapouts.       |
+|Networks: packets: 33739098/50G in, 72000636/66G out.                   |
+|Disks: 147681753/2397G read, 141581388/1984G written.                   |
+|                                                                        |
+|PID   COMMAND      %CPU TIME     #TH  #WQ  #POR MEM    PURG CMPR PGRP   |
+|9380  top          7.3  00:00.94 1/1  0    31+  7136K+ 0B   0B   9380   |
+|                                                                        |
+|                                                                        |
+|                                                                        |
+|                                                                        |
++------------------------------------------------------------------------+
+> type "q" (1 byte: 71)
+the program ended: exit status 0
+the terminal after it: echo on, line editing (icanon) on, Ctrl-C as a signal (isig) on, output processing (opost) on

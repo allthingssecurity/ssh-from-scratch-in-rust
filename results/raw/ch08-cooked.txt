@@ -1,0 +1,45 @@
+# lab/out/ch08/conch drive --size 72x16 --keys ch08-terminal/keys/cooked.keys --stderr cooked.log -- lab/out/ch08/conch exec -t --cooked --log --known-hosts lab/sshd/known_hosts -i lab/sshd/kavya_ed25519 -p 2226 127.0.0.1 top -s 1 -pid $$
+# macOS 27.2.1, Apple M4 Pro, rustc 1.100.1 (20ddd0171 2026-11-25), OpenSSH_10.5p1, LibreSSL 3.3.6, 2026-12-14
+drive: lab/out/ch08/conch exec -t --cooked --log --known-hosts lab/sshd/known_hosts -i lab/sshd/kavya_ed25519 -p 2226 127.0.0.1 top -s 1 -pid $$ in a 72 × 16 terminal, TERM=xterm-256color
+> type "q" (1 byte: 71)
+screen "q typed", 72 × 16:
++------------------------------------------------------------------------+
+|Processes: 1077 total, 4 running, 1073 sleeping, 5955 threads  08:53:30 |
+|Load Avg: 5.73, 7.17, 9.03                                              |
+|CPU usage: 26.72% user, 6.0% sys, 67.27% idle                           |
+|SharedLibs: 1070M resident, 165M data, 273M linkedit.                   |
+|MemRegions: 129 total, 2576K resident, 550M private, 5138M shared.      |
+|PhysMem: 43G used (4723M wired, 8088M compressor), 4295M unused.        |
+|VM: 584T vsize, 57G framework vsize, 0(0) swapins, 0(0) swapouts.       |
+|Networks: packets: 33739040/50G in, 72000319/66G out.                   |
+|Disks: 147681748/2397G read, 141581250/1984G written.                   |
+|                                                                        |
+|PID   COMMAND      %CPU TIME     #TH  #WQ  #POR MEM    PURG CMPR PGRP   |
+|9341  top          7.3  00:00.96 1/1  0    31+  7264K+ 0B   0B   9341   |
+|                                                               q        |
+|                                                                        |
+|                                                                        |
+|                                                                        |
++------------------------------------------------------------------------+
+> type "\x03" (1 byte: 03)
+screen "Ctrl-C typed", 72 × 16:
++------------------------------------------------------------------------+
+|Processes: 1077 total, 4 running, 1073 sleeping, 5955 threads  08:53:30 |
+|Load Avg: 5.73, 7.17, 9.03                                              |
+|CPU usage: 26.72% user, 6.0% sys, 67.27% idle                           |
+|SharedLibs: 1070M resident, 165M data, 273M linkedit.                   |
+|MemRegions: 129 total, 2576K resident, 550M private, 5138M shared.      |
+|PhysMem: 43G used (4723M wired, 8088M compressor), 4295M unused.        |
+|VM: 584T vsize, 57G framework vsize, 0(0) swapins, 0(0) swapouts.       |
+|Networks: packets: 33739040/50G in, 72000319/66G out.                   |
+|Disks: 147681748/2397G read, 141581250/1984G written.                   |
+|                                                                        |
+|PID   COMMAND      %CPU TIME     #TH  #WQ  #POR MEM    PURG CMPR PGRP   |
+|9341  top          7.3  00:00.96 1/1  0    31+  7264K+ 0B   0B   9341   |
+|                                                               q^C      |
+|                                                                        |
+|                                                                        |
+|                                                                        |
++------------------------------------------------------------------------+
+the program ended: killed by signal INT
+the terminal after it: echo on, line editing (icanon) on, Ctrl-C as a signal (isig) on, output processing (opost) on

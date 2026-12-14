@@ -1,0 +1,8 @@
+# 8.5: Dhruv's --cooked: q, then Ctrl-C
+expect PID
+type q
+sleep 1500
+show q typed
+type \x03
+exit
+show Ctrl-C typed

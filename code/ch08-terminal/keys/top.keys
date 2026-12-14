@@ -1,0 +1,6 @@
+# 8.5: top, then q
+expect PID
+sleep 1500
+show top
+type q
+exit

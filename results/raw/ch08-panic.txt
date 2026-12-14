@@ -1,0 +1,24 @@
+# lab/out/ch08/conch drive --size 72x16 --keys ch08-terminal/keys/panic.keys -- lab/out/ch08/conch exec -t --panic-after 1500 --known-hosts lab/sshd/known_hosts -i lab/sshd/kavya_ed25519 -p 2226 127.0.0.1 top -s 1 -pid $$
+# macOS 27.2.1, Apple M4 Pro, rustc 1.100.1 (20ddd0171 2026-11-25), OpenSSH_10.5p1, LibreSSL 3.3.6, 2026-12-14
+drive: lab/out/ch08/conch exec -t --panic-after 1500 --known-hosts lab/sshd/known_hosts -i lab/sshd/kavya_ed25519 -p 2226 127.0.0.1 top -s 1 -pid $$ in a 72 × 16 terminal, TERM=xterm-256color
+screen "after the panic", 72 × 16:
++------------------------------------------------------------------------+
+|CPU usage: 19.60% user, 12.9% sys, 68.30% idle                          |
+|SharedLibs: 1070M resident, 165M data, 273M linkedit.                   |
+|MemRegions: 1188877 total, 15G resident, 546M private, 5174M shared.    |
+|PhysMem: 43G used (4634M wired, 8086M compressor), 4589M unused.        |
+|VM: 577T vsize, 57G framework vsize, 0(0) swapins, 0(0) swapouts.       |
+|Networks: packets: 33739186/50G in, 72000826/66G out.                   |
+|Disks: 147681757/2397G read, 141581610/1984G written.                   |
+|                                                                        |
+|PID   COMMAND      %CPU TIME     #TH  #WQ  #POR MEM   PURG CMPR PGRP    |
+|9440  top          0.0  00:00.77 1/1  0    16   6880K 0B   0B   9440    |
+|                                                                        |
+|thread 'main' (38526906) panicked at conch/src/terminal.rs:208:21:      |
+|--panic-after: a deliberate panic, in raw mode                          |
+|note: run with `RUST_BACKTRACE=1` environment variable to display a back|
+|trace                                                                   |
+|                                                                        |
++------------------------------------------------------------------------+
+the program ended: exit status 101
+the terminal after it: echo on, line editing (icanon) on, Ctrl-C as a signal (isig) on, output processing (opost) on

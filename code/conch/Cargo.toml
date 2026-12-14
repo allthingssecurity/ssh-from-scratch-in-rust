@@ -1,6 +1,6 @@
 [package]
 name = "conch"
-version = "0.7.0"
+version = "0.8.0"
 description = "An SSH client and server from scratch, for learning: never for real secrets"
 edition.workspace = true
 rust-version.workspace = true
@@ -12,3 +12,6 @@ publish = false
 # chapter 14, the vendored bedrock (../vendor). code/tools/conch-check.sh
 # enforces it.
 [dependencies]
+# Chapter 8: the C library's terminal calls (tcgetattr, tcsetattr,
+# ioctl, openpty, sigaction), and nothing else.
+libc = "0.2"

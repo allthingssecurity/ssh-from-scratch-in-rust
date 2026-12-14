@@ -1,0 +1,4 @@
+# 8.6: conch panics in raw mode (--panic-after)
+expect PID
+exit
+show after the panic

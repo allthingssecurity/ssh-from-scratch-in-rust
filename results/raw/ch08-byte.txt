@@ -1,0 +1,19 @@
+# lab/out/ch08/conch drive --size 48x8 --keys ch08-terminal/keys/byte.keys --stderr byte.log -- lab/out/ch08/conch exec -t --log --known-hosts lab/sshd/known_hosts -i lab/sshd/kavya_ed25519 -p 2226 127.0.0.1 env PS1='sanwer$ ' /bin/sh -i
+# macOS 27.2.1, Apple M4 Pro, rustc 1.100.1 (20ddd0171 2026-11-25), OpenSSH_10.5p1, LibreSSL 3.3.6, 2026-12-14
+drive: lab/out/ch08/conch exec -t --log --known-hosts lab/sshd/known_hosts -i lab/sshd/kavya_ed25519 -p 2226 127.0.0.1 env PS1='sanwer$ ' /bin/sh -i in a 48 × 8 terminal, TERM=xterm-256color
+> type "sleep 30\r" (9 bytes: 73 6c 65 65 70 20 33 30 0d)
+> type "\x03" (1 byte: 03)
+screen "Ctrl-C as a byte", 48 × 8:
++------------------------------------------------+
+|sanwer$ sleep 30                                |
+|^C                                              |
+|sanwer$                                         |
+|                                                |
+|                                                |
+|                                                |
+|                                                |
+|                                                |
++------------------------------------------------+
+> type "exit\r" (5 bytes: 65 78 69 74 0d)
+the program ended: exit status 130
+the terminal after it: echo on, line editing (icanon) on, Ctrl-C as a signal (isig) on, output processing (opost) on
