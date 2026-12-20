@@ -1,6 +1,6 @@
 # SSH from Scratch in Rust: the code
 
-This is the code for the book **SSH from Scratch in Rust**. The book starts in a milk cooperative near Indore. Every
+This is the code for the book **[SSH from Scratch in Rust](https://leanpub.com/sshfromscratchinrust)**. The book starts in a milk cooperative near Indore. Every
 morning Kavya, at head office, fetches the day's ledger from forty village collection centres, and her requests pass
 through Nikhil's internet shop, where everything sent the old way can be read and changed. On the way to a line
 Nikhil can neither read nor change, the book builds `conch` (the shell you blow to call across a distance), an SSH
